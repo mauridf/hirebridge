@@ -1,0 +1,263 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* =============================================================================
+   Tokens do HireBridge — alinhados à Proposta de Telas (seção 2.1)
+   e aos protótipos (bridge/coral/navy/sand/ink)
+   ============================================================================= */
+
+@theme inline {
+  /* --- Cores de marca (protótipos) --- */
+  --color-bridge-100: #D9F3F3;
+  --color-bridge-500: #00A6A6;
+  --color-bridge-600: #008C8C;
+  --color-bridge-700: #006A6A;
+
+  --color-coral-100: #FFEDE9;
+  --color-coral-500: #FF6B4A;
+
+  --color-navy-700: #16305A;
+  --color-navy-900: #0B1B33;
+
+  --color-sand-50: #F7F4EE;
+  --color-ink-500: #4A5568;
+
+  /* --- Cores semânticas --- */
+  --color-success: #1F9D55;
+  --color-success-bg: #E8F8EE;
+  --color-warning: #D97706;
+  --color-warning-bg: #FEF3C7;
+  --color-danger: #DC2626;
+  --color-danger-bg: #FEE2E2;
+  --color-info: #2563EB;
+  --color-info-bg: #DBEAFE;
+
+  /* --- Superfícies (tema claro) --- */
+  --color-light-surface: #FFFFFF;
+  --color-light-surface-container-low: #F7F4EE;
+  --color-light-surface-container: #F1F5F9;
+  --color-light-surface-container-high: #E2E8F0;
+  --color-light-on-surface: #0B1B33;
+  --color-light-on-surface-variant: #4A5568;
+  --color-light-outline: #CBD5E1;
+  --color-light-outline-variant: #E2E8F0;
+  --color-light-primary: #00A6A6;
+  --color-light-on-primary: #0B1B33;
+  --color-light-primary-container: #D9F3F3;
+  --color-light-on-primary-container: #003737;
+  --color-light-secondary: #FF6B4A;
+  --color-light-on-secondary: #0B1B33;
+
+  /* --- Superfícies (tema escuro) --- */
+  --color-dark-surface: #0B1B33;
+  --color-dark-surface-container-low: #112442;
+  --color-dark-surface-container: #16305A;
+  --color-dark-surface-container-high: #223E6E;
+  --color-dark-on-surface: #F8FAFC;
+  --color-dark-on-surface-variant: #B8C7E6;
+  --color-dark-outline: #394761;
+  --color-dark-outline-variant: #22314A;
+  --color-dark-primary: #37BDBD;
+  --color-dark-on-primary: #002020;
+  --color-dark-primary-container: #004F4F;
+  --color-dark-on-primary-container: #ADFFFE;
+  --color-dark-secondary: #FF8B70;
+  --color-dark-on-secondary: #3D0600;
+
+  /* --- Tipografia --- */
+  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-headline: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-title: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-label: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  /* --- Tamanhos de fonte (protótipos) --- */
+  --text-display-lg: 48px;
+  --text-display-lg--line-height: 56px;
+  --text-display-lg--letter-spacing: -0.75px;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-md: 36px;
+  --text-display-md--line-height: 42px;
+  --text-display-md--letter-spacing: -0.5px;
+  --text-display-md--font-weight: 700;
+
+  --text-headline-lg: 30px;
+  --text-headline-lg--line-height: 36px;
+  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg--font-weight: 700;
+
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 30px;
+  --text-headline-md--letter-spacing: -0.2px;
+  --text-headline-md--font-weight: 600;
+
+  --text-headline-sm: 20px;
+  --text-headline-sm--line-height: 26px;
+  --text-headline-sm--letter-spacing: -0.1px;
+  --text-headline-sm--font-weight: 600;
+
+  --text-title-lg: 18px;
+  --text-title-lg--line-height: 24px;
+  --text-title-lg--font-weight: 600;
+
+  --text-title-md: 16px;
+  --text-title-md--line-height: 22px;
+  --text-title-md--font-weight: 600;
+
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 14px;
+  --text-body-md--line-height: 21px;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--font-weight: 400;
+
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--font-weight: 600;
+
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.2px;
+  --text-label-md--font-weight: 600;
+
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--letter-spacing: 0.3px;
+  --text-label-sm--font-weight: 600;
+
+  --text-mono-md: 13px;
+  --text-mono-md--line-height: 20px;
+  --text-mono-md--font-weight: 500;
+
+  /* --- Espaçamento (protótipos) --- */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
+  --spacing-page-margin: 24px;
+
+  /* --- Raios (protótipos) --- */
+  --radius-sm: 4px;
+  --radius-DEFAULT: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* --- Sombras --- */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 3px rgba(11, 27, 51, 0.08);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+  /* --- Transições (protótipos) --- */
+  --transition-duration-state-change: 100ms;
+  --transition-duration-surface-enter: 220ms;
+  --transition-duration-surface-exit: 150ms;
+  --transition-timing-function-state-change: ease-out;
+  --transition-timing-function-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --transition-timing-function-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+}
+
+/* =============================================================================
+   Tema claro (padrão)
+   ============================================================================= */
+:root {
+  --background: #F7F4EE;
+  --foreground: #0B1B33;
+  --card: #FFFFFF;
+  --card-foreground: #0B1B33;
+  --popover: #FFFFFF;
+  --popover-foreground: #0B1B33;
+  --primary: #00A6A6;
+  --primary-foreground: #0B1B33;
+  --secondary: #F1F5F9;
+  --secondary-foreground: #0B1B33;
+  --muted: #F1F5F9;
+  --muted-foreground: #4A5568;
+  --accent: #F1F5F9;
+  --accent-foreground: #0B1B33;
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+  --border: #E2E8F0;
+  --input: #CBD5E1;
+  --ring: #00A6A6;
+  --radius: 12px;
+}
+
+/* =============================================================================
+   Tema escuro
+   ============================================================================= */
+.dark {
+  --background: #0B1B33;
+  --foreground: #F8FAFC;
+  --card: #112442;
+  --card-foreground: #F8FAFC;
+  --popover: #112442;
+  --popover-foreground: #F8FAFC;
+  --primary: #37BDBD;
+  --primary-foreground: #002020;
+  --secondary: #16305A;
+  --secondary-foreground: #F8FAFC;
+  --muted: #16305A;
+  --muted-foreground: #B8C7E6;
+  --accent: #16305A;
+  --accent-foreground: #F8FAFC;
+  --destructive: #FF8B70;
+  --destructive-foreground: #3D0600;
+  --border: #22314A;
+  --input: #394761;
+  --ring: #37BDBD;
+}
+
+/* =============================================================================
+   Base (CSS puro, sem @apply — evita dependência de tokens no parse)
+   ============================================================================= */
+@layer base {
+  * {
+    border-color: var(--border);
+    outline-color: color-mix(in oklch, var(--ring) 50%, transparent);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline-width: 2px;
+    outline-style: solid;
+    outline-offset: 2px;
+    outline-color: var(--ring);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
