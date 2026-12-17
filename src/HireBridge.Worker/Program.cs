@@ -1,4 +1,7 @@
+using HireBridge.Infrastructure.Configuration;
 using HireBridge.Worker;
+
+DotEnvLoader.Load();
 
 var builder = Host.CreateApplicationBuilder(args);
 
