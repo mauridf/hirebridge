@@ -1,0 +1,88 @@
+name: hirebridge
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: hirebridge-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hirebridge
+      POSTGRES_USER: hirebridge
+      POSTGRES_PASSWORD: hirebridge_dev_password
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    ports:
+      - "5432:5432"
+    volumes:
+      - hirebridge_pgdata:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hirebridge -d hirebridge"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - hirebridge
+
+  minio:
+    image: docker.io/pgsty/silo:RELEASE.2026-12-16T00-00-00Z
+    container_name: hirebridge-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: hirebridge
+      MINIO_ROOT_PASSWORD: hirebridge_dev_password
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - hirebridge_minio:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - hirebridge
+
+  minio-init:
+    image: docker.io/pgsty/mc:RELEASE.2026-12-16T00-00-00Z
+    container_name: hirebridge-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 hirebridge hirebridge_dev_password &&
+      mc mb --ignore-existing local/hirebridge-dev &&
+      mc anonymous set none local/hirebridge-dev &&
+      exit 0
+      "
+    networks:
+      - hirebridge
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: hirebridge-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    environment:
+      MP_MAX_MESSAGES: 500
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+    networks:
+      - hirebridge
+
+volumes:
+  hirebridge_pgdata:
+    name: hirebridge_pgdata
+  hirebridge_minio:
+    name: hirebridge_minio
+
+networks:
+  hirebridge:
+    name: hirebridge
+    driver: bridge
