@@ -59,12 +59,10 @@ dotnet test
 
 ## Documentação
 
-Documentos de referência em `docs/`:
-
-- `MASTER_SPECIFICATION_HireBridge.md`
-- `ARQUITETURA_HireBridge.md`
-- `MODELAGEM_BANCO.md`
-- `API_REFERENCE.md`
-- `SECURITY.md`
-- `TEST_PLAN.md`
-- `DEPLOY.md`
+- [Especificação mestre](docs/MASTER_SPECIFICATION_HireBridge.md)
+- [Arquitetura](docs/ARQUITETURA_HireBridge.md)
+- [Modelagem de banco](docs/MODELAGEM_BANCO.md)
+- [Referência da API](docs/API_REFERENCE.md)
+- [Segurança e LGPD](docs/SECURITY.md)
+- [Plano de testes](docs/TEST_PLAN.md)
+- [Deploy e operação](docs/DEPLOY.md)
