@@ -7,7 +7,7 @@ public sealed class JwtOptions
 {
     public const string SectionName = "Jwt";
 
-    public string Issuer { get; set; } = "http://localhost:5080";
+    public string Issuer { get; set; } = "http://localhost:5295";
     public string Audience { get; set; } = "http://localhost:3000";
     public string PrivateKeyBase64 { get; set; } = string.Empty;
     public string PublicKeyBase64 { get; set; } = string.Empty;

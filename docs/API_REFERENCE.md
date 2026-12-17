@@ -17,7 +17,7 @@ Documentar os contratos HTTP do HireBridge: autenticação, convenções, endpoi
 
 | Ambiente | Base URL |
 |---|---|
-| Local | `http://localhost:5080/api/v1` |
+| Local | `http://localhost:5295/api/v1` |
 | Staging | `https://api-staging.hirebridge.com.br/api/v1` |
 | Produção | `https://api.hirebridge.com.br/api/v1` |
 

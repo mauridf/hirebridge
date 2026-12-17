@@ -13,7 +13,7 @@ public class JwtTokenServiceTests
         using var rsa = RSA.Create(2048);
         return new JwtOptions
         {
-            Issuer = "http://localhost:5080",
+            Issuer = "http://localhost:5295",
             Audience = "http://localhost:3000",
             PrivateKeyBase64 = Convert.ToBase64String(rsa.ExportPkcs8PrivateKey()),
             PublicKeyBase64 = Convert.ToBase64String(rsa.ExportSubjectPublicKeyInfo()),

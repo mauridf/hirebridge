@@ -88,8 +88,8 @@ dotnet run --project src/HireBridge.Api -- --seed
 
 ```bash
 dotnet run --project src/HireBridge.Api
-# http://localhost:5080
-# Scalar: http://localhost:5080/scalar/v1
+# http://localhost:5295
+# Scalar: http://localhost:5295/scalar/v1
 ```
 
 ### 3.5 Web

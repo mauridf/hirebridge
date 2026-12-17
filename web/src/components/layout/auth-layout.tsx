@@ -16,7 +16,7 @@ export function AuthLayout({
 }: AuthLayoutProps) {
   return (
     <div className="flex min-h-screen flex-col justify-between bg-light-surface-container-low p-gutter-lg">
-      <header className="mx-auto flex w-full max-w-[1200px] items-center justify-between">
+      <header className="mx-auto flex w-full max-w-300 items-center justify-between">
         <Link
           href="/"
           className="flex items-center gap-2.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
