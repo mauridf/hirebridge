@@ -9,8 +9,12 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.MapGet("/health/live", () => Results.Ok(new { status = "Healthy" }))
+app.MapGet("/health/live", () => Results.Ok(new { status = "Healthy", check = "live" }))
    .WithName("HealthLive")
+   .WithTags("Health");
+
+app.MapGet("/health/ready", () => Results.Ok(new { status = "Healthy", check = "ready" }))
+   .WithName("HealthReady")
    .WithTags("Health");
 
 app.Run();

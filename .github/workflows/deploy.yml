@@ -1,0 +1,92 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  migrate:
+    name: Migrate database
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore
+        run: dotnet restore HireBridge.slnx
+
+      - name: Build
+        run: dotnet build HireBridge.slnx --configuration Release --no-restore
+
+      - name: Install EF Core tools
+        run: dotnet tool install --global dotnet-ef --version 10.*
+
+      - name: Apply migrations
+        env:
+          ConnectionStrings__Default: ${{ secrets.PRODUCTION_DATABASE_URL }}
+        run: |
+          dotnet ef database update \
+            --project src/HireBridge.Infrastructure \
+            --startup-project src/HireBridge.Api \
+            --context HireBridgeDbContext \
+            --no-build
+
+  deploy-api:
+    name: Deploy API
+    needs: migrate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy (API)
+        run: curl -X POST "${{ secrets.RENDER_API_DEPLOY_HOOK }}"
+
+  deploy-worker:
+    name: Deploy Worker
+    needs: migrate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy (Worker)
+        run: curl -X POST "${{ secrets.RENDER_WORKER_DEPLOY_HOOK }}"
+
+  deploy-web:
+    name: Deploy Web
+    needs: migrate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy (Web)
+        run: curl -X POST "${{ secrets.RENDER_WEB_DEPLOY_HOOK }}"
+
+  smoke:
+    name: Smoke test
+    needs: [deploy-api, deploy-worker, deploy-web]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for API
+        run: |
+          for i in {1..30}; do
+            if curl -sf "${{ secrets.PRODUCTION_API_URL }}/health/live"; then
+              echo "API is up"
+              exit 0
+            fi
+            echo "Attempt $i failed, waiting..."
+            sleep 10
+          done
+          echo "API did not become healthy in time"
+          exit 1
+
+      - name: Check API ready
+        run: curl -sf "${{ secrets.PRODUCTION_API_URL }}/health/ready"
+
+      - name: Check Web
+        run: curl -sf "${{ secrets.PRODUCTION_WEB_URL }}"

@@ -1,0 +1,40 @@
+# syntax=docker/dockerfile:1.7
+
+# =============================================================================
+# Stage 1: build
+# =============================================================================
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+COPY global.json Directory.Build.props HireBridge.slnx ./
+COPY src/HireBridge.Domain/HireBridge.Domain.csproj src/HireBridge.Domain/
+COPY src/HireBridge.Application/HireBridge.Application.csproj src/HireBridge.Application/
+COPY src/HireBridge.Infrastructure/HireBridge.Infrastructure.csproj src/HireBridge.Infrastructure/
+COPY src/HireBridge.Worker/HireBridge.Worker.csproj src/HireBridge.Worker/
+
+RUN dotnet restore src/HireBridge.Worker/HireBridge.Worker.csproj
+
+COPY src/ src/
+
+RUN dotnet publish src/HireBridge.Worker/HireBridge.Worker.csproj \
+    --configuration Release \
+    --no-restore \
+    --output /app/publish \
+    /p:UseAppHost=false
+
+# =============================================================================
+# Stage 2: runtime
+# =============================================================================
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+WORKDIR /app
+
+RUN adduser --disabled-password --gecos "" --home /app --shell /usr/sbin/nologin appuser \
+    && chown -R appuser:appuser /app
+
+COPY --from=build --chown=appuser:appuser /app/publish .
+
+USER appuser
+
+ENV DOTNET_ENVIRONMENT=Production
+
+ENTRYPOINT ["dotnet", "HireBridge.Worker.dll"]

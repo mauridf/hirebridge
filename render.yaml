@@ -1,0 +1,132 @@
+services:
+  - type: web
+    name: hirebridge-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile.api
+    dockerContext: .
+    plan: starter
+    healthCheckPath: /health/ready
+    autoDeploy: false
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__Default
+        fromDatabase:
+          name: hirebridge-db
+          property: connectionString
+      - key: Jwt__Issuer
+        sync: false
+      - key: Jwt__Audience
+        sync: false
+      - key: Jwt__PrivateKeyBase64
+        sync: false
+      - key: Jwt__PublicKeyBase64
+        sync: false
+      - key: Security__MfaKey
+        sync: false
+      - key: Security__WebhookKey
+        sync: false
+      - key: Security__DataProtectionKey
+        sync: false
+      - key: App__WebBaseUrl
+        sync: false
+      - key: App__ApiBaseUrl
+        sync: false
+      - key: App__AllowedOrigins
+        sync: false
+      - key: Storage__Provider
+        value: R2
+      - key: Storage__Endpoint
+        sync: false
+      - key: Storage__Bucket
+        sync: false
+      - key: Storage__AccessKey
+        sync: false
+      - key: Storage__SecretKey
+        sync: false
+      - key: Storage__PublicBaseUrl
+        sync: false
+      - key: Email__Provider
+        value: Resend
+      - key: Email__ApiKey
+        sync: false
+      - key: Email__From
+        sync: false
+      - key: Ai__Enabled
+        value: "true"
+      - key: Ai__OpenAiApiKey
+        sync: false
+      - key: Ai__GroqApiKey
+        sync: false
+      - key: Asaas__BaseUrl
+        value: https://api.asaas.com
+      - key: Asaas__ApiKey
+        sync: false
+      - key: Asaas__WebhookSecret
+        sync: false
+      - key: Sentry__Dsn
+        sync: false
+
+  - type: worker
+    name: hirebridge-worker
+    runtime: docker
+    dockerfilePath: ./Dockerfile.worker
+    dockerContext: .
+    plan: starter
+    autoDeploy: false
+    envVars:
+      - key: DOTNET_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__Default
+        fromDatabase:
+          name: hirebridge-db
+          property: connectionString
+      - key: Email__Provider
+        value: Resend
+      - key: Email__ApiKey
+        sync: false
+      - key: Email__From
+        sync: false
+      - key: Ai__Enabled
+        value: "true"
+      - key: Ai__OpenAiApiKey
+        sync: false
+      - key: Ai__GroqApiKey
+        sync: false
+      - key: Storage__Provider
+        value: R2
+      - key: Storage__Endpoint
+        sync: false
+      - key: Storage__Bucket
+        sync: false
+      - key: Storage__AccessKey
+        sync: false
+      - key: Storage__SecretKey
+        sync: false
+      - key: Sentry__Dsn
+        sync: false
+
+  - type: web
+    name: hirebridge-web
+    runtime: node
+    plan: starter
+    buildCommand: cd web && pnpm install --frozen-lockfile && pnpm build
+    startCommand: cd web && pnpm start
+    autoDeploy: false
+    envVars:
+      - key: NEXT_PUBLIC_APP_URL
+        sync: false
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
+      - key: API_INTERNAL_URL
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: NEXT_PUBLIC_SENTRY_DSN
+        sync: false
+
+databases:
+  - name: hirebridge-db
+    plan: basic
+    databaseName: hirebridge
+    user: hirebridge

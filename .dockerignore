@@ -1,0 +1,45 @@
+# Git
+.git
+.gitignore
+
+# Build artifacts
+**/bin/
+**/obj/
+**/out/
+
+# Test results
+**/TestResults/
+**/coverage/
+*.coverage
+*.coveragexml
+
+# Node
+web/node_modules/
+web/.next/
+web/out/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Docs
+docs/
+*.md
+!README.md
+
+# Infra local
+infra/data/
+infra/docker-compose.yml
+
+# Scripts (não precisam na imagem)
+scripts/
+
+# OS
+.DS_Store
+Thumbs.db
