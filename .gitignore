@@ -1,0 +1,59 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Test results
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+coverage.cobertura.xml
+
+# Environment
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+secrets.json
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.turbo/
+web/.env.local
+web/.env.*.local
+
+# Docker
+infra/data/
+
+# IDE
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Playwright
+playwright-report/
+test-results/
+blob-report/
+.playwright/
+
+# Migrations backups
+*.dump
+*.sql.gz

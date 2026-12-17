@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HireBridge.Api/HireBridge.Api.csproj" />
+    <Project Path="src/HireBridge.Application/HireBridge.Application.csproj" />
+    <Project Path="src/HireBridge.Domain/HireBridge.Domain.csproj" />
+    <Project Path="src/HireBridge.Infrastructure/HireBridge.Infrastructure.csproj" />
+    <Project Path="src/HireBridge.Worker/HireBridge.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HireBridge.ContractTests/HireBridge.ContractTests.csproj" />
+    <Project Path="tests/HireBridge.IntegrationTests/HireBridge.IntegrationTests.csproj" />
+    <Project Path="tests/HireBridge.UnitTests/HireBridge.UnitTests.csproj" />
+  </Folder>
+</Solution>
