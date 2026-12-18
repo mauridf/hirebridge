@@ -315,3 +315,156 @@ export function parseSalaryToCents(value: string): number | undefined {
   if (!digits) return undefined;
   return Number(digits) * 100;
 }
+
+// =============================================================================
+// Currículos (E12 — endpoints /resumes/*)
+// =============================================================================
+
+export interface ResumeListItem {
+  id: string;
+  name: string;
+  template: string;
+  targetJobId?: string;
+  status: string;
+  atsScore?: number;
+  isPrimary: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ResumeDetail extends ResumeListItem {
+  contentJson: string;
+  atsReportJson?: string;
+  pdfFileId?: string;
+  docxFileId?: string;
+}
+
+export interface AtsAnalysis {
+  score: number;
+  band: string;
+  dimensions: {
+    parseability: { score: number; weight: number };
+    keywords: { score: number; weight: number };
+    experience: { score: number; weight: number };
+    formatting: { score: number; weight: number };
+    completeness: { score: number; weight: number };
+  };
+  issues: { code: string; severity: string; message: string; suggestion?: string }[];
+  matchedKeywords: string[];
+  missingKeywords: string[];
+}
+
+export async function listResumes(): Promise<ResumeListItem[]> {
+  const res = await apiFetch<{ data: ResumeListItem[] }>("/api/v1/candidates/me/resumes");
+  return res.data;
+}
+
+export async function getResume(id: string): Promise<ResumeDetail> {
+  const res = await apiFetch<{ data: ResumeDetail }>(`/api/v1/resumes/${id}`);
+  return res.data;
+}
+
+export async function createResume(data: {
+  name: string;
+  template: string;
+  targetJobId?: string;
+  contentJson: string;
+}): Promise<string> {
+  const res = await apiFetch<{ data: { id: string } }>("/api/v1/candidates/me/resumes", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+  return res.data.id;
+}
+
+export async function updateResume(
+  id: string,
+  data: { name: string; template: string; targetJobId?: string; contentJson: string }
+): Promise<void> {
+  await apiFetch(`/api/v1/resumes/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteResume(id: string): Promise<void> {
+  await apiFetch(`/api/v1/resumes/${id}`, { method: "DELETE" });
+}
+
+export async function generateResume(id: string, formats: string[]): Promise<void> {
+  await apiFetch(`/api/v1/resumes/${id}/generate`, {
+    method: "POST",
+    body: JSON.stringify({ formats }),
+  });
+}
+
+export async function analyzeResumeAts(id: string, jobId?: string): Promise<AtsAnalysis> {
+  const res = await apiFetch<{ data: AtsAnalysis }>(`/api/v1/resumes/${id}/ats-analysis`, {
+    method: "POST",
+    body: JSON.stringify({ jobId }),
+  });
+  return res.data;
+}
+
+export async function resumeTemplates(): Promise<{ id: string; name: string; description: string }[]> {
+  const res = await apiFetch<{ data: { id: string; name: string; description: string }[] }>("/api/v1/resumes/templates");
+  return res.data;
+}
+
+// =============================================================================
+// Candidaturas (E13 — endpoints /candidates/me/applications)
+// =============================================================================
+
+export interface ApplicationListItem {
+  id: string;
+  jobId: string;
+  jobTitle: string;
+  companyName: string;
+  companySlug: string;
+  status: string;
+  stageName?: string;
+  appliedAt: string;
+  lastStageAt?: string;
+}
+
+export interface ApplicationDetail extends ApplicationListItem {
+  jobSlug: string;
+  timeline: { type: string; at: string; actor?: string; note?: string }[];
+  matchScore?: number;
+  resumeId?: string;
+}
+
+export async function listApplications(): Promise<ApplicationListItem[]> {
+  const res = await apiFetch<{ data: ApplicationListItem[] }>("/api/v1/candidates/me/applications");
+  return res.data;
+}
+
+export async function getApplication(id: string): Promise<ApplicationDetail> {
+  const res = await apiFetch<{ data: ApplicationDetail }>(`/api/v1/applications/${id}`);
+  return res.data;
+}
+
+export function statusLabel(status: string): string {
+  const map: Record<string, string> = {
+    received: "Recebida",
+    screening: "Em triagem",
+    interview: "Entrevista",
+    offer: "Proposta",
+    hired: "Contratado",
+    rejected: "Não selecionado",
+    withdrawn: "Desistência",
+    talent_pool: "Banco de talentos",
+  };
+  return map[status] ?? status;
+}
+
+export function statusColor(status: string): string {
+  switch (status) {
+    case "hired": return "bg-success-bg text-light-on-surface";
+    case "rejected": return "bg-danger-bg text-light-on-surface";
+    case "offer": return "bg-light-primary-container text-light-on-primary-container";
+    case "interview": return "bg-info-bg text-light-on-surface";
+    case "withdrawn": return "bg-light-surface-container text-light-on-surface-variant";
+    default: return "bg-light-primary-container text-light-on-primary-container";
+  }
+}
