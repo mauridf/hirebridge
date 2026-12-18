@@ -593,3 +593,161 @@ export async function toggleJobAlert(id: string, isActive: boolean): Promise<voi
 export async function deleteJobAlert(id: string): Promise<void> {
   await apiFetch(`/api/v1/candidates/me/job-alerts/${id}`, { method: "DELETE" });
 }
+
+// =============================================================================
+// Entrevistas (E15 — endpoints /candidates/me/interviews)
+// =============================================================================
+
+export interface InterviewItem {
+  id: string;
+  applicationId: string;
+  jobTitle: string;
+  companyName: string;
+  title: string;
+  kind: string;
+  scheduledAt: string;
+  durationMin: number;
+  modality: string;
+  meetingUrl?: string;
+  status: string;
+  interviewers: string[];
+}
+
+export async function listInterviews(): Promise<InterviewItem[]> {
+  const res = await apiFetch<{ data: InterviewItem[] }>("/api/v1/candidates/me/interviews");
+  return res.data;
+}
+
+// =============================================================================
+// Propostas (E15 — endpoints /candidates/me/offers)
+// =============================================================================
+
+export interface OfferListItem {
+  id: string;
+  applicationId: string;
+  jobTitle: string;
+  companyName: string;
+  companyInitials: string;
+  salaryCents: number;
+  currency: string;
+  contractType: string;
+  startDate?: string;
+  expiresAt: string;
+  status: string;
+  sentAt: string;
+}
+
+export interface OfferDetail extends OfferListItem {
+  title: string;
+  benefits: { name: string; description?: string }[];
+  message?: string;
+  workModel?: string;
+  location?: string;
+  respondedAt?: string;
+}
+
+export async function listOffers(): Promise<OfferListItem[]> {
+  const res = await apiFetch<{ data: OfferListItem[] }>("/api/v1/candidates/me/offers");
+  return res.data;
+}
+
+export async function getOffer(id: string): Promise<OfferDetail> {
+  const res = await apiFetch<{ data: OfferDetail }>(`/api/v1/offers/${id}`);
+  return res.data;
+}
+
+export async function acceptOffer(id: string): Promise<void> {
+  await apiFetch(`/api/v1/offers/${id}/accept`, { method: "POST", body: JSON.stringify({ confirm: true }) });
+}
+
+export async function declineOffer(id: string, reason?: string): Promise<void> {
+  await apiFetch(`/api/v1/offers/${id}/decline`, { method: "POST", body: JSON.stringify({ reason }) });
+}
+
+export function offerStatusLabel(status: string): string {
+  const map: Record<string, string> = {
+    draft: "Rascunho",
+    sent: "Aguardando resposta",
+    accepted: "Aceita",
+    declined: "Recusada",
+    expired: "Expirada",
+    canceled: "Cancelada",
+  };
+  return map[status] ?? status;
+}
+
+export function offerStatusColor(status: string): string {
+  switch (status) {
+    case "accepted": return "bg-success-bg text-light-on-surface";
+    case "declined": return "bg-light-surface-container text-light-on-surface-variant";
+    case "expired": return "bg-warning-bg text-light-on-surface";
+    case "sent": return "bg-light-primary-container text-light-on-primary-container";
+    default: return "bg-light-surface-container text-light-on-surface-variant";
+  }
+}
+
+// =============================================================================
+// Perfil público (E11 — endpoints /candidates/me/page)
+// =============================================================================
+
+export interface PublicProfileSettings {
+  slug: string;
+  headline?: string;
+  about?: string;
+  isPublished: boolean;
+  showSummary: boolean;
+  showExperience: boolean;
+  showSkills: boolean;
+  showContact: boolean;
+  viewsCount: number;
+}
+
+export async function getPublicProfileSettings(): Promise<PublicProfileSettings> {
+  const res = await apiFetch<{ data: PublicProfileSettings }>("/api/v1/candidates/me/page");
+  return res.data;
+}
+
+export async function updatePublicProfileSettings(data: Partial<PublicProfileSettings>): Promise<void> {
+  await apiFetch("/api/v1/candidates/me/page", {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function publishPublicProfile(publish: boolean): Promise<void> {
+  await apiFetch(`/api/v1/candidates/me/page/${publish ? "publish" : "unpublish"}`, { method: "POST" });
+}
+
+// =============================================================================
+// LGPD (E22 — endpoints /me/consents, /candidates/me/export)
+// =============================================================================
+
+export interface ConsentItem {
+  id: string;
+  type: string;
+  version: string;
+  granted: boolean;
+  createdAt: string;
+}
+
+export async function listConsents(): Promise<ConsentItem[]> {
+  const res = await apiFetch<{ data: ConsentItem[] }>("/api/v1/me/consents");
+  return res.data;
+}
+
+export async function grantConsent(type: string, granted: boolean): Promise<void> {
+  await apiFetch("/api/v1/me/consents", {
+    method: "POST",
+    body: JSON.stringify({ type, granted }),
+  });
+}
+
+export async function requestDataExport(): Promise<{ requestId: string }> {
+  const res = await apiFetch<{ data: { requestId: string } }>("/api/v1/candidates/me/export", { method: "POST" });
+  return res.data;
+}
+
+export async function requestAccountDeletion(): Promise<{ requestId: string }> {
+  const res = await apiFetch<{ data: { requestId: string } }>("/api/v1/candidates/me", { method: "DELETE" });
+  return res.data;
+}
