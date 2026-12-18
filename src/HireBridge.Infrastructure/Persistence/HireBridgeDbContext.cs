@@ -1,6 +1,8 @@
 using System.Linq.Expressions;
 using System.Reflection;
 using HireBridge.Application.Common;
+using HireBridge.Domain.Ats;
+using Applications = HireBridge.Domain.Ats.Application;
 using HireBridge.Domain.Candidates;
 using HireBridge.Domain.Companies;
 using HireBridge.Domain.Content;
@@ -52,6 +54,10 @@ public sealed class HireBridgeDbContext(
     public DbSet<CandidatePreference> CandidatePreferences => Set<CandidatePreference>();
     public DbSet<CandidateDocument> CandidateDocuments => Set<CandidateDocument>();
     public DbSet<CandidateResume> CandidateResumes => Set<CandidateResume>();
+
+    // ATS
+    public DbSet<Applications> Applications => Set<Applications>();
+    public DbSet<TalentPoolEntry> TalentPoolEntries => Set<TalentPoolEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using FluentValidation;
 using HireBridge.Api.Endpoints;
 using HireBridge.Api.Middlewares;
+using HireBridge.Application.Ats.Abstractions;
 using HireBridge.Application.Candidates.Abstractions;
 using HireBridge.Application.Common;
 using HireBridge.Application.Common.Abstractions;
@@ -99,6 +100,10 @@ builder.Services.AddScoped<ICandidatePreferenceRepository, CandidatePreferenceRe
 builder.Services.AddScoped<ICandidateDocumentRepository, CandidateDocumentRepository>();
 builder.Services.AddScoped<ICandidateResumeRepository, CandidateResumeRepository>();
 
+// Repositórios de Application
+builder.Services.AddScoped<IApplicationRepository, ApplicationRepository>();
+builder.Services.AddScoped<ITalentPoolRepository, TalentPoolRepository>();
+
 // Serviços de Resume
 builder.Services.AddScoped<IResumeBuilder, ResumeBuilder>();
 builder.Services.AddScoped<IResumeDocumentGenerator, ResumeDocumentGenerator>();
@@ -176,6 +181,7 @@ app.MapPublicEndpoints();
 app.MapSearchEndpoints();
 app.MapCandidateEndpoints();
 app.MapResumeEndpoints();
+app.MapApplicationEndpoints();
 
 app.Run();
 

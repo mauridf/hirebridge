@@ -447,6 +447,74 @@ WITH CHECK (
     OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
 );
 
+ALTER TABLE ats.applications ENABLE ROW LEVEL SECURITY;
+CREATE POLICY applications_tenant ON ats.applications
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+    OR candidate_id = nullif(current_setting('app.user_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+    OR candidate_id = nullif(current_setting('app.user_id', true), '')::uuid
+);
+
+-- Filhos (answers, events, notes) via EXISTS no application
+ALTER TABLE ats.application_answers ENABLE ROW LEVEL SECURITY;
+CREATE POLICY application_answers_tenant ON ats.application_answers
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR EXISTS (SELECT 1 FROM ats.applications a WHERE a.id = application_answers.application_id
+               AND (a.company_id = nullif(current_setting('app.company_id', true), '')::uuid
+                    OR a.candidate_id = nullif(current_setting('app.user_id', true), '')::uuid))
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR EXISTS (SELECT 1 FROM ats.applications a WHERE a.id = application_answers.application_id
+               AND a.candidate_id = nullif(current_setting('app.user_id', true), '')::uuid)
+);
+
+ALTER TABLE ats.application_events ENABLE ROW LEVEL SECURITY;
+CREATE POLICY application_events_tenant ON ats.application_events
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR EXISTS (SELECT 1 FROM ats.applications a WHERE a.id = application_events.application_id
+               AND (a.company_id = nullif(current_setting('app.company_id', true), '')::uuid
+                    OR a.candidate_id = nullif(current_setting('app.user_id', true), '')::uuid))
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR EXISTS (SELECT 1 FROM ats.applications a WHERE a.id = application_events.application_id
+               AND (a.company_id = nullif(current_setting('app.company_id', true), '')::uuid
+                    OR a.candidate_id = nullif(current_setting('app.user_id', true), '')::uuid))
+);
+
+ALTER TABLE ats.application_notes ENABLE ROW LEVEL SECURITY;
+CREATE POLICY application_notes_tenant ON ats.application_notes
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR EXISTS (SELECT 1 FROM ats.applications a WHERE a.id = application_notes.application_id
+               AND a.company_id = nullif(current_setting('app.company_id', true), '')::uuid)
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR EXISTS (SELECT 1 FROM ats.applications a WHERE a.id = application_notes.application_id
+               AND a.company_id = nullif(current_setting('app.company_id', true), '')::uuid)
+);
+
+ALTER TABLE ats.talent_pool_entries ENABLE ROW LEVEL SECURITY;
+CREATE POLICY talent_pool_tenant ON ats.talent_pool_entries
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+    OR candidate_id = nullif(current_setting('app.user_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+);
+
 -- =============================================================================
 -- Exemplo de política tenant (será replicada nas tabelas job.*, ats.*, etc.
 -- quando forem criadas nas E08-E15):
