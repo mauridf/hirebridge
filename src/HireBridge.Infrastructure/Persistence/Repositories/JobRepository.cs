@@ -1,5 +1,7 @@
 using HireBridge.Application.Jobs.Abstractions;
+using HireBridge.Application.Jobs.Queries;
 using HireBridge.Domain.Jobs;
+using HireBridge.Domain.Jobs.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace HireBridge.Infrastructure.Persistence.Repositories;
@@ -48,4 +50,49 @@ public sealed class JobRepository(HireBridgeDbContext db) : IJobRepository
     }
 
     private static string ToPascal(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s[1..];
+
+    public async Task<IReadOnlyList<Job>> ListPublishedByCompanyAsync(Guid companyId, CancellationToken ct = default)
+        => await db.Jobs
+            .Where(j => j.CompanyId == companyId && j.Status == JobStatus.Published && j.DeletedAt == null)
+            .OrderByDescending(j => j.PublishedAt)
+            .Take(50)
+            .ToListAsync(ct);
+
+    public async Task<PagedPublicJobs> SearchPublicAsync(PublicJobFilters filters, CancellationToken ct = default)
+    {
+        var query = db.Jobs.Where(j => j.Status == JobStatus.Published && j.DeletedAt == null && j.Visibility == JobVisibility.Public);
+
+        if (!string.IsNullOrWhiteSpace(filters.Q))
+            query = query.Where(j => EF.Functions.ILike(j.Title, $"%{filters.Q}%") || EF.Functions.ILike(j.Description, $"%{filters.Q}%"));
+
+        if (!string.IsNullOrWhiteSpace(filters.WorkModel) && Enum.TryParse<WorkModel>(filters.WorkModel, true, out var wm))
+            query = query.Where(j => j.WorkModel == wm);
+
+        if (!string.IsNullOrWhiteSpace(filters.ContractType) && Enum.TryParse<ContractType>(filters.ContractType, true, out var ctType))
+            query = query.Where(j => j.ContractType == ctType);
+
+        if (filters.IsPcd == true)
+            query = query.Where(j => j.IsPcd);
+
+        if (filters.SalaryMin.HasValue)
+            query = query.Where(j => j.SalaryMaxCents >= filters.SalaryMin.Value * 100);
+
+        if (!string.IsNullOrWhiteSpace(filters.City))
+            query = query.Where(j => j.Locations.Any(l => EF.Functions.ILike(l.City!, $"%{filters.City}%")));
+
+        var total = await query.CountAsync(ct);
+
+        query = filters.Sort switch
+        {
+            "recent" => query.OrderByDescending(j => j.PublishedAt),
+            "salary" => query.OrderByDescending(j => j.SalaryMaxCents ?? 0),
+            _ => query.OrderByDescending(j => j.PublishedAt)
+        };
+
+        var items = await query.Skip((filters.Page - 1) * filters.PageSize).Take(filters.PageSize).ToListAsync(ct);
+        return new PagedPublicJobs(items, filters.Page, filters.PageSize, total);
+    }
+
+    public Task<Job?> GetBySlugAsync(string slug, CancellationToken ct = default)
+    => db.Jobs.FirstOrDefaultAsync(j => j.Slug == slug.ToLowerInvariant() && j.Status == JobStatus.Published && j.DeletedAt == null, ct);
 }

@@ -273,6 +273,45 @@ WITH CHECK (
 -- Leitura pública de vagas publicadas
 GRANT SELECT ON job.jobs, job.job_locations, job.job_skills, job.job_benefits, job.job_stages TO hb_public;
 
+ALTER TABLE content.company_pages ENABLE ROW LEVEL SECURITY;
+CREATE POLICY company_pages_tenant ON content.company_pages
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+    OR status = 'Published'
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+);
+
+ALTER TABLE content.page_versions ENABLE ROW LEVEL SECURITY;
+CREATE POLICY page_versions_tenant ON content.page_versions
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR EXISTS (SELECT 1 FROM content.company_pages p WHERE p.id = page_versions.page_id
+               AND p.company_id = nullif(current_setting('app.company_id', true), '')::uuid)
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR EXISTS (SELECT 1 FROM content.company_pages p WHERE p.id = page_versions.page_id
+               AND p.company_id = nullif(current_setting('app.company_id', true), '')::uuid)
+);
+
+ALTER TABLE content.candidate_pages ENABLE ROW LEVEL SECURITY;
+CREATE POLICY candidate_pages_tenant ON content.candidate_pages
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+    OR status = 'Published'
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+);
+
+GRANT SELECT ON content.company_pages, content.candidate_pages TO hb_public;
+
 -- =============================================================================
 -- Exemplo de política tenant (será replicada nas tabelas job.*, ats.*, etc.
 -- quando forem criadas nas E08-E15):

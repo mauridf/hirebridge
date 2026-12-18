@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using System.Reflection;
 using HireBridge.Application.Common;
 using HireBridge.Domain.Companies;
+using HireBridge.Domain.Content;
 using HireBridge.Domain.Identity;
 using HireBridge.Domain.Jobs;
 using Microsoft.EntityFrameworkCore;
@@ -33,6 +34,11 @@ public sealed class HireBridgeDbContext(
     public DbSet<Job> Jobs => Set<Job>();
     public DbSet<SavedJob> SavedJobs => Set<SavedJob>();
     public DbSet<JobAlert> JobAlerts => Set<JobAlert>();
+
+    // Content
+    public DbSet<CompanyPage> CompanyPages => Set<CompanyPage>();
+    public DbSet<PageVersion> PageVersions => Set<PageVersion>();
+    public DbSet<CandidatePage> CandidatePages => Set<CandidatePage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

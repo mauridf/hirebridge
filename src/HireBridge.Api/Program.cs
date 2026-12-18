@@ -5,6 +5,7 @@ using HireBridge.Api.Middlewares;
 using HireBridge.Application.Common;
 using HireBridge.Application.Common.Abstractions;
 using HireBridge.Application.Companies.Abstractions;
+using HireBridge.Application.Content.Abstractions;
 using HireBridge.Application.Identity.Abstractions;
 using HireBridge.Application.Identity.Commands.RegisterCandidate;
 using HireBridge.Application.Jobs.Abstractions;
@@ -79,6 +80,10 @@ builder.Services.AddScoped<ICompanyInvitationRepository, CompanyInvitationReposi
 builder.Services.AddScoped<IJobRepository, JobRepository>();
 builder.Services.AddScoped<ISkillRepository, SkillRepository>();
 
+// Repositórios de Content
+builder.Services.AddScoped<ICompanyPageRepository, CompanyPageRepository>();
+builder.Services.AddScoped<ICandidatePageRepository, CandidatePageRepository>();
+
 // Serviços de Company
 builder.Services.AddScoped<IMembershipService, MembershipService>();
 builder.Services.AddScoped<ICompanyDirectory, CompanyDirectory>();
@@ -135,6 +140,9 @@ app.MapGet("/health/ready", () => Results.Ok(new { status = "Healthy", check = "
 app.MapAuthEndpoints();
 app.MapCompanyEndpoints();
 app.MapJobEndpoints();
+app.MapCompanyPageEndpoints();
+app.MapPublicEndpoints();
+app.MapSearchEndpoints();
 
 app.Run();
 

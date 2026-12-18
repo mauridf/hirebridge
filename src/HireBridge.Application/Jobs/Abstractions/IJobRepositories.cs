@@ -1,3 +1,4 @@
+using HireBridge.Application.Jobs.Queries;
 using HireBridge.Domain.Jobs;
 
 namespace HireBridge.Application.Jobs.Abstractions;
@@ -10,6 +11,10 @@ public interface IJobRepository
     Task AddAsync(Job job, CancellationToken ct = default);
     Task<IReadOnlyList<Job>> ListByCompanyAsync(Guid companyId, string? status, string? q, int page, int pageSize, string sort, CancellationToken ct = default);
     Task<int> CountByCompanyAsync(Guid companyId, string? status, string? q, CancellationToken ct = default);
+
+    Task<IReadOnlyList<HireBridge.Domain.Jobs.Job>> ListPublishedByCompanyAsync(Guid companyId, CancellationToken ct = default);
+    Task<PagedPublicJobs> SearchPublicAsync(PublicJobFilters filters, CancellationToken ct = default);
+    Task<HireBridge.Domain.Jobs.Job?> GetBySlugAsync(string slug, CancellationToken ct = default);
 }
 
 public interface ISkillRepository
