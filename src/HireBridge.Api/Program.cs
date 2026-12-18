@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using FluentValidation;
 using HireBridge.Api.Endpoints;
 using HireBridge.Api.Middlewares;
+using HireBridge.Application.Candidates.Abstractions;
 using HireBridge.Application.Common;
 using HireBridge.Application.Common.Abstractions;
 using HireBridge.Application.Companies.Abstractions;
@@ -84,6 +85,18 @@ builder.Services.AddScoped<ISkillRepository, SkillRepository>();
 builder.Services.AddScoped<ICompanyPageRepository, CompanyPageRepository>();
 builder.Services.AddScoped<ICandidatePageRepository, CandidatePageRepository>();
 
+// Repositórios de Candidate
+builder.Services.AddScoped<ICandidateProfileRepository, CandidateProfileRepository>();
+builder.Services.AddScoped<ICandidateExperienceRepository, CandidateExperienceRepository>();
+builder.Services.AddScoped<ICandidateEducationRepository, CandidateEducationRepository>();
+builder.Services.AddScoped<ICandidateSkillRepository, CandidateSkillRepository>();
+builder.Services.AddScoped<ICandidateLanguageRepository, CandidateLanguageRepository>();
+builder.Services.AddScoped<ICandidateCertificationRepository, CandidateCertificationRepository>();
+builder.Services.AddScoped<ICandidateProjectRepository, CandidateProjectRepository>();
+builder.Services.AddScoped<ICandidatePreferenceRepository, CandidatePreferenceRepository>();
+builder.Services.AddScoped<ICandidateDocumentRepository, CandidateDocumentRepository>();
+builder.Services.AddScoped<ICandidateResumeRepository, CandidateResumeRepository>();
+
 // Serviços de Company
 builder.Services.AddScoped<IMembershipService, MembershipService>();
 builder.Services.AddScoped<ICompanyDirectory, CompanyDirectory>();
@@ -92,6 +105,20 @@ builder.Services.AddScoped<ICompanyDirectory, CompanyDirectory>();
 builder.Services.AddMemoryCache();
 builder.Services.AddHttpClient<ICepService, ViaCepService>();
 builder.Services.AddHttpClient<IGeocodingService, NominatimGeocodingService>();
+
+// CORS (frontend Next.js em App:AllowedOrigins, separado por vírgula/ponto e vírgula)
+var allowedOrigins = (builder.Configuration["App:AllowedOrigins"] ?? "http://localhost:3000")
+    .Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("WebApp", policy =>
+    {
+        policy.WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
+    });
+});
 
 // JWT Bearer
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -128,6 +155,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseSerilogRequestLogging();
+app.UseCors("WebApp");
 app.UseAuthentication();
 app.UseMiddleware<TenantMiddleware>();
 app.UseAuthorization();
@@ -143,6 +171,7 @@ app.MapJobEndpoints();
 app.MapCompanyPageEndpoints();
 app.MapPublicEndpoints();
 app.MapSearchEndpoints();
+app.MapCandidateEndpoints();
 
 app.Run();
 

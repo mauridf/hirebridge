@@ -188,6 +188,7 @@ WITH CHECK (
 -- RLS tenant para job.* (E09)
 -- =============================================================================
 ALTER TABLE job.jobs ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS jobs_tenant ON job.jobs;
 CREATE POLICY jobs_tenant ON job.jobs
 USING (
     current_setting('app.is_superadmin', true) = 'true'
@@ -200,6 +201,7 @@ WITH CHECK (
 );
 
 ALTER TABLE job.job_locations ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS job_locations_tenant ON job.job_locations;
 CREATE POLICY job_locations_tenant ON job.job_locations
 USING (
     current_setting('app.is_superadmin', true) = 'true'
@@ -216,6 +218,7 @@ WITH CHECK (
 
 -- job_skills, job_benefits, job_screening_questions, job_stages seguem o mesmo padrão via job_id
 ALTER TABLE job.job_skills ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS job_skills_tenant ON job.job_skills;
 CREATE POLICY job_skills_tenant ON job.job_skills
 USING (
     current_setting('app.is_superadmin', true) = 'true'
@@ -230,6 +233,7 @@ WITH CHECK (
 );
 
 ALTER TABLE job.job_benefits ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS job_benefits_tenant ON job.job_benefits;
 CREATE POLICY job_benefits_tenant ON job.job_benefits
 USING (
     current_setting('app.is_superadmin', true) = 'true'
@@ -244,6 +248,7 @@ WITH CHECK (
 );
 
 ALTER TABLE job.job_screening_questions ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS job_screening_questions_tenant ON job.job_screening_questions;
 CREATE POLICY job_screening_questions_tenant ON job.job_screening_questions
 USING (
     current_setting('app.is_superadmin', true) = 'true'
@@ -257,6 +262,7 @@ WITH CHECK (
 );
 
 ALTER TABLE job.job_stages ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS job_stages_tenant ON job.job_stages;
 CREATE POLICY job_stages_tenant ON job.job_stages
 USING (
     current_setting('app.is_superadmin', true) = 'true'
@@ -274,6 +280,7 @@ WITH CHECK (
 GRANT SELECT ON job.jobs, job.job_locations, job.job_skills, job.job_benefits, job.job_stages TO hb_public;
 
 ALTER TABLE content.company_pages ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS company_pages_tenant ON content.company_pages;
 CREATE POLICY company_pages_tenant ON content.company_pages
 USING (
     current_setting('app.is_superadmin', true) = 'true'
@@ -286,6 +293,7 @@ WITH CHECK (
 );
 
 ALTER TABLE content.page_versions ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS page_versions_tenant ON content.page_versions;
 CREATE POLICY page_versions_tenant ON content.page_versions
 USING (
     current_setting('app.is_superadmin', true) = 'true'
@@ -299,6 +307,7 @@ WITH CHECK (
 );
 
 ALTER TABLE content.candidate_pages ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS candidate_pages_tenant ON content.candidate_pages;
 CREATE POLICY candidate_pages_tenant ON content.candidate_pages
 USING (
     current_setting('app.is_superadmin', true) = 'true'
@@ -311,6 +320,132 @@ WITH CHECK (
 );
 
 GRANT SELECT ON content.company_pages, content.candidate_pages TO hb_public;
+
+-- =============================================================================
+-- RLS para candidate.* (E11)
+-- Cada candidato vê apenas seus próprios dados. Empresas acessam via
+-- candidaturas (E13) ou perfil público (opt-in, status = Published).
+-- =============================================================================
+ALTER TABLE candidate.candidate_profiles ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS candidate_profiles_self ON candidate.candidate_profiles;
+CREATE POLICY candidate_profiles_self ON candidate.candidate_profiles
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+    OR visibility = 'Public'
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+);
+
+ALTER TABLE candidate.candidate_experiences ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS candidate_experiences_self ON candidate.candidate_experiences;
+CREATE POLICY candidate_experiences_self ON candidate.candidate_experiences
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+);
+
+ALTER TABLE candidate.candidate_education ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS candidate_education_self ON candidate.candidate_education;
+CREATE POLICY candidate_education_self ON candidate.candidate_education
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+);
+
+ALTER TABLE candidate.candidate_skills ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS candidate_skills_self ON candidate.candidate_skills;
+CREATE POLICY candidate_skills_self ON candidate.candidate_skills
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+);
+
+ALTER TABLE candidate.candidate_languages ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS candidate_languages_self ON candidate.candidate_languages;
+CREATE POLICY candidate_languages_self ON candidate.candidate_languages
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+);
+
+ALTER TABLE candidate.candidate_certifications ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS candidate_certifications_self ON candidate.candidate_certifications;
+CREATE POLICY candidate_certifications_self ON candidate.candidate_certifications
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+);
+
+ALTER TABLE candidate.candidate_projects ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS candidate_projects_self ON candidate.candidate_projects;
+CREATE POLICY candidate_projects_self ON candidate.candidate_projects
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+);
+
+ALTER TABLE candidate.candidate_preferences ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS candidate_preferences_self ON candidate.candidate_preferences;
+CREATE POLICY candidate_preferences_self ON candidate.candidate_preferences
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+);
+
+ALTER TABLE candidate.candidate_documents ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS candidate_documents_self ON candidate.candidate_documents;
+CREATE POLICY candidate_documents_self ON candidate.candidate_documents
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+);
+
+ALTER TABLE candidate.candidate_resumes ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS candidate_resumes_self ON candidate.candidate_resumes;
+CREATE POLICY candidate_resumes_self ON candidate.candidate_resumes
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+);
 
 -- =============================================================================
 -- Exemplo de política tenant (será replicada nas tabelas job.*, ats.*, etc.

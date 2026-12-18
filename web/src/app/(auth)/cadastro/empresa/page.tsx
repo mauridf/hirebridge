@@ -171,22 +171,25 @@ export default function CadastroEmpresaPage() {
         <div className="flex items-start gap-2.5 pt-1">
           <Checkbox
             id="terms-company"
+            className="mt-0.5"
             checked={acceptTerms}
             onCheckedChange={(v) => setAcceptTerms(v === true)}
           />
           <Label
             htmlFor="terms-company"
-            className="font-body text-body-sm font-normal text-light-on-surface-variant"
+            className="block min-w-0 flex-1 font-normal"
           >
-            Li e aceito os{" "}
-            <Link href="/legal/termos" className="text-navy-900 underline">
-              Termos de Uso
-            </Link>{" "}
-            e a{" "}
-            <Link href="/legal/privacidade" className="text-navy-900 underline">
-              Política de Privacidade (LGPD)
-            </Link>
-            .
+            <span className="block font-body text-body-sm leading-5 text-light-on-surface-variant">
+              Li e aceito os{" "}
+              <Link href="/legal/termos" className="text-navy-900 underline">
+                Termos de Uso
+              </Link>{" "}
+              e a{" "}
+              <Link href="/legal/privacidade" className="text-navy-900 underline">
+                Política de Privacidade (LGPD)
+              </Link>
+              .
+            </span>
           </Label>
         </div>
 

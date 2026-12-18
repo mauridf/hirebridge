@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using System.Reflection;
 using HireBridge.Application.Common;
+using HireBridge.Domain.Candidates;
 using HireBridge.Domain.Companies;
 using HireBridge.Domain.Content;
 using HireBridge.Domain.Identity;
@@ -39,6 +40,18 @@ public sealed class HireBridgeDbContext(
     public DbSet<CompanyPage> CompanyPages => Set<CompanyPage>();
     public DbSet<PageVersion> PageVersions => Set<PageVersion>();
     public DbSet<CandidatePage> CandidatePages => Set<CandidatePage>();
+
+    // Candidate
+    public DbSet<CandidateProfile> CandidateProfiles => Set<CandidateProfile>();
+    public DbSet<CandidateExperience> CandidateExperiences => Set<CandidateExperience>();
+    public DbSet<CandidateEducation> CandidateEducations => Set<CandidateEducation>();
+    public DbSet<CandidateSkill> CandidateSkills => Set<CandidateSkill>();
+    public DbSet<CandidateLanguage> CandidateLanguages => Set<CandidateLanguage>();
+    public DbSet<CandidateCertification> CandidateCertifications => Set<CandidateCertification>();
+    public DbSet<CandidateProject> CandidateProjects => Set<CandidateProject>();
+    public DbSet<CandidatePreference> CandidatePreferences => Set<CandidatePreference>();
+    public DbSet<CandidateDocument> CandidateDocuments => Set<CandidateDocument>();
+    public DbSet<CandidateResume> CandidateResumes => Set<CandidateResume>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
