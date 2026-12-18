@@ -751,3 +751,73 @@ export async function requestAccountDeletion(): Promise<{ requestId: string }> {
   const res = await apiFetch<{ data: { requestId: string } }>("/api/v1/candidates/me", { method: "DELETE" });
   return res.data;
 }
+
+// =============================================================================
+// Conta e segurança (E05/E21)
+// =============================================================================
+
+export interface SessionItem {
+  id: string;
+  userAgent?: string;
+  ip?: string;
+  current: boolean;
+  createdAt: string;
+  lastUsedAt?: string;
+  expiresAt: string;
+}
+
+export interface NotificationPreferences {
+  applicationUpdates: boolean;
+  recommendedJobs: boolean;
+  interviewReminders: boolean;
+  digestFrequency: "daily" | "weekly" | "off";
+}
+
+export async function listSessions(): Promise<SessionItem[]> {
+  const res = await apiFetch<{ data: SessionItem[] }>("/api/v1/auth/sessions");
+  return res.data;
+}
+
+export async function revokeSession(id: string): Promise<void> {
+  await apiFetch(`/api/v1/auth/sessions/${id}`, { method: "DELETE" });
+}
+
+export async function revokeOtherSessions(): Promise<void> {
+  await apiFetch("/api/v1/auth/logout-all", { method: "POST" });
+}
+
+export async function updateMe(data: { fullName?: string; phoneE164?: string; timezone?: string }): Promise<void> {
+  await apiFetch("/api/v1/me", { method: "PATCH", body: JSON.stringify(data) });
+}
+
+export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  await apiFetch("/api/v1/me/password", {
+    method: "PATCH",
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+}
+
+export async function setupMfa(): Promise<{ secret: string; qrCodeUri: string }> {
+  const res = await apiFetch<{ data: { secret: string; qrCodeUri: string } }>("/api/v1/auth/mfa/setup", { method: "POST" });
+  return res.data;
+}
+
+export async function disableMfa(password: string): Promise<void> {
+  await apiFetch("/api/v1/auth/mfa/disable", { method: "POST", body: JSON.stringify({ password }) });
+}
+
+export async function getNotificationPreferences(): Promise<NotificationPreferences> {
+  try {
+    const res = await apiFetch<{ data: NotificationPreferences }>("/api/v1/me/notification-preferences");
+    return res.data;
+  } catch {
+    return { applicationUpdates: true, recommendedJobs: true, interviewReminders: true, digestFrequency: "weekly" };
+  }
+}
+
+export async function updateNotificationPreferences(prefs: NotificationPreferences): Promise<void> {
+  await apiFetch("/api/v1/me/notification-preferences", {
+    method: "PUT",
+    body: JSON.stringify(prefs),
+  });
+}
