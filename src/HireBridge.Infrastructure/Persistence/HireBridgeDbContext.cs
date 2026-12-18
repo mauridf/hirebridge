@@ -3,6 +3,7 @@ using System.Reflection;
 using HireBridge.Application.Common;
 using HireBridge.Domain.Companies;
 using HireBridge.Domain.Identity;
+using HireBridge.Domain.Jobs;
 using Microsoft.EntityFrameworkCore;
 
 namespace HireBridge.Infrastructure.Persistence;
@@ -26,6 +27,12 @@ public sealed class HireBridgeDbContext(
     public DbSet<CompanyMembership> CompanyMemberships => Set<CompanyMembership>();
     public DbSet<CompanyInvitation> CompanyInvitations => Set<CompanyInvitation>();
     public DbSet<CompanyFollow> CompanyFollows => Set<CompanyFollow>();
+
+    // Job
+    public DbSet<Skill> Skills => Set<Skill>();
+    public DbSet<Job> Jobs => Set<Job>();
+    public DbSet<SavedJob> SavedJobs => Set<SavedJob>();
+    public DbSet<JobAlert> JobAlerts => Set<JobAlert>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

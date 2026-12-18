@@ -3,16 +3,17 @@ using FluentValidation;
 using HireBridge.Api.Endpoints;
 using HireBridge.Api.Middlewares;
 using HireBridge.Application.Common;
+using HireBridge.Application.Common.Abstractions;
+using HireBridge.Application.Companies.Abstractions;
 using HireBridge.Application.Identity.Abstractions;
 using HireBridge.Application.Identity.Commands.RegisterCandidate;
+using HireBridge.Application.Jobs.Abstractions;
+using HireBridge.Infrastructure.Companies;
 using HireBridge.Infrastructure.Configuration;
 using HireBridge.Infrastructure.Identity;
 using HireBridge.Infrastructure.Persistence;
 using HireBridge.Infrastructure.Persistence.Interceptors;
 using HireBridge.Infrastructure.Persistence.Repositories;
-using HireBridge.Application.Companies.Abstractions;
-using HireBridge.Application.Common.Abstractions;
-using HireBridge.Infrastructure.Companies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -74,6 +75,10 @@ builder.Services.AddScoped<ICompanyAddressRepository, CompanyAddressRepository>(
 builder.Services.AddScoped<ICompanyMembershipRepository, CompanyMembershipRepository>();
 builder.Services.AddScoped<ICompanyInvitationRepository, CompanyInvitationRepository>();
 
+// Repositórios de Job
+builder.Services.AddScoped<IJobRepository, JobRepository>();
+builder.Services.AddScoped<ISkillRepository, SkillRepository>();
+
 // Serviços de Company
 builder.Services.AddScoped<IMembershipService, MembershipService>();
 builder.Services.AddScoped<ICompanyDirectory, CompanyDirectory>();
@@ -129,6 +134,7 @@ app.MapGet("/health/ready", () => Results.Ok(new { status = "Healthy", check = "
 
 app.MapAuthEndpoints();
 app.MapCompanyEndpoints();
+app.MapJobEndpoints();
 
 app.Run();
 

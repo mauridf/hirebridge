@@ -185,6 +185,95 @@ WITH CHECK (
 );
 
 -- =============================================================================
+-- RLS tenant para job.* (E09)
+-- =============================================================================
+ALTER TABLE job.jobs ENABLE ROW LEVEL SECURITY;
+CREATE POLICY jobs_tenant ON job.jobs
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+    OR (status = 'Published' AND deleted_at IS NULL AND visibility = 'Public')
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+);
+
+ALTER TABLE job.job_locations ENABLE ROW LEVEL SECURITY;
+CREATE POLICY job_locations_tenant ON job.job_locations
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR EXISTS (SELECT 1 FROM job.jobs j WHERE j.id = job_locations.job_id
+               AND j.company_id = nullif(current_setting('app.company_id', true), '')::uuid)
+    OR EXISTS (SELECT 1 FROM job.jobs j WHERE j.id = job_locations.job_id
+               AND j.status = 'Published' AND j.deleted_at IS NULL AND j.visibility = 'Public')
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR EXISTS (SELECT 1 FROM job.jobs j WHERE j.id = job_locations.job_id
+               AND j.company_id = nullif(current_setting('app.company_id', true), '')::uuid)
+);
+
+-- job_skills, job_benefits, job_screening_questions, job_stages seguem o mesmo padrão via job_id
+ALTER TABLE job.job_skills ENABLE ROW LEVEL SECURITY;
+CREATE POLICY job_skills_tenant ON job.job_skills
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR EXISTS (SELECT 1 FROM job.jobs j WHERE j.id = job_skills.job_id
+               AND (j.company_id = nullif(current_setting('app.company_id', true), '')::uuid
+                    OR (j.status = 'Published' AND j.deleted_at IS NULL AND j.visibility = 'Public')))
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR EXISTS (SELECT 1 FROM job.jobs j WHERE j.id = job_skills.job_id
+               AND j.company_id = nullif(current_setting('app.company_id', true), '')::uuid)
+);
+
+ALTER TABLE job.job_benefits ENABLE ROW LEVEL SECURITY;
+CREATE POLICY job_benefits_tenant ON job.job_benefits
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR EXISTS (SELECT 1 FROM job.jobs j WHERE j.id = job_benefits.job_id
+               AND (j.company_id = nullif(current_setting('app.company_id', true), '')::uuid
+                    OR (j.status = 'Published' AND j.deleted_at IS NULL AND j.visibility = 'Public')))
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR EXISTS (SELECT 1 FROM job.jobs j WHERE j.id = job_benefits.job_id
+               AND j.company_id = nullif(current_setting('app.company_id', true), '')::uuid)
+);
+
+ALTER TABLE job.job_screening_questions ENABLE ROW LEVEL SECURITY;
+CREATE POLICY job_screening_questions_tenant ON job.job_screening_questions
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR EXISTS (SELECT 1 FROM job.jobs j WHERE j.id = job_screening_questions.job_id
+               AND j.company_id = nullif(current_setting('app.company_id', true), '')::uuid)
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR EXISTS (SELECT 1 FROM job.jobs j WHERE j.id = job_screening_questions.job_id
+               AND j.company_id = nullif(current_setting('app.company_id', true), '')::uuid)
+);
+
+ALTER TABLE job.job_stages ENABLE ROW LEVEL SECURITY;
+CREATE POLICY job_stages_tenant ON job.job_stages
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR EXISTS (SELECT 1 FROM job.jobs j WHERE j.id = job_stages.job_id
+               AND (j.company_id = nullif(current_setting('app.company_id', true), '')::uuid
+                    OR (j.status = 'Published' AND j.deleted_at IS NULL AND j.visibility = 'Public')))
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR EXISTS (SELECT 1 FROM job.jobs j WHERE j.id = job_stages.job_id
+               AND j.company_id = nullif(current_setting('app.company_id', true), '')::uuid)
+);
+
+-- Leitura pública de vagas publicadas
+GRANT SELECT ON job.jobs, job.job_locations, job.job_skills, job.job_benefits, job.job_stages TO hb_public;
+
+-- =============================================================================
 -- Exemplo de política tenant (será replicada nas tabelas job.*, ats.*, etc.
 -- quando forem criadas nas E08-E15):
 --

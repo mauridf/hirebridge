@@ -669,6 +669,318 @@ namespace HireBridge.Infrastructure.Persistence.Migrations
                     b.ToTable("users", "iam");
                 });
 
+            modelBuilder.Entity("HireBridge.Domain.Jobs.Job", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("AiGenerated")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ai_generated");
+
+                    b.Property<long>("ApplicationsCount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("applications_count");
+
+                    b.Property<int?>("ApplyLimit")
+                        .HasColumnType("integer")
+                        .HasColumnName("apply_limit");
+
+                    b.Property<string>("Area")
+                        .HasColumnType("text")
+                        .HasColumnName("area");
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("closed_at");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<string>("ContactEmail")
+                        .IsRequired()
+                        .HasColumnType("citext")
+                        .HasColumnName("contact_email");
+
+                    b.Property<string>("ContactName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("contact_name");
+
+                    b.Property<string>("ContactPhone")
+                        .HasColumnType("text")
+                        .HasColumnName("contact_phone");
+
+                    b.Property<string>("ContractType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("contract_type");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<string>("Department")
+                        .HasColumnType("text")
+                        .HasColumnName("department");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<string>("EducationLevel")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("education_level");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<DateTime?>("FeaturedUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("featured_until");
+
+                    b.Property<bool>("IsConfidential")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_confidential");
+
+                    b.Property<bool>("IsFeatured")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_featured");
+
+                    b.Property<bool>("IsPcd")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_pcd");
+
+                    b.Property<string>("NiceToHave")
+                        .HasColumnType("text")
+                        .HasColumnName("nice_to_have");
+
+                    b.Property<DateTime?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<bool>("RequireCoverLetter")
+                        .HasColumnType("boolean")
+                        .HasColumnName("require_cover_letter");
+
+                    b.Property<bool>("RequireResume")
+                        .HasColumnType("boolean")
+                        .HasColumnName("require_resume");
+
+                    b.Property<string>("Requirements")
+                        .HasColumnType("text")
+                        .HasColumnName("requirements");
+
+                    b.Property<string>("Responsibilities")
+                        .HasColumnType("text")
+                        .HasColumnName("responsibilities");
+
+                    b.Property<string>("SalaryCurrency")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("salary_currency");
+
+                    b.Property<int?>("SalaryMaxCents")
+                        .HasColumnType("integer")
+                        .HasColumnName("salary_max_cents");
+
+                    b.Property<int?>("SalaryMinCents")
+                        .HasColumnType("integer")
+                        .HasColumnName("salary_min_cents");
+
+                    b.Property<string>("SalaryPeriod")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("salary_period");
+
+                    b.Property<bool>("SalaryVisible")
+                        .HasColumnType("boolean")
+                        .HasColumnName("salary_visible");
+
+                    b.Property<string>("Seniority")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("seniority");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("slug");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("title");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("VacanciesCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("vacancies_count");
+
+                    b.Property<long>("ViewsCount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("views_count");
+
+                    b.Property<string>("Visibility")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("visibility");
+
+                    b.Property<string>("WorkModel")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("work_model");
+
+                    b.Property<string>("WorkPeriod")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("work_period");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PublishedAt")
+                        .HasDatabaseName("ix_jobs_published")
+                        .HasFilter("status = 'Published'");
+
+                    b.HasIndex("CompanyId", "Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ux_jobs_company_slug");
+
+                    b.HasIndex("CompanyId", "Status", "PublishedAt")
+                        .HasDatabaseName("ix_jobs_company_status");
+
+                    b.HasIndex("WorkModel", "ContractType", "Seniority")
+                        .HasDatabaseName("ix_jobs_location_model");
+
+                    b.ToTable("jobs", "job");
+                });
+
+            modelBuilder.Entity("HireBridge.Domain.Jobs.JobAlert", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Filters")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("filters");
+
+                    b.Property<string>("Frequency")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("frequency");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<DateTime?>("LastSentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_sent_at");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("job_alerts", "job");
+                });
+
+            modelBuilder.Entity("HireBridge.Domain.Jobs.SavedJob", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("job_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("UserId", "JobId");
+
+                    b.ToTable("saved_jobs", "job");
+                });
+
+            modelBuilder.Entity("HireBridge.Domain.Jobs.Skill", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.PrimitiveCollection<string[]>("Aliases")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("aliases");
+
+                    b.Property<string>("Category")
+                        .HasColumnType("text")
+                        .HasColumnName("category");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("slug");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ux_skills_slug");
+
+                    b.ToTable("skills", "job");
+                });
+
             modelBuilder.Entity("HireBridge.Domain.Companies.CompanyAddress", b =>
                 {
                     b.HasOne("HireBridge.Domain.Companies.Company", null)
@@ -730,6 +1042,275 @@ namespace HireBridge.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("HireBridge.Domain.Jobs.Job", b =>
+                {
+                    b.OwnsMany("HireBridge.Domain.Jobs.JobBenefit", "Benefits", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<string>("Description")
+                                .HasColumnType("text")
+                                .HasColumnName("description");
+
+                            b1.Property<Guid>("JobId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("job_id");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("name");
+
+                            b1.Property<int>("SortOrder")
+                                .HasColumnType("integer")
+                                .HasColumnName("sort_order");
+
+                            b1.Property<int?>("ValueCents")
+                                .HasColumnType("integer")
+                                .HasColumnName("value_cents");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("JobId");
+
+                            b1.ToTable("job_benefits", "job");
+
+                            b1.WithOwner()
+                                .HasForeignKey("JobId");
+                        });
+
+                    b.OwnsMany("HireBridge.Domain.Jobs.JobLocation", "Locations", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<string>("City")
+                                .HasColumnType("text")
+                                .HasColumnName("city");
+
+                            b1.Property<string>("Complement")
+                                .HasColumnType("text")
+                                .HasColumnName("complement");
+
+                            b1.Property<string>("Country")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("country");
+
+                            b1.Property<DateTime>("CreatedAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("created_at");
+
+                            b1.Property<string>("District")
+                                .HasColumnType("text")
+                                .HasColumnName("district");
+
+                            b1.Property<bool>("IsPrimary")
+                                .HasColumnType("boolean")
+                                .HasColumnName("is_primary");
+
+                            b1.Property<bool>("IsRemoteAnywhere")
+                                .HasColumnType("boolean")
+                                .HasColumnName("is_remote_anywhere");
+
+                            b1.Property<Guid>("JobId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("job_id");
+
+                            b1.Property<string>("Label")
+                                .HasColumnType("text")
+                                .HasColumnName("label");
+
+                            b1.Property<decimal?>("Latitude")
+                                .HasColumnType("numeric(9,6)")
+                                .HasColumnName("latitude");
+
+                            b1.Property<decimal?>("Longitude")
+                                .HasColumnType("numeric(9,6)")
+                                .HasColumnName("longitude");
+
+                            b1.Property<string>("Number")
+                                .HasColumnType("text")
+                                .HasColumnName("number");
+
+                            b1.Property<string>("State")
+                                .HasColumnType("text")
+                                .HasColumnName("state");
+
+                            b1.Property<string>("Street")
+                                .HasColumnType("text")
+                                .HasColumnName("street");
+
+                            b1.Property<string>("Zipcode")
+                                .HasColumnType("text")
+                                .HasColumnName("zipcode");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("JobId");
+
+                            b1.ToTable("job_locations", "job");
+
+                            b1.WithOwner()
+                                .HasForeignKey("JobId");
+                        });
+
+                    b.OwnsMany("HireBridge.Domain.Jobs.JobScreeningQuestion", "ScreeningQuestions", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<DateTime>("CreatedAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("created_at");
+
+                            b1.Property<string>("ExpectedAnswer")
+                                .HasColumnType("text")
+                                .HasColumnName("expected_answer");
+
+                            b1.Property<bool>("IsKnockout")
+                                .HasColumnType("boolean")
+                                .HasColumnName("is_knockout");
+
+                            b1.Property<bool>("IsRequired")
+                                .HasColumnType("boolean")
+                                .HasColumnName("is_required");
+
+                            b1.Property<Guid>("JobId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("job_id");
+
+                            b1.Property<string>("Kind")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("kind");
+
+                            b1.Property<string>("Options")
+                                .HasColumnType("jsonb")
+                                .HasColumnName("options");
+
+                            b1.Property<string>("Question")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("question");
+
+                            b1.Property<int>("SortOrder")
+                                .HasColumnType("integer")
+                                .HasColumnName("sort_order");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("JobId");
+
+                            b1.ToTable("job_screening_questions", "job");
+
+                            b1.WithOwner()
+                                .HasForeignKey("JobId");
+                        });
+
+                    b.OwnsMany("HireBridge.Domain.Jobs.JobSkill", "Skills", b1 =>
+                        {
+                            b1.Property<Guid>("JobId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("job_id");
+
+                            b1.Property<Guid>("SkillId")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("uuid")
+                                .HasColumnName("skill_id");
+
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid");
+
+                            b1.Property<bool>("IsRequired")
+                                .HasColumnType("boolean")
+                                .HasColumnName("is_required");
+
+                            b1.Property<string>("Level")
+                                .HasColumnType("text")
+                                .HasColumnName("level");
+
+                            b1.Property<decimal?>("MinYears")
+                                .HasColumnType("numeric(4,1)")
+                                .HasColumnName("min_years");
+
+                            b1.Property<decimal>("Weight")
+                                .HasColumnType("numeric(4,2)")
+                                .HasColumnName("weight");
+
+                            b1.HasKey("JobId", "SkillId");
+
+                            b1.ToTable("job_skills", "job");
+
+                            b1.WithOwner()
+                                .HasForeignKey("JobId");
+                        });
+
+                    b.OwnsMany("HireBridge.Domain.Jobs.JobStage", "Stages", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<DateTime>("CreatedAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("created_at");
+
+                            b1.Property<bool>("IsDefault")
+                                .HasColumnType("boolean")
+                                .HasColumnName("is_default");
+
+                            b1.Property<Guid>("JobId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("job_id");
+
+                            b1.Property<string>("Kind")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("kind");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("name");
+
+                            b1.Property<int?>("SlaDays")
+                                .HasColumnType("integer")
+                                .HasColumnName("sla_days");
+
+                            b1.Property<int>("SortOrder")
+                                .HasColumnType("integer")
+                                .HasColumnName("sort_order");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("JobId");
+
+                            b1.ToTable("job_stages", "job");
+
+                            b1.WithOwner()
+                                .HasForeignKey("JobId");
+                        });
+
+                    b.Navigation("Benefits");
+
+                    b.Navigation("Locations");
+
+                    b.Navigation("ScreeningQuestions");
+
+                    b.Navigation("Skills");
+
+                    b.Navigation("Stages");
                 });
 #pragma warning restore 612, 618
         }
