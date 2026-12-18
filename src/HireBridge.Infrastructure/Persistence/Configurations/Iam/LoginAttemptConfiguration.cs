@@ -13,7 +13,8 @@ public sealed class LoginAttemptConfiguration : IEntityTypeConfiguration<LoginAt
 
         builder.Property(a => a.Id).HasColumnName("id").ValueGeneratedOnAdd();
         builder.Property(a => a.Email).HasColumnName("email").HasColumnType("citext").IsRequired();
-        builder.Property(a => a.Ip).HasColumnName("ip").HasColumnType("inet");
+        builder.Property(a => a.Ip).HasColumnName("ip").HasColumnType("inet")
+            .HasConversion(IpAddressValueConverter.Instance);
         builder.Property(a => a.Success).HasColumnName("success").IsRequired();
         builder.Property(a => a.Reason).HasColumnName("reason");
         builder.Property(a => a.CreatedAt).HasColumnName("created_at").IsRequired();

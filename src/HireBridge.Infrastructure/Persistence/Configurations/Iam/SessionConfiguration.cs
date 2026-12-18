@@ -15,7 +15,8 @@ public sealed class SessionConfiguration : IEntityTypeConfiguration<Session>
         builder.Property(s => s.UserId).HasColumnName("user_id").IsRequired();
         builder.Property(s => s.RefreshTokenHash).HasColumnName("refresh_token_hash").IsRequired();
         builder.Property(s => s.UserAgent).HasColumnName("user_agent");
-        builder.Property(s => s.Ip).HasColumnName("ip").HasColumnType("inet");
+        builder.Property(s => s.Ip).HasColumnName("ip").HasColumnType("inet")
+            .HasConversion(IpAddressValueConverter.Instance);
         builder.Property(s => s.CompanyId).HasColumnName("company_id");
         builder.Property(s => s.ExpiresAt).HasColumnName("expires_at").IsRequired();
         builder.Property(s => s.RevokedAt).HasColumnName("revoked_at");

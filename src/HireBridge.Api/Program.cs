@@ -8,10 +8,12 @@ using HireBridge.Application.Identity.Commands.RegisterCandidate;
 using HireBridge.Infrastructure.Configuration;
 using HireBridge.Infrastructure.Identity;
 using HireBridge.Infrastructure.Persistence;
+using HireBridge.Infrastructure.Persistence.Interceptors;
 using HireBridge.Infrastructure.Persistence.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Scalar.AspNetCore;
 using Serilog;
 
 DotEnvLoader.Load();
@@ -23,9 +25,16 @@ builder.Host.UseSerilog((ctx, cfg) => cfg
     .ReadFrom.Configuration(ctx.Configuration)
     .WriteTo.Console());
 
-// DbContext (PostgreSQL 17)
-builder.Services.AddDbContext<HireBridgeDbContext>(opt =>
-    opt.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+// Tenant context (scoped)
+builder.Services.AddScoped<ITenantContextAccessor, TenantContextAccessor>();
+builder.Services.AddScoped<TenantSessionInterceptor>();
+
+// DbContext (PostgreSQL 17) + interceptor de sessão para RLS
+builder.Services.AddDbContext<HireBridgeDbContext>((sp, opt) =>
+{
+    opt.UseNpgsql(builder.Configuration.GetConnectionString("Default"));
+    opt.AddInterceptors(sp.GetRequiredService<TenantSessionInterceptor>());
+});
 
 // Options
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
@@ -62,13 +71,12 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
     .Configure<IOptions<JwtOptions>>((opt, jwtOpts) =>
     {
-        var jwt = jwtOpts.Value;
         var tokenService = new JwtTokenService(jwtOpts);
         opt.TokenValidationParameters = tokenService.GetValidationParameters();
     });
 builder.Services.AddAuthorization();
 
-// OpenAPI + JSON
+// OpenAPI + Scalar
 builder.Services.AddOpenApi();
 builder.Services.ConfigureHttpJsonOptions(opt =>
 {
@@ -80,11 +88,20 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    // Scalar UI em /scalar/v1 (abre direto no browser via launchSettings)
+    app.MapScalarApiReference(options =>
+    {
+        options
+            .WithTitle("HireBridge API")
+            .WithTheme(ScalarTheme.Purple)
+            .WithDefaultHttpClient(ScalarTarget.CSharp, ScalarClient.HttpClient);
+    });
 }
 
-app.UseSerilogRequestLogging();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+app.UseSerilogRequestLogging();
 app.UseAuthentication();
+app.UseMiddleware<TenantMiddleware>();
 app.UseAuthorization();
 
 app.MapGet("/health/live", () => Results.Ok(new { status = "Healthy", check = "live" }))

@@ -16,7 +16,8 @@ public sealed class ConsentConfiguration : IEntityTypeConfiguration<Consent>
         builder.Property(c => c.Type).HasColumnName("type").HasConversion<string>().IsRequired();
         builder.Property(c => c.Version).HasColumnName("version").IsRequired();
         builder.Property(c => c.Granted).HasColumnName("granted").IsRequired();
-        builder.Property(c => c.Ip).HasColumnName("ip").HasColumnType("inet");
+        builder.Property(c => c.Ip).HasColumnName("ip").HasColumnType("inet")
+            .HasConversion(IpAddressValueConverter.Instance);
         builder.Property(c => c.UserAgent).HasColumnName("user_agent");
         builder.Property(c => c.CreatedAt).HasColumnName("created_at").IsRequired();
 

@@ -32,5 +32,9 @@ indent_size = 2
 [*.md]
 trim_trailing_whitespace = false
 
+# Migrations geradas pelo EF Core (namespace block-scoped por padrão)
+[src/HireBridge.Infrastructure/Persistence/Migrations/*.cs]
+dotnet_diagnostic.IDE0161.severity = none
+
 [*.{csproj,props,targets}]
 indent_size = 2
