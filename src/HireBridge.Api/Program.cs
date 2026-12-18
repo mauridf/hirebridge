@@ -10,8 +10,10 @@ using HireBridge.Application.Content.Abstractions;
 using HireBridge.Application.Identity.Abstractions;
 using HireBridge.Application.Identity.Commands.RegisterCandidate;
 using HireBridge.Application.Jobs.Abstractions;
+using HireBridge.Application.Resumes.Common;
 using HireBridge.Infrastructure.Companies;
 using HireBridge.Infrastructure.Configuration;
+using HireBridge.Infrastructure.Documents;
 using HireBridge.Infrastructure.Identity;
 using HireBridge.Infrastructure.Persistence;
 using HireBridge.Infrastructure.Persistence.Interceptors;
@@ -97,6 +99,10 @@ builder.Services.AddScoped<ICandidatePreferenceRepository, CandidatePreferenceRe
 builder.Services.AddScoped<ICandidateDocumentRepository, CandidateDocumentRepository>();
 builder.Services.AddScoped<ICandidateResumeRepository, CandidateResumeRepository>();
 
+// Serviços de Resume
+builder.Services.AddScoped<IResumeBuilder, ResumeBuilder>();
+builder.Services.AddScoped<IResumeDocumentGenerator, ResumeDocumentGenerator>();
+
 // Serviços de Company
 builder.Services.AddScoped<IMembershipService, MembershipService>();
 builder.Services.AddScoped<ICompanyDirectory, CompanyDirectory>();
@@ -172,6 +178,7 @@ app.MapCompanyPageEndpoints();
 app.MapPublicEndpoints();
 app.MapSearchEndpoints();
 app.MapCandidateEndpoints();
+app.MapResumeEndpoints();
 
 app.Run();
 
