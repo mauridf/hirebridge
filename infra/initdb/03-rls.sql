@@ -35,6 +35,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA iam GRANT USAGE, SELECT ON SEQUENCES TO hb_ap
 -- =============================================================================
 ALTER TABLE iam.users ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS users_self_or_superadmin ON iam.users;
 CREATE POLICY users_self_or_superadmin ON iam.users
 USING (
     current_setting('app.is_superadmin', true) = 'true'
@@ -50,6 +51,7 @@ WITH CHECK (
 -- =============================================================================
 ALTER TABLE iam.sessions ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS sessions_self ON iam.sessions;
 CREATE POLICY sessions_self ON iam.sessions
 USING (
     current_setting('app.is_superadmin', true) = 'true'
@@ -65,6 +67,7 @@ WITH CHECK (
 -- =============================================================================
 ALTER TABLE iam.email_tokens ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS email_tokens_self ON iam.email_tokens;
 CREATE POLICY email_tokens_self ON iam.email_tokens
 USING (
     current_setting('app.is_superadmin', true) = 'true'
@@ -80,6 +83,7 @@ WITH CHECK (
 -- =============================================================================
 ALTER TABLE iam.consents ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS consents_self ON iam.consents;
 CREATE POLICY consents_self ON iam.consents
 USING (
     current_setting('app.is_superadmin', true) = 'true'
@@ -95,11 +99,90 @@ WITH CHECK (
 -- =============================================================================
 ALTER TABLE iam.login_attempts ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS login_attempts_insert ON iam.login_attempts;
 CREATE POLICY login_attempts_insert ON iam.login_attempts
 FOR INSERT WITH CHECK (true);
 
+DROP POLICY IF EXISTS login_attempts_superadmin_select ON iam.login_attempts;
 CREATE POLICY login_attempts_superadmin_select ON iam.login_attempts
 FOR SELECT USING (current_setting('app.is_superadmin', true) = 'true');
+
+-- =============================================================================
+-- RLS tenant para company.* (E08)
+-- A empresa é o tenant. Filhos (addresses, memberships, invitations, follows)
+-- são acessados apenas no contexto da empresa ativa.
+-- =============================================================================
+
+ALTER TABLE company.company_addresses ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS company_addresses_tenant ON company.company_addresses;
+CREATE POLICY company_addresses_tenant ON company.company_addresses
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+);
+
+ALTER TABLE company.company_memberships ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS company_memberships_tenant ON company.company_memberships;
+CREATE POLICY company_memberships_tenant ON company.company_memberships
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+);
+
+ALTER TABLE company.company_invitations ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS company_invitations_tenant ON company.company_invitations;
+CREATE POLICY company_invitations_tenant ON company.company_invitations
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+);
+
+ALTER TABLE company.company_follows ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS company_follows_tenant ON company.company_follows;
+CREATE POLICY company_follows_tenant ON company.company_follows
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+);
+
+-- companies: leitura pública (landing) + tenant
+ALTER TABLE company.companies ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS companies_select ON company.companies;
+CREATE POLICY companies_select ON company.companies FOR SELECT
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR id = nullif(current_setting('app.company_id', true), '')::uuid
+    OR (status = 'active' AND deleted_at IS NULL)
+);
+DROP POLICY IF EXISTS companies_write ON company.companies;
+CREATE POLICY companies_write ON company.companies
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR id = nullif(current_setting('app.company_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR id = nullif(current_setting('app.company_id', true), '')::uuid
+);
 
 -- =============================================================================
 -- Exemplo de política tenant (será replicada nas tabelas job.*, ats.*, etc.

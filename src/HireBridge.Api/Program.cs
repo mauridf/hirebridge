@@ -10,6 +10,9 @@ using HireBridge.Infrastructure.Identity;
 using HireBridge.Infrastructure.Persistence;
 using HireBridge.Infrastructure.Persistence.Interceptors;
 using HireBridge.Infrastructure.Persistence.Repositories;
+using HireBridge.Application.Companies.Abstractions;
+using HireBridge.Application.Common.Abstractions;
+using HireBridge.Infrastructure.Companies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -65,6 +68,21 @@ builder.Services.AddSingleton<IRefreshTokenService, RefreshTokenServiceAdapter>(
 builder.Services.AddSingleton<IAccessTokenService, AccessTokenServiceAdapter>();
 builder.Services.AddSingleton<IEmailSender, EmailSenderStub>();
 
+// Repositórios de Company
+builder.Services.AddScoped<ICompanyRepository, CompanyRepository>();
+builder.Services.AddScoped<ICompanyAddressRepository, CompanyAddressRepository>();
+builder.Services.AddScoped<ICompanyMembershipRepository, CompanyMembershipRepository>();
+builder.Services.AddScoped<ICompanyInvitationRepository, CompanyInvitationRepository>();
+
+// Serviços de Company
+builder.Services.AddScoped<IMembershipService, MembershipService>();
+builder.Services.AddScoped<ICompanyDirectory, CompanyDirectory>();
+
+// HTTP clients (CEP, geocoding) + cache in-memory
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient<ICepService, ViaCepService>();
+builder.Services.AddHttpClient<IGeocodingService, NominatimGeocodingService>();
+
 // JWT Bearer
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer();
@@ -110,6 +128,7 @@ app.MapGet("/health/ready", () => Results.Ok(new { status = "Healthy", check = "
    .WithName("HealthReady").WithTags("Health");
 
 app.MapAuthEndpoints();
+app.MapCompanyEndpoints();
 
 app.Run();
 

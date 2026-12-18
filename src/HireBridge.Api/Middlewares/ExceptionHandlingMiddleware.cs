@@ -29,6 +29,20 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
                     .ToDictionary(g => g.Key, g => g.Select(e => e.ErrorMessage).ToArray())
             });
         }
+        catch (UnauthorizedAccessException ex)
+        {
+            var code = ex.Message.StartsWith("TENANT_FORBIDDEN") ? "TENANT_FORBIDDEN" : "FORBIDDEN";
+            logger.LogWarning("Acesso negado: {Code}", code);
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            context.Response.ContentType = "application/problem+json";
+            await context.Response.WriteAsJsonAsync(new
+            {
+                type = "https://docs.hirebridge.com.br/errors/forbidden",
+                title = "Acesso negado",
+                status = 403,
+                code
+            });
+        }
         catch (Exception ex)
         {
             logger.LogError(ex, "Erro não tratado");

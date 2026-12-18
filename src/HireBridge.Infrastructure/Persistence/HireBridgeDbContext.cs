@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using System.Reflection;
 using HireBridge.Application.Common;
+using HireBridge.Domain.Companies;
 using HireBridge.Domain.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,12 +20,17 @@ public sealed class HireBridgeDbContext(
     public DbSet<Consent> Consents => Set<Consent>();
     public DbSet<LoginAttempt> LoginAttempts => Set<LoginAttempt>();
 
+    // Company
+    public DbSet<HireBridge.Domain.Companies.Company> Companies => Set<HireBridge.Domain.Companies.Company>();
+    public DbSet<CompanyAddress> CompanyAddresses => Set<CompanyAddress>();
+    public DbSet<CompanyMembership> CompanyMemberships => Set<CompanyMembership>();
+    public DbSet<CompanyInvitation> CompanyInvitations => Set<CompanyInvitation>();
+    public DbSet<CompanyFollow> CompanyFollows => Set<CompanyFollow>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(HireBridgeDbContext).Assembly);
 
-        // Query filter global para entidades tenant (ITenantEntity).
-        // SuperAdmin ignora o filtro (acesso cross-tenant auditado).
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())
         {
             if (!typeof(ITenantEntity).IsAssignableFrom(entityType.ClrType))

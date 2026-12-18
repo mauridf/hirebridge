@@ -8,6 +8,8 @@ using HireBridge.Application.Identity.Commands.ResetPassword;
 using HireBridge.Application.Identity.Commands.SwitchContext;
 using HireBridge.Application.Identity.Commands.VerifyEmail;
 using HireBridge.Application.Identity.Commands.VerifyMfa;
+using HireBridge.Application.Companies.Commands.AcceptInvitation;
+using HireBridge.Application.Companies.Commands.RegisterCompany;
 using MediatR;
 
 namespace HireBridge.Api.Endpoints;
@@ -83,6 +85,20 @@ public static class AuthEndpoints
             var result = await sender.Send(cmd, ct);
             return result.IsSuccess ? Results.Ok(result.Value) : ToProblem(result.Error);
         }).RequireAuthorization();
+
+        group.MapPost("/register/company", async (RegisterCompanyCommand cmd, ISender sender, CancellationToken ct) =>
+        {
+            var result = await sender.Send(cmd, ct);
+            return result.IsSuccess
+                ? Results.Created($"/api/v1/companies/{result.Value.CompanyId}", result.Value)
+                : ToProblem(result.Error);
+        });
+
+        group.MapPost("/accept-invitation", async (AcceptInvitationCommand cmd, ISender sender, CancellationToken ct) =>
+        {
+            var result = await sender.Send(cmd, ct);
+            return result.IsSuccess ? Results.Ok(result.Value) : ToProblem(result.Error);
+        });
 
         return app;
     }
