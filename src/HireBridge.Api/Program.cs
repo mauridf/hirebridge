@@ -166,11 +166,8 @@ app.UseAuthentication();
 app.UseMiddleware<TenantMiddleware>();
 app.UseAuthorization();
 
-app.MapGet("/health/live", () => Results.Ok(new { status = "Healthy", check = "live" }))
-   .WithName("HealthLive").WithTags("Health");
-app.MapGet("/health/ready", () => Results.Ok(new { status = "Healthy", check = "ready" }))
-   .WithName("HealthReady").WithTags("Health");
-
+app.MapGet("/health/live", () => Results.Ok(new { status = "Healthy", check = "live" })).WithName("HealthLive").WithTags("Health");
+app.MapGet("/health/ready", () => Results.Ok(new { status = "Healthy", check = "ready" })).WithName("HealthReady").WithTags("Health");
 app.MapAuthEndpoints();
 app.MapCompanyEndpoints();
 app.MapJobEndpoints();
