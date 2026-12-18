@@ -2,8 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { toast } from "sonner";
-import { Send } from "lucide-react";
 import {
   listApplications,
   statusLabel,
@@ -11,10 +9,25 @@ import {
   type ApplicationListItem,
 } from "@/lib/candidate-api";
 
+const FILTERS = [
+  { key: "all", label: "Todas" },
+  { key: "in_progress", label: "Em andamento" },
+  { key: "interview", label: "Entrevistas" },
+  { key: "closed", label: "Encerradas" },
+];
+
+function matchesFilter(app: ApplicationListItem, filter: string): boolean {
+  if (filter === "all") return true;
+  if (filter === "in_progress") return ["received", "screening", "offer"].includes(app.status);
+  if (filter === "interview") return app.status === "interview";
+  if (filter === "closed") return ["hired", "rejected", "withdrawn"].includes(app.status);
+  return true;
+}
+
 export default function CandidaturasPage() {
   const [items, setItems] = React.useState<ApplicationListItem[]>([]);
   const [loading, setLoading] = React.useState(true);
-  const [filter, setFilter] = React.useState<string>("all");
+  const [filter, setFilter] = React.useState("all");
 
   React.useEffect(() => {
     (async () => {
@@ -22,7 +35,6 @@ export default function CandidaturasPage() {
         const list = await listApplications();
         setItems(list);
       } catch {
-        toast.error("Não foi possível carregar as candidaturas.");
         setItems([]);
       } finally {
         setLoading(false);
@@ -30,81 +42,77 @@ export default function CandidaturasPage() {
     })();
   }, []);
 
-  const filtered = filter === "all" ? items : items.filter((a) => a.status === filter);
+  const filtered = items.filter((a) => matchesFilter(a, filter));
+  const counts = {
+    all: items.length,
+    in_progress: items.filter((a) => matchesFilter(a, "in_progress")).length,
+    interview: items.filter((a) => matchesFilter(a, "interview")).length,
+    closed: items.filter((a) => matchesFilter(a, "closed")).length,
+  };
 
   return (
     <div className="flex flex-col gap-gutter-lg">
-      <div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 className="font-headline text-headline-md text-navy-900">Minhas candidaturas</h2>
-        <p className="font-body text-body-md text-light-on-surface-variant">Acompanhe o status de cada candidatura e os próximos passos.</p>
+        <Link
+          href="/app/recomendadas"
+          className="rounded bg-light-primary px-4 py-2 font-label text-label-md text-light-on-primary hover:bg-bridge-600"
+        >
+          Explorar vagas
+        </Link>
       </div>
 
-      <nav aria-label="Filtros de status" className="flex flex-wrap gap-2 border-b border-light-outline-variant pb-3">
-        {[
-          { key: "all", label: "Todas" },
-          { key: "received", label: "Recebidas" },
-          { key: "screening", label: "Em triagem" },
-          { key: "interview", label: "Entrevista" },
-          { key: "offer", label: "Proposta" },
-          { key: "hired", label: "Contratado" },
-          { key: "rejected", label: "Não selecionado" },
-        ].map((f) => (
+      <div className="flex flex-wrap items-center gap-2">
+        {FILTERS.map((f) => (
           <button
             key={f.key}
             type="button"
             onClick={() => setFilter(f.key)}
-            className={`rounded px-3.5 py-1.5 font-label text-label-md ${
+            className={`rounded-full px-3.5 py-1.5 font-label text-label-sm ${
               filter === f.key
-                ? "bg-light-primary-container text-light-on-primary-container"
-                : "text-light-on-surface-variant hover:bg-light-surface"
+                ? "bg-navy-900 text-dark-on-surface"
+                : "border border-light-outline bg-light-surface text-light-on-surface hover:bg-light-surface-container"
             }`}
           >
-            {f.label}
+            {f.label} ({counts[f.key as keyof typeof counts]})
           </button>
         ))}
-      </nav>
+      </div>
 
       {loading && <p className="font-body text-body-sm text-light-on-surface-variant">Carregando candidaturas...</p>}
 
       {!loading && filtered.length === 0 && (
         <section className="rounded-md border border-light-outline-variant bg-light-surface p-gutter-lg">
-          <div className="flex flex-col items-start gap-3">
-            <Send className="h-6 w-6 text-light-on-surface-variant" />
-            <p className="font-body text-body-md text-light-on-surface-variant">
-              Nenhuma candidatura encontrada. Explore as vagas recomendadas e candidate-se.
-            </p>
-            <Link href="/app/recomendadas" className="rounded bg-light-primary px-4 py-2 font-label text-label-md text-light-on-primary hover:bg-bridge-600">
-              Ver vagas recomendadas
-            </Link>
-          </div>
+          <p className="font-body text-body-md text-light-on-surface-variant">
+            Nenhuma candidatura encontrada nesse filtro.
+          </p>
         </section>
       )}
 
       {!loading && filtered.length > 0 && (
         <section className="flex flex-col gap-3">
           {filtered.map((a) => (
-            <article key={a.id} className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-light-outline-variant bg-light-surface p-6 transition-colors hover:border-bridge-500">
+            <Link
+              key={a.id}
+              href={`/app/candidaturas/${a.id}`}
+              className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-light-outline-variant bg-light-surface p-5 transition-colors hover:border-bridge-500"
+            >
               <div className="flex flex-col gap-1">
-                <h3 className="font-title text-title-lg text-navy-900">{a.jobTitle}</h3>
+                <div className="flex items-center gap-2.5">
+                  <h3 className="font-title text-title-lg text-navy-900">{a.jobTitle}</h3>
+                  <span className={`rounded-full px-2.5 py-0.5 font-label text-label-sm ${statusColor(a.status)}`}>
+                    {statusLabel(a.status)}
+                  </span>
+                </div>
                 <p className="font-body text-body-md text-light-on-surface-variant">
-                  {a.companyName} · Candidatura enviada em {new Date(a.appliedAt).toLocaleDateString("pt-BR")}
+                  {a.companyName} · Enviada em {new Date(a.appliedAt).toLocaleDateString("pt-BR")}
                 </p>
                 {a.stageName && (
-                  <p className="font-body text-body-sm text-light-on-surface-variant">Etapa atual: {a.stageName}</p>
+                  <p className="font-body text-body-sm text-bridge-700">Etapa atual: {a.stageName}</p>
                 )}
               </div>
-              <div className="flex items-center gap-3">
-                <span className={`rounded-full px-3 py-1 font-label text-label-sm ${statusColor(a.status)}`}>
-                  {statusLabel(a.status)}
-                </span>
-                <Link
-                  href={`/app/candidaturas/${a.id}`}
-                  className="rounded border border-light-outline px-3 py-1.5 font-label text-label-sm text-navy-900 hover:bg-light-surface-container"
-                >
-                  Ver detalhe
-                </Link>
-              </div>
-            </article>
+              <span className="font-label text-label-md text-bridge-700">Ver detalhes</span>
+            </Link>
           ))}
         </section>
       )}

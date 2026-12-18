@@ -36,7 +36,25 @@ export default function CurriculosPage() {
     }
   }
 
-  React.useEffect(() => { load(); }, []);
+  React.useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const list = await listResumes();
+        if (!cancelled) setResumes(list);
+      } catch {
+        if (!cancelled) {
+          toast.error("Não foi possível carregar os currículos.");
+          setResumes([]);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function handleDelete(id: string) {
     try {

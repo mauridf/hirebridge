@@ -468,3 +468,128 @@ export function statusColor(status: string): string {
     default: return "bg-light-primary-container text-light-on-primary-container";
   }
 }
+
+// =============================================================================
+// Oportunidades (E16 — matching, vagas salvas, alertas)
+// =============================================================================
+
+export interface SavedJobItem {
+  id: string;
+  jobId: string;
+  title: string;
+  companyName: string;
+  companySlug: string;
+  city?: string;
+  state?: string;
+  workModel: string;
+  contractType: string;
+  salaryMinCents?: number;
+  salaryMaxCents?: number;
+  salaryVisible: boolean;
+  matchScore?: number;
+  expiresAt?: string;
+  savedAt: string;
+}
+
+export interface RecommendedJobItem {
+  id: string;
+  title: string;
+  companyName: string;
+  companySlug: string;
+  city?: string;
+  state?: string;
+  workModel: string;
+  contractType: string;
+  salaryMinCents?: number;
+  salaryMaxCents?: number;
+  salaryVisible: boolean;
+  matchScore: number;
+  reasons: string[];
+  attention: string[];
+}
+
+export interface MatchBreakdown {
+  skills: { score: number; met: number; total: number };
+  experience: { score: number };
+  education: { score: number };
+  location: { score: number };
+  salary: { score: number };
+  languages: { score: number };
+}
+
+export interface MatchExplainItem {
+  jobId: string;
+  jobTitle: string;
+  companyName: string;
+  companySlug: string;
+  city?: string;
+  state?: string;
+  workModel: string;
+  contractType: string;
+  salaryMinCents?: number;
+  salaryMaxCents?: number;
+  salaryVisible: boolean;
+  score: number;
+  hardFiltersPassed: boolean;
+  breakdown: MatchBreakdown;
+  highlights: string[];
+  gaps: string[];
+  suggestion?: string;
+}
+
+export interface JobAlertItem {
+  id: string;
+  name: string;
+  filters: Record<string, unknown>;
+  frequency: "instant" | "daily" | "weekly";
+  isActive: boolean;
+  lastSentAt?: string;
+  createdAt: string;
+}
+
+export async function listSavedJobs(): Promise<SavedJobItem[]> {
+  const res = await apiFetch<{ data: SavedJobItem[] }>("/api/v1/candidates/me/saved-jobs");
+  return res.data;
+}
+
+export async function unsaveJob(jobId: string): Promise<void> {
+  await apiFetch(`/api/v1/candidates/me/saved-jobs/${jobId}`, { method: "DELETE" });
+}
+
+export async function listRecommendedJobs(): Promise<RecommendedJobItem[]> {
+  const res = await apiFetch<{ data: RecommendedJobItem[] }>("/api/v1/candidates/me/recommendations");
+  return res.data;
+}
+
+export async function listMatches(): Promise<MatchExplainItem[]> {
+  const res = await apiFetch<{ data: MatchExplainItem[] }>("/api/v1/candidates/me/matches");
+  return res.data;
+}
+
+export async function listJobAlerts(): Promise<JobAlertItem[]> {
+  const res = await apiFetch<{ data: JobAlertItem[] }>("/api/v1/candidates/me/job-alerts");
+  return res.data;
+}
+
+export async function createJobAlert(data: {
+  name: string;
+  filters: Record<string, unknown>;
+  frequency: "instant" | "daily" | "weekly";
+}): Promise<string> {
+  const res = await apiFetch<{ data: { id: string } }>("/api/v1/candidates/me/job-alerts", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+  return res.data.id;
+}
+
+export async function toggleJobAlert(id: string, isActive: boolean): Promise<void> {
+  await apiFetch(`/api/v1/candidates/me/job-alerts/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ isActive }),
+  });
+}
+
+export async function deleteJobAlert(id: string): Promise<void> {
+  await apiFetch(`/api/v1/candidates/me/job-alerts/${id}`, { method: "DELETE" });
+}
