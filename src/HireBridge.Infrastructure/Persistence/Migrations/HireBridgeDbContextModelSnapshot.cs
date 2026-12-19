@@ -137,6 +137,172 @@ namespace HireBridge.Infrastructure.Persistence.Migrations
                     b.ToTable("applications", "ats");
                 });
 
+            modelBuilder.Entity("HireBridge.Domain.Ats.Interview", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ApplicationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("application_id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<int>("DurationMin")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_min");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Location")
+                        .HasColumnType("text")
+                        .HasColumnName("location");
+
+                    b.Property<string>("MeetingUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("meeting_url");
+
+                    b.Property<string>("Modality")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("modality");
+
+                    b.Property<DateTime>("ScheduledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("scheduled_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("title");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationId")
+                        .HasDatabaseName("ix_interviews_application");
+
+                    b.HasIndex("CompanyId", "ScheduledAt")
+                        .HasDatabaseName("ix_interviews_company_date");
+
+                    b.ToTable("interviews", "ats");
+                });
+
+            modelBuilder.Entity("HireBridge.Domain.Ats.Offer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ApplicationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("application_id");
+
+                    b.Property<string>("BenefitsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("benefits");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<string>("ContractType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("contract_type");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("currency");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<DateTime?>("RespondedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("responded_at");
+
+                    b.Property<string>("ResponseHash")
+                        .HasColumnType("text")
+                        .HasColumnName("response_hash");
+
+                    b.Property<IPAddress>("ResponseIp")
+                        .HasColumnType("inet")
+                        .HasColumnName("response_ip");
+
+                    b.Property<int>("SalaryCents")
+                        .HasColumnType("integer")
+                        .HasColumnName("salary_cents");
+
+                    b.Property<DateTime?>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<DateOnly?>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("title");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationId")
+                        .HasDatabaseName("ix_offers_application");
+
+                    b.HasIndex("ExpiresAt")
+                        .HasDatabaseName("ix_offers_expires")
+                        .HasFilter("status = 'Sent'");
+
+                    b.ToTable("offers", "ats");
+                });
+
             modelBuilder.Entity("HireBridge.Domain.Ats.TalentPoolEntry", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2118,6 +2284,57 @@ namespace HireBridge.Infrastructure.Persistence.Migrations
                     b.Navigation("Events");
 
                     b.Navigation("Notes");
+                });
+
+            modelBuilder.Entity("HireBridge.Domain.Ats.Interview", b =>
+                {
+                    b.OwnsMany("HireBridge.Domain.Ats.InterviewFeedback", "Feedbacks", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<DateTime>("CreatedAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("created_at");
+
+                            b1.Property<Guid>("InterviewId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("interview_id");
+
+                            b1.Property<Guid>("InterviewerId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("interviewer_id");
+
+                            b1.Property<string>("Notes")
+                                .HasColumnType("text")
+                                .HasColumnName("notes");
+
+                            b1.Property<string>("Recommendation")
+                                .HasColumnType("text")
+                                .HasColumnName("recommendation");
+
+                            b1.Property<string>("ScorecardJson")
+                                .IsRequired()
+                                .HasColumnType("jsonb")
+                                .HasColumnName("scorecard");
+
+                            b1.Property<DateTime?>("SubmittedAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("submitted_at");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("InterviewId");
+
+                            b1.ToTable("interview_feedback", "ats");
+
+                            b1.WithOwner()
+                                .HasForeignKey("InterviewId");
+                        });
+
+                    b.Navigation("Feedbacks");
                 });
 
             modelBuilder.Entity("HireBridge.Domain.Companies.CompanyAddress", b =>

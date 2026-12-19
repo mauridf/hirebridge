@@ -520,6 +520,49 @@ WITH CHECK (
     OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
 );
 
+ALTER TABLE ats.interviews ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS interviews_tenant ON ats.interviews;
+CREATE POLICY interviews_tenant ON ats.interviews
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+    OR EXISTS (SELECT 1 FROM ats.applications a WHERE a.id = interviews.application_id
+               AND a.candidate_id = nullif(current_setting('app.user_id', true), '')::uuid)
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+);
+
+ALTER TABLE ats.interview_feedback ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS interview_feedback_tenant ON ats.interview_feedback;
+CREATE POLICY interview_feedback_tenant ON ats.interview_feedback
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR EXISTS (SELECT 1 FROM ats.interviews i WHERE i.id = interview_feedback.interview_id
+               AND i.company_id = nullif(current_setting('app.company_id', true), '')::uuid)
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR EXISTS (SELECT 1 FROM ats.interviews i WHERE i.id = interview_feedback.interview_id
+               AND i.company_id = nullif(current_setting('app.company_id', true), '')::uuid)
+);
+
+ALTER TABLE ats.offers ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS offers_tenant ON ats.offers;
+CREATE POLICY offers_tenant ON ats.offers
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+    OR EXISTS (SELECT 1 FROM ats.applications a WHERE a.id = offers.application_id
+               AND a.candidate_id = nullif(current_setting('app.user_id', true), '')::uuid)
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+    OR EXISTS (SELECT 1 FROM ats.applications a WHERE a.id = offers.application_id
+               AND a.candidate_id = nullif(current_setting('app.user_id', true), '')::uuid)
+);
 -- =============================================================================
 -- Exemplo de política tenant (será replicada nas tabelas job.*, ats.*, etc.
 -- quando forem criadas nas E08-E15):

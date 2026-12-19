@@ -59,6 +59,10 @@ public sealed class HireBridgeDbContext(
     public DbSet<Applications> Applications => Set<Applications>();
     public DbSet<TalentPoolEntry> TalentPoolEntries => Set<TalentPoolEntry>();
 
+    // Interviews
+    public DbSet<Interview> Interviews => Set<Interview>();
+    public DbSet<Offer> Offers => Set<Offer>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(HireBridgeDbContext).Assembly);

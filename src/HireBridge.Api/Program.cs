@@ -104,6 +104,10 @@ builder.Services.AddScoped<ICandidateResumeRepository, CandidateResumeRepository
 builder.Services.AddScoped<IApplicationRepository, ApplicationRepository>();
 builder.Services.AddScoped<ITalentPoolRepository, TalentPoolRepository>();
 
+// Repositórios de Interview
+builder.Services.AddScoped<IInterviewRepository, InterviewRepository>();
+builder.Services.AddScoped<IOfferRepository, OfferRepository>();
+
 // Serviços de Resume
 builder.Services.AddScoped<IResumeBuilder, ResumeBuilder>();
 builder.Services.AddScoped<IResumeDocumentGenerator, ResumeDocumentGenerator>();
@@ -183,6 +187,7 @@ app.MapCandidateEndpoints();
 app.MapResumeEndpoints();
 app.MapApplicationEndpoints();
 app.MapPipelineEndpoints();
+app.MapInterviewOfferEndpoints();
 
 app.Run();
 
