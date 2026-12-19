@@ -182,6 +182,7 @@ app.MapSearchEndpoints();
 app.MapCandidateEndpoints();
 app.MapResumeEndpoints();
 app.MapApplicationEndpoints();
+app.MapPipelineEndpoints();
 
 app.Run();
 

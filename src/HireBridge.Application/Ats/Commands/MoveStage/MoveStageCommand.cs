@@ -1,7 +1,9 @@
 using HireBridge.Application.Ats.Abstractions;
 using HireBridge.Application.Common;
 using HireBridge.Application.Companies.Abstractions;
+using HireBridge.Application.Jobs.Abstractions;
 using HireBridge.Domain.Common;
+using HireBridge.Domain.Companies;
 using HireBridge.Domain.Companies.Enums;
 using MediatR;
 
@@ -11,6 +13,7 @@ public sealed record MoveStageCommand(Guid UserId, Guid ApplicationId, Guid Stag
 
 public sealed class MoveStageHandler(
     IApplicationRepository applications,
+    IJobRepository jobs,
     IMembershipService memberships,
     IUnitOfWork uow)
     : IRequestHandler<MoveStageCommand, Result>
@@ -21,8 +24,12 @@ public sealed class MoveStageHandler(
         if (app is null) return Result.Failure(Error.NotFound());
         await memberships.EnsureRoleAsync(cmd.UserId, app.CompanyId, CompanyRole.Recruiter, ct);
 
+        var job = await jobs.GetByIdAsync(app.JobId, ct);
+        var stage = job?.Stages.FirstOrDefault(s => s.Id == cmd.StageId);
+        if (stage is null) return Result.Failure(Error.Validation("Etapa inválida para esta vaga.", "VALIDATION_ERROR"));
+
         var fromStatus = app.Status.ToString().ToLowerInvariant();
-        app.MoveToStage(cmd.StageId, fromStatus, null, cmd.UserId, cmd.Note);
+        app.MoveToStage(cmd.StageId, stage.SlaDays, fromStatus, null, cmd.UserId, cmd.Note);
         await uow.SaveChangesAsync(ct);
         return Result.Success();
     }

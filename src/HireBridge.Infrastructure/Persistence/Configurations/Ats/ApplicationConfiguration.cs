@@ -33,6 +33,9 @@ public sealed class ApplicationConfiguration : IEntityTypeConfiguration<Applicat
         builder.Property(a => a.CreatedAt).HasColumnName("created_at").IsRequired();
         builder.Property(a => a.UpdatedAt).HasColumnName("updated_at").IsRequired();
 
+        builder.Property(a => a.SlaDueAt).HasColumnName("sla_due_at");
+        builder.Property(a => a.Priority).HasColumnName("priority").IsRequired().HasDefaultValue(0);
+
         builder.OwnsMany(a => a.Answers, ans =>
         {
             ans.ToTable("application_answers", "ats");

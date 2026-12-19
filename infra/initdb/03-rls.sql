@@ -448,6 +448,7 @@ WITH CHECK (
 );
 
 ALTER TABLE ats.applications ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS applications_tenant ON ats.applications;
 CREATE POLICY applications_tenant ON ats.applications
 USING (
     current_setting('app.is_superadmin', true) = 'true'
@@ -462,6 +463,7 @@ WITH CHECK (
 
 -- Filhos (answers, events, notes) via EXISTS no application
 ALTER TABLE ats.application_answers ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS application_answers_tenant ON ats.application_answers;
 CREATE POLICY application_answers_tenant ON ats.application_answers
 USING (
     current_setting('app.is_superadmin', true) = 'true'
@@ -476,6 +478,7 @@ WITH CHECK (
 );
 
 ALTER TABLE ats.application_events ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS application_events_tenant ON ats.application_events;
 CREATE POLICY application_events_tenant ON ats.application_events
 USING (
     current_setting('app.is_superadmin', true) = 'true'
@@ -491,6 +494,7 @@ WITH CHECK (
 );
 
 ALTER TABLE ats.application_notes ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS application_notes_tenant ON ats.application_notes;
 CREATE POLICY application_notes_tenant ON ats.application_notes
 USING (
     current_setting('app.is_superadmin', true) = 'true'
@@ -504,6 +508,7 @@ WITH CHECK (
 );
 
 ALTER TABLE ats.talent_pool_entries ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS talent_pool_tenant ON ats.talent_pool_entries;
 CREATE POLICY talent_pool_tenant ON ats.talent_pool_entries
 USING (
     current_setting('app.is_superadmin', true) = 'true'

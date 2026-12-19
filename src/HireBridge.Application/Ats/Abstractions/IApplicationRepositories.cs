@@ -19,4 +19,5 @@ public interface ITalentPoolRepository
 {
     Task<TalentPoolEntry?> GetAsync(Guid companyId, Guid candidateId, CancellationToken ct = default);
     Task AddAsync(TalentPoolEntry entry, CancellationToken ct = default);
+    Task<IReadOnlyList<TalentPoolEntry>> ListByCompanyAsync(Guid companyId, string? q, CancellationToken ct = default);
 }

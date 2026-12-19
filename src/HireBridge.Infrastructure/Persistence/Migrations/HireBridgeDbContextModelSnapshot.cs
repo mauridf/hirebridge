@@ -71,6 +71,12 @@ namespace HireBridge.Infrastructure.Persistence.Migrations
                         .HasColumnType("smallint")
                         .HasColumnName("match_score");
 
+                    b.Property<int>("Priority")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("priority");
+
                     b.Property<DateTime?>("RejectedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("rejected_at");
@@ -86,6 +92,10 @@ namespace HireBridge.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("ResumeId")
                         .HasColumnType("uuid")
                         .HasColumnName("resume_id");
+
+                    b.Property<DateTime?>("SlaDueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sla_due_at");
 
                     b.Property<string>("Source")
                         .IsRequired()

@@ -29,6 +29,9 @@ public sealed class Application : AggregateRoot
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; private set; } = DateTime.UtcNow;
 
+    public DateTime? SlaDueAt { get; private set; }
+    public int Priority { get; private set; } = 0;
+
     private readonly List<ApplicationAnswer> _answers = [];
     public IReadOnlyList<ApplicationAnswer> Answers => _answers.AsReadOnly();
 
@@ -75,13 +78,14 @@ public sealed class Application : AggregateRoot
 
     public void AddEvent(ApplicationEvent ev) => _events.Add(ev);
 
-    public void MoveToStage(Guid? newStageId, string? fromStatus, string? toStatus, Guid? actorId, string? note)
+    public void MoveToStage(Guid? newStageId, int? newStageSlaDays, string? fromStatus, string? toStatus, Guid? actorId, string? note)
     {
         var oldStage = StageId;
         StageId = newStageId;
         if (!string.IsNullOrWhiteSpace(toStatus) && Enum.TryParse<ApplicationStatus>(toStatus, true, out var st))
             Status = st;
         LastStageAt = DateTime.UtcNow;
+        SlaDueAt = newStageSlaDays.HasValue ? DateTime.UtcNow.AddDays(newStageSlaDays.Value) : null;
         UpdatedAt = DateTime.UtcNow;
         AddEvent(ApplicationEvent.Create(Id, "stage.changed", fromStatus, toStatus, oldStage, newStageId, actorId, note, null));
     }
@@ -134,5 +138,26 @@ public sealed class Application : AggregateRoot
     public void AddNote(Guid authorId, string body)
     {
         _notes.Add(ApplicationNote.Create(Id, authorId, body));
+    }
+
+    public void SetSlaDueAt(DateTime? dueAt)
+    {
+        SlaDueAt = dueAt;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void SetPriority(int priority)
+    {
+        Priority = priority;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public bool IsSlaOverdue() => SlaDueAt.HasValue && SlaDueAt.Value < DateTime.UtcNow;
+
+    public int? SlaDaysRemaining()
+    {
+        if (!SlaDueAt.HasValue) return null;
+        var diff = SlaDueAt.Value - DateTime.UtcNow;
+        return (int)Math.Ceiling(diff.TotalDays);
     }
 }
