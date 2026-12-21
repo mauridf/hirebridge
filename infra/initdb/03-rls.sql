@@ -696,6 +696,40 @@ ALTER TABLE billing.payment_events ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS payment_events_superadmin ON billing.payment_events;
 CREATE POLICY payment_events_superadmin ON billing.payment_events USING (current_setting('app.is_superadmin', true) = 'true');
 
+--admin
+ALTER TABLE admin.audit_logs ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS audit_logs_superadmin ON admin.audit_logs;
+CREATE POLICY audit_logs_superadmin ON admin.audit_logs
+USING (current_setting('app.is_superadmin', true) = 'true')
+WITH CHECK (current_setting('app.is_superadmin', true) = 'true');
+
+ALTER TABLE admin.moderation_cases ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS moderation_cases_superadmin ON admin.moderation_cases;
+CREATE POLICY moderation_cases_superadmin ON admin.moderation_cases
+USING (current_setting('app.is_superadmin', true) = 'true'
+       OR company_id = nullif(current_setting('app.company_id', true), '')::uuid)
+WITH CHECK (current_setting('app.is_superadmin', true) = 'true');
+
+ALTER TABLE admin.lgpd_requests ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS lgpd_requests_superadmin ON admin.lgpd_requests;
+CREATE POLICY lgpd_requests_superadmin ON admin.lgpd_requests
+USING (current_setting('app.is_superadmin', true) = 'true'
+       OR user_id = nullif(current_setting('app.user_id', true), '')::uuid)
+WITH CHECK (current_setting('app.is_superadmin', true) = 'true');
+
+ALTER TABLE admin.feature_flags ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS feature_flags_read ON admin.feature_flags;
+DROP POLICY IF EXISTS feature_flags_write ON admin.feature_flags;
+CREATE POLICY feature_flags_read ON admin.feature_flags FOR SELECT USING (true);
+CREATE POLICY feature_flags_write ON admin.feature_flags
+WITH CHECK (current_setting('app.is_superadmin', true) = 'true');
+
+ALTER TABLE admin.platform_settings ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS platform_settings_superadmin ON admin.platform_settings;
+CREATE POLICY platform_settings_superadmin ON admin.platform_settings
+USING (current_setting('app.is_superadmin', true) = 'true')
+WITH CHECK (current_setting('app.is_superadmin', true) = 'true');
+
 -- =============================================================================
 -- Exemplo de política tenant (será replicada nas tabelas job.*, ats.*, etc.
 -- quando forem criadas nas E08-E15):

@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using System.Reflection;
 using HireBridge.Application.Common;
+using HireBridge.Domain.Admin;
 using HireBridge.Domain.Ai;
 using HireBridge.Domain.Analytics;
 using HireBridge.Domain.Ats;
@@ -84,6 +85,13 @@ public sealed class HireBridgeDbContext(
     public DbSet<PaymentEvent> PaymentEvents => Set<PaymentEvent>();
     public DbSet<CreditLedger> CreditLedgers => Set<CreditLedger>();
     public DbSet<Coupon> Coupons => Set<Coupon>();
+
+    // Admin
+    public DbSet<PlatformSetting> PlatformSettings => Set<PlatformSetting>();
+    public DbSet<FeatureFlag> FeatureFlags => Set<FeatureFlag>();
+    public DbSet<ModerationCase> ModerationCases => Set<ModerationCase>();
+    public DbSet<LgpdRequest> LgpdRequests => Set<LgpdRequest>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

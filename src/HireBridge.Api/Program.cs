@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using FluentValidation;
 using HireBridge.Api.Endpoints;
 using HireBridge.Api.Middlewares;
+using HireBridge.Application.Admin.Abstractions;
 using HireBridge.Application.Ai.Abstractions;
 using HireBridge.Application.Ai.Common;
 using HireBridge.Application.Analytics.Abstractions;
@@ -17,6 +18,7 @@ using HireBridge.Application.Identity.Commands.RegisterCandidate;
 using HireBridge.Application.Jobs.Abstractions;
 using HireBridge.Application.Matching.Abstractions;
 using HireBridge.Application.Resumes.Common;
+using HireBridge.Infrastructure.Admin;
 using HireBridge.Infrastructure.Ai;
 using HireBridge.Infrastructure.Analytics;
 using HireBridge.Infrastructure.Billing;
@@ -146,6 +148,15 @@ builder.Services.AddScoped<IPaymentEventRepository, PaymentEventRepository>();
 builder.Services.AddScoped<ICreditLedgerRepository, CreditLedgerRepository>();
 builder.Services.AddHttpClient<IPaymentGateway, AsaasPaymentGateway>();
 
+// Repositórios de Admin
+builder.Services.AddScoped<IFeatureFlagRepository, FeatureFlagRepository>();
+builder.Services.AddScoped<IModerationCaseRepository, ModerationCaseRepository>();
+builder.Services.AddScoped<ILgpdRequestRepository, LgpdRequestRepository>();
+builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+
+// Serviços de Admin
+builder.Services.AddScoped<IAuditService, AuditService>();
+
 // Serviços de Analytics (eventos)
 builder.Services.AddScoped<IAnalyticsEventService, AnalyticsEventService>();
 
@@ -185,7 +196,11 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
         var tokenService = new JwtTokenService(jwtOpts);
         opt.TokenValidationParameters = tokenService.GetValidationParameters();
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("SuperAdmin", policy =>
+        policy.RequireClaim("is_superadmin", "true"));
+});
 
 // OpenAPI + Scalar
 builder.Services.AddOpenApi();
@@ -233,6 +248,7 @@ app.MapMatchingEndpoints();
 app.MapAiEndpoints();
 app.MapAnalyticsEndpoints();
 app.MapBillingEndpoints();
+app.MapAdminEndpoints();
 
 app.Run();
 
