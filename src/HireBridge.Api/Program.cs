@@ -22,6 +22,8 @@ using HireBridge.Infrastructure.Persistence.Repositories;
 using HireBridge.Application.Matching.Abstractions;
 using HireBridge.Infrastructure.Ai;
 using HireBridge.Infrastructure.Search;
+using HireBridge.Application.Ai.Abstractions;
+using HireBridge.Application.Ai.Common;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -117,6 +119,18 @@ builder.Services.AddScoped<IOfferRepository, OfferRepository>();
 builder.Services.AddScoped<ISearchRepository, SearchRepository>();
 builder.Services.AddHttpClient<IEmbeddingService, OpenAiEmbeddingService>();
 
+// Repositórios de Ai
+builder.Services.AddScoped<IAiRunRepository, AiRunRepository>();
+builder.Services.AddScoped<IAiArtifactRepository, AiArtifactRepository>();
+builder.Services.AddScoped<IAiUsageCounterRepository, AiUsageCounterRepository>();
+builder.Services.AddScoped<IQuotaService, QuotaService>();
+builder.Services.AddScoped<IAiOrchestrator, AiOrchestrator>();
+
+builder.Services.AddHttpClient<OpenAiProvider>();
+builder.Services.AddHttpClient<GroqProvider>();
+builder.Services.AddHttpClient<OllamaProvider>();
+builder.Services.AddScoped<ILlmProviderRouter, ProviderRouter>();
+
 // Serviços de Resume
 builder.Services.AddScoped<IResumeBuilder, ResumeBuilder>();
 builder.Services.AddScoped<IResumeDocumentGenerator, ResumeDocumentGenerator>();
@@ -198,6 +212,7 @@ app.MapApplicationEndpoints();
 app.MapPipelineEndpoints();
 app.MapInterviewOfferEndpoints();
 app.MapMatchingEndpoints();
+app.MapAiEndpoints();
 
 app.Run();
 

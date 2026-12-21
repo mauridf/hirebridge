@@ -1,14 +1,15 @@
 using System.Linq.Expressions;
 using System.Reflection;
 using HireBridge.Application.Common;
+using HireBridge.Domain.Ai;
 using HireBridge.Domain.Ats;
-using Applications = HireBridge.Domain.Ats.Application;
 using HireBridge.Domain.Candidates;
 using HireBridge.Domain.Companies;
 using HireBridge.Domain.Content;
 using HireBridge.Domain.Identity;
 using HireBridge.Domain.Jobs;
 using Microsoft.EntityFrameworkCore;
+using Applications = HireBridge.Domain.Ats.Application;
 
 namespace HireBridge.Infrastructure.Persistence;
 
@@ -62,6 +63,12 @@ public sealed class HireBridgeDbContext(
     // Interviews
     public DbSet<Interview> Interviews => Set<Interview>();
     public DbSet<Offer> Offers => Set<Offer>();
+
+    // Ai
+    public DbSet<AiRun> AiRuns => Set<AiRun>();
+    public DbSet<AiArtifact> AiArtifacts => Set<AiArtifact>();
+    public DbSet<AiFeedback> AiFeedbacks => Set<AiFeedback>();
+    public DbSet<AiUsageCounter> AiUsageCounters => Set<AiUsageCounter>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

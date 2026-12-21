@@ -563,6 +563,61 @@ WITH CHECK (
     OR EXISTS (SELECT 1 FROM ats.applications a WHERE a.id = offers.application_id
                AND a.candidate_id = nullif(current_setting('app.user_id', true), '')::uuid)
 );
+
+--ai
+ALTER TABLE ai.ai_runs ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS ai_runs_tenant ON ai.ai_runs;
+CREATE POLICY ai_runs_tenant ON ai.ai_runs
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+);
+
+ALTER TABLE ai.ai_artifacts ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS ai_artifacts_tenant ON ai.ai_artifacts;
+CREATE POLICY ai_artifacts_tenant ON ai.ai_artifacts
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+);
+
+ALTER TABLE ai.ai_feedback ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS ai_feedback_self ON ai.ai_feedback;
+CREATE POLICY ai_feedback_self ON ai.ai_feedback
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+);
+
+ALTER TABLE ai.ai_usage_counters ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS ai_usage_counters_tenant ON ai.ai_usage_counters;
+CREATE POLICY ai_usage_counters_tenant ON ai.ai_usage_counters
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR (scope_type = 'company' AND scope_id = nullif(current_setting('app.company_id', true), '')::uuid)
+    OR (scope_type = 'user' AND scope_id = nullif(current_setting('app.user_id', true), '')::uuid)
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR (scope_type = 'company' AND scope_id = nullif(current_setting('app.company_id', true), '')::uuid)
+    OR (scope_type = 'user' AND scope_id = nullif(current_setting('app.user_id', true), '')::uuid)
+);
 -- =============================================================================
 -- Exemplo de política tenant (será replicada nas tabelas job.*, ats.*, etc.
 -- quando forem criadas nas E08-E15):
