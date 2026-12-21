@@ -618,6 +618,40 @@ WITH CHECK (
     OR (scope_type = 'company' AND scope_id = nullif(current_setting('app.company_id', true), '')::uuid)
     OR (scope_type = 'user' AND scope_id = nullif(current_setting('app.user_id', true), '')::uuid)
 );
+
+--analytics
+ALTER TABLE analytics.events ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS analytics_events_tenant ON analytics.events;
+CREATE POLICY analytics_events_tenant ON analytics.events
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+);
+
+ALTER TABLE analytics.daily_company_metrics ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS daily_company_metrics_tenant ON analytics.daily_company_metrics;
+CREATE POLICY daily_company_metrics_tenant ON analytics.daily_company_metrics
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+);
+
+ALTER TABLE analytics.daily_platform_metrics ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS daily_platform_metrics_superadmin ON analytics.daily_platform_metrics;
+CREATE POLICY daily_platform_metrics_superadmin ON analytics.daily_platform_metrics
+USING (current_setting('app.is_superadmin', true) = 'true')
+WITH CHECK (current_setting('app.is_superadmin', true) = 'true');
+
 -- =============================================================================
 -- Exemplo de política tenant (será replicada nas tabelas job.*, ats.*, etc.
 -- quando forem criadas nas E08-E15):

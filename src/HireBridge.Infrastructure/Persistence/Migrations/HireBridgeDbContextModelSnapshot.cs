@@ -238,6 +238,190 @@ namespace HireBridge.Infrastructure.Persistence.Migrations
                     b.ToTable("ai_usage_counters", "ai");
                 });
 
+            modelBuilder.Entity("HireBridge.Domain.Analytics.AnalyticsEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<Guid?>("EntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("entity_id");
+
+                    b.Property<string>("EntityType")
+                        .HasColumnType("text")
+                        .HasColumnName("entity_type");
+
+                    b.Property<string>("EventName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("event_name");
+
+                    b.Property<string>("IpHash")
+                        .HasColumnType("text")
+                        .HasColumnName("ip_hash");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<string>("PropertiesJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("properties");
+
+                    b.Property<string>("SessionId")
+                        .HasColumnType("text")
+                        .HasColumnName("session_id");
+
+                    b.Property<string>("UserAgentHash")
+                        .HasColumnType("text")
+                        .HasColumnName("user_agent_hash");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId", "OccurredAt")
+                        .HasDatabaseName("ix_events_company_time");
+
+                    b.HasIndex("EventName", "OccurredAt")
+                        .HasDatabaseName("ix_events_name_time");
+
+                    b.ToTable("events", "analytics");
+                });
+
+            modelBuilder.Entity("HireBridge.Domain.Analytics.DailyCompanyMetrics", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("ActiveJobs")
+                        .HasColumnType("integer")
+                        .HasColumnName("active_jobs");
+
+                    b.Property<int>("Applications")
+                        .HasColumnType("integer")
+                        .HasColumnName("applications");
+
+                    b.Property<decimal?>("AvgMatchScore")
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("avg_match_score");
+
+                    b.Property<decimal?>("AvgTimeToHireDays")
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("avg_time_to_hire_days");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
+
+                    b.Property<int>("Hires")
+                        .HasColumnType("integer")
+                        .HasColumnName("hires");
+
+                    b.Property<int>("Interviews")
+                        .HasColumnType("integer")
+                        .HasColumnName("interviews");
+
+                    b.Property<int>("JobViews")
+                        .HasColumnType("integer")
+                        .HasColumnName("job_views");
+
+                    b.Property<int>("LandingViews")
+                        .HasColumnType("integer")
+                        .HasColumnName("landing_views");
+
+                    b.Property<int>("NewJobs")
+                        .HasColumnType("integer")
+                        .HasColumnName("new_jobs");
+
+                    b.Property<int>("Offers")
+                        .HasColumnType("integer")
+                        .HasColumnName("offers");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId", "Day")
+                        .IsUnique()
+                        .HasDatabaseName("ux_daily_company_metrics");
+
+                    b.ToTable("daily_company_metrics", "analytics");
+                });
+
+            modelBuilder.Entity("HireBridge.Domain.Analytics.DailyPlatformMetrics", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("ActiveCandidates")
+                        .HasColumnType("integer")
+                        .HasColumnName("active_candidates");
+
+                    b.Property<int>("ActiveCompanies")
+                        .HasColumnType("integer")
+                        .HasColumnName("active_companies");
+
+                    b.Property<decimal>("AiCostUsd")
+                        .HasColumnType("numeric(12,4)")
+                        .HasColumnName("ai_cost_usd");
+
+                    b.Property<int>("AiRuns")
+                        .HasColumnType("integer")
+                        .HasColumnName("ai_runs");
+
+                    b.Property<int>("Applications")
+                        .HasColumnType("integer")
+                        .HasColumnName("applications");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
+
+                    b.Property<int>("Hires")
+                        .HasColumnType("integer")
+                        .HasColumnName("hires");
+
+                    b.Property<long>("MrrCents")
+                        .HasColumnType("bigint")
+                        .HasColumnName("mrr_cents");
+
+                    b.Property<int>("NewCandidates")
+                        .HasColumnType("integer")
+                        .HasColumnName("new_candidates");
+
+                    b.Property<int>("NewCompanies")
+                        .HasColumnType("integer")
+                        .HasColumnName("new_companies");
+
+                    b.Property<int>("PublishedJobs")
+                        .HasColumnType("integer")
+                        .HasColumnName("published_jobs");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Day")
+                        .IsUnique()
+                        .HasDatabaseName("ux_daily_platform_metrics");
+
+                    b.ToTable("daily_platform_metrics", "analytics");
+                });
+
             modelBuilder.Entity("HireBridge.Domain.Ats.Application", b =>
                 {
                     b.Property<Guid>("Id")

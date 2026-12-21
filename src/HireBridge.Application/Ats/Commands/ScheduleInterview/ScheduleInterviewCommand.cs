@@ -1,4 +1,5 @@
 using FluentValidation;
+using HireBridge.Application.Analytics.Abstractions;
 using HireBridge.Application.Ats.Abstractions;
 using HireBridge.Application.Common;
 using HireBridge.Application.Companies.Abstractions;
@@ -32,6 +33,7 @@ public sealed class ScheduleInterviewHandler(
     IApplicationRepository applications,
     IInterviewRepository interviews,
     IMembershipService memberships,
+    IAnalyticsEventService analytics,
     IUnitOfWork uow)
     : IRequestHandler<ScheduleInterviewCommand, Result<ScheduleInterviewResponse>>
 {
@@ -49,6 +51,9 @@ public sealed class ScheduleInterviewHandler(
 
         await interviews.AddAsync(interview, ct);
         await uow.SaveChangesAsync(ct);
+
+        await analytics.TrackAsync(app.CompanyId, cmd.UserId, "interview.scheduled", "interview", interview.Id,
+            new { interviewId = interview.Id, scheduledAt = interview.ScheduledAt }, ct);
 
         return Result.Success(new ScheduleInterviewResponse(interview.Id, interview.ScheduledAt, interview.DurationMin, interview.Status.ToString().ToLowerInvariant()));
     }

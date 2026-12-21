@@ -1,3 +1,4 @@
+using HireBridge.Application.Analytics.Abstractions;
 using HireBridge.Application.Common;
 using HireBridge.Application.Companies.Abstractions;
 using HireBridge.Application.Jobs.Abstractions;
@@ -25,6 +26,7 @@ public sealed class GetPublicJobHandler(
     IJobRepository jobs,
     ICompanyRepository companies,
     ICompanyAddressRepository addresses,
+    IAnalyticsEventService analytics,
     ISkillRepository skills)
     : IRequestHandler<GetPublicJobQuery, Result<PublicJobDetail>>
 {
@@ -49,6 +51,9 @@ public sealed class GetPublicJobHandler(
 
         var companyInfo = new PublicCompanyInfo(company!.Id, company.TradeName, company.Slug, company.LogoUrl,
             company.Description, addr?.City, addr?.State);
+
+        await analytics.TrackAsync(job.CompanyId, null, "job.view", "job", job.Id,
+            new { slug = job.Slug }, ct);
 
         return Result.Success(new PublicJobDetail(job.Id, job.Title, job.Slug, job.Description, job.Responsibilities,
             job.Requirements, job.NiceToHave, job.WorkModel.ToString().ToLowerInvariant(),

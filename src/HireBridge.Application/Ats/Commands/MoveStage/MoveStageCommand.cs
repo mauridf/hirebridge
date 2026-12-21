@@ -1,3 +1,4 @@
+using HireBridge.Application.Analytics.Abstractions;
 using HireBridge.Application.Ats.Abstractions;
 using HireBridge.Application.Common;
 using HireBridge.Application.Companies.Abstractions;
@@ -15,6 +16,7 @@ public sealed class MoveStageHandler(
     IApplicationRepository applications,
     IJobRepository jobs,
     IMembershipService memberships,
+    IAnalyticsEventService analytics,
     IUnitOfWork uow)
     : IRequestHandler<MoveStageCommand, Result>
 {
@@ -31,6 +33,10 @@ public sealed class MoveStageHandler(
         var fromStatus = app.Status.ToString().ToLowerInvariant();
         app.MoveToStage(cmd.StageId, stage.SlaDays, fromStatus, null, cmd.UserId, cmd.Note);
         await uow.SaveChangesAsync(ct);
+
+        await analytics.TrackAsync(app.CompanyId, cmd.UserId, "application.stage_changed", "application", app.Id,
+            new { from = fromStatus, to = cmd.StageId }, ct);
+
         return Result.Success();
     }
 }

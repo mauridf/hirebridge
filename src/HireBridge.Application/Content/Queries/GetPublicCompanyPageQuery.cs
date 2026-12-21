@@ -1,3 +1,4 @@
+using HireBridge.Application.Analytics.Abstractions;
 using HireBridge.Application.Companies.Abstractions;
 using HireBridge.Application.Content.Abstractions;
 using HireBridge.Application.Jobs.Abstractions;
@@ -30,6 +31,7 @@ public sealed class GetPublicCompanyPageHandler(
     ICompanyRepository companies,
     ICompanyAddressRepository addresses,
     ICompanyPageRepository pages,
+    IAnalyticsEventService analytics,
     IJobRepository jobs)
     : IRequestHandler<GetPublicCompanyPageQuery, Result<PublicCompanyPage>>
 {
@@ -57,6 +59,9 @@ public sealed class GetPublicCompanyPageHandler(
             j.WorkModel.ToString().ToLowerInvariant(), j.ContractType.ToString().ToLowerInvariant(),
             j.Locations.FirstOrDefault()?.City, j.Locations.FirstOrDefault()?.State,
             j.SalaryMinCents, j.SalaryMaxCents, j.SalaryVisible, j.PublishedAt)).ToList();
+
+        await analytics.TrackAsync(company.Id, null, "landing.view", "company_page", page.Id,
+            new { slug = company.Slug }, ct);
 
         return Result.Success(new PublicCompanyPage(companyDto, pageDto, jobCards));
     }

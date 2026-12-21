@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using System.Reflection;
 using HireBridge.Application.Common;
 using HireBridge.Domain.Ai;
+using HireBridge.Domain.Analytics;
 using HireBridge.Domain.Ats;
 using HireBridge.Domain.Candidates;
 using HireBridge.Domain.Companies;
@@ -69,6 +70,11 @@ public sealed class HireBridgeDbContext(
     public DbSet<AiArtifact> AiArtifacts => Set<AiArtifact>();
     public DbSet<AiFeedback> AiFeedbacks => Set<AiFeedback>();
     public DbSet<AiUsageCounter> AiUsageCounters => Set<AiUsageCounter>();
+
+    // Metrics
+    public DbSet<AnalyticsEvent> AnalyticsEvents => Set<AnalyticsEvent>();
+    public DbSet<DailyCompanyMetrics> DailyCompanyMetrics => Set<DailyCompanyMetrics>();
+    public DbSet<DailyPlatformMetrics> DailyPlatformMetrics => Set<DailyPlatformMetrics>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

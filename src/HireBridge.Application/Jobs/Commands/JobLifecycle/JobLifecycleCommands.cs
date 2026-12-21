@@ -1,3 +1,4 @@
+using HireBridge.Application.Analytics.Abstractions;
 using HireBridge.Application.Common;
 using HireBridge.Application.Companies.Abstractions;
 using HireBridge.Application.Jobs.Abstractions;
@@ -10,7 +11,7 @@ namespace HireBridge.Application.Jobs.Commands.JobLifecycle;
 public sealed record PublishJobCommand(Guid UserId, Guid JobId) : IRequest<Result<JobPublishedResponse>>;
 public sealed record JobPublishedResponse(Guid Id, string Status, DateTime? PublishedAt, string PublicUrl);
 
-public sealed class PublishJobHandler(IJobRepository jobs, IMembershipService memberships, IUnitOfWork uow)
+public sealed class PublishJobHandler(IJobRepository jobs, IMembershipService memberships, IUnitOfWork uow, IAnalyticsEventService analytics)
     : IRequestHandler<PublishJobCommand, Result<JobPublishedResponse>>
 {
     public async Task<Result<JobPublishedResponse>> Handle(PublishJobCommand cmd, CancellationToken ct)
@@ -23,6 +24,10 @@ public sealed class PublishJobHandler(IJobRepository jobs, IMembershipService me
         if (publish.IsFailure) return Result.Failure<JobPublishedResponse>(publish.Error);
 
         await uow.SaveChangesAsync(ct);
+
+        await analytics.TrackAsync(job.CompanyId, cmd.UserId, "job.published", "job", job.Id,
+            new { job.Title, job.WorkModel, job.ContractType }, ct);
+
         var publicUrl = $"https://hirebridge.com.br/vagas/{job.Slug}";
         return Result.Success(new JobPublishedResponse(job.Id, "published", job.PublishedAt, publicUrl));
     }

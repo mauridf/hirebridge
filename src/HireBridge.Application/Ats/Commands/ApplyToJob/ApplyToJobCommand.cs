@@ -1,13 +1,14 @@
 using FluentValidation;
+using HireBridge.Application.Analytics.Abstractions;
 using HireBridge.Application.Ats.Abstractions;
 using HireBridge.Application.Candidates.Abstractions;
 using HireBridge.Application.Common;
 using HireBridge.Application.Jobs.Abstractions;
 using HireBridge.Domain.Ats;
-using Applications = HireBridge.Domain.Ats.Application;
 using HireBridge.Domain.Ats.Enums;
 using HireBridge.Domain.Common;
 using MediatR;
+using Applications = HireBridge.Domain.Ats.Application;
 
 namespace HireBridge.Application.Ats.Commands.ApplyToJob;
 
@@ -39,6 +40,7 @@ public sealed class ApplyToJobHandler(
     ICandidateProfileRepository profiles,
     ICandidateResumeRepository resumes,
     ITalentPoolRepository talentPool,
+    IAnalyticsEventService analytics,
     IUnitOfWork uow)
     : IRequestHandler<ApplyToJobCommand, Result<ApplyToJobResponse>>
 {
@@ -83,6 +85,9 @@ public sealed class ApplyToJobHandler(
 
         job.IncrementApplications();
         await uow.SaveChangesAsync(ct);
+
+        await analytics.TrackAsync(job.CompanyId, cmd.UserId, "application.created", "application", app.Id,
+            new { jobId = job.Id, source = cmd.Source }, ct);
 
         return Result.Success(new ApplyToJobResponse(app.Id, app.JobId, app.Status.ToString().ToLowerInvariant(), app.StageId, app.MatchScore, app.AppliedAt));
     }

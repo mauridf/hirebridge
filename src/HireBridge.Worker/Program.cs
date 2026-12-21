@@ -10,6 +10,8 @@ builder.Services.AddHostedService<WorkerPlaceholder>();
 builder.Services.AddHostedService<SlaOverdueJob>();
 builder.Services.AddHostedService<ExpireOffersJob>();
 builder.Services.AddHostedService<RecalculateMatchesJob>();
+builder.Services.AddHostedService<AggregateDailyMetricsJob>();
+builder.Services.AddHostedService<CreateNextPartitionJob>();
 
 var host = builder.Build();
 

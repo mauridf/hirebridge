@@ -1,3 +1,4 @@
+using HireBridge.Application.Analytics.Abstractions;
 using HireBridge.Application.Ats.Abstractions;
 using HireBridge.Application.Common;
 using HireBridge.Domain.Common;
@@ -13,6 +14,7 @@ public sealed record AcceptOfferResponse(Guid Id, string Status, Guid Applicatio
 public sealed class AcceptOfferHandler(
     IOfferRepository offers,
     IApplicationRepository applications,
+    IAnalyticsEventService analytics,
     IUnitOfWork uow)
     : IRequestHandler<AcceptOfferCommand, Result<AcceptOfferResponse>>
 {
@@ -31,6 +33,10 @@ public sealed class AcceptOfferHandler(
         if (hire.IsFailure) return Result.Failure<AcceptOfferResponse>(hire.Error);
 
         await uow.SaveChangesAsync(ct);
+
+        await analytics.TrackAsync(offer.CompanyId, cmd.UserId, "offer.accepted", "offer", offer.Id,
+            new { offerId = offer.Id, applicationId = app.Id }, ct);
+
         return Result.Success(new AcceptOfferResponse(offer.Id, "accepted", app.Id, app.Status.ToString().ToLowerInvariant()));
     }
 }

@@ -2,6 +2,9 @@ using System.Text.Json.Serialization;
 using FluentValidation;
 using HireBridge.Api.Endpoints;
 using HireBridge.Api.Middlewares;
+using HireBridge.Application.Ai.Abstractions;
+using HireBridge.Application.Ai.Common;
+using HireBridge.Application.Analytics.Abstractions;
 using HireBridge.Application.Ats.Abstractions;
 using HireBridge.Application.Candidates.Abstractions;
 using HireBridge.Application.Common;
@@ -11,7 +14,10 @@ using HireBridge.Application.Content.Abstractions;
 using HireBridge.Application.Identity.Abstractions;
 using HireBridge.Application.Identity.Commands.RegisterCandidate;
 using HireBridge.Application.Jobs.Abstractions;
+using HireBridge.Application.Matching.Abstractions;
 using HireBridge.Application.Resumes.Common;
+using HireBridge.Infrastructure.Ai;
+using HireBridge.Infrastructure.Analytics;
 using HireBridge.Infrastructure.Companies;
 using HireBridge.Infrastructure.Configuration;
 using HireBridge.Infrastructure.Documents;
@@ -19,11 +25,7 @@ using HireBridge.Infrastructure.Identity;
 using HireBridge.Infrastructure.Persistence;
 using HireBridge.Infrastructure.Persistence.Interceptors;
 using HireBridge.Infrastructure.Persistence.Repositories;
-using HireBridge.Application.Matching.Abstractions;
-using HireBridge.Infrastructure.Ai;
 using HireBridge.Infrastructure.Search;
-using HireBridge.Application.Ai.Abstractions;
-using HireBridge.Application.Ai.Common;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -131,6 +133,12 @@ builder.Services.AddHttpClient<GroqProvider>();
 builder.Services.AddHttpClient<OllamaProvider>();
 builder.Services.AddScoped<ILlmProviderRouter, ProviderRouter>();
 
+// Repositórios de Analytics
+builder.Services.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
+
+// Serviços de Analytics (eventos)
+builder.Services.AddScoped<IAnalyticsEventService, AnalyticsEventService>();
+
 // Serviços de Resume
 builder.Services.AddScoped<IResumeBuilder, ResumeBuilder>();
 builder.Services.AddScoped<IResumeDocumentGenerator, ResumeDocumentGenerator>();
@@ -213,6 +221,7 @@ app.MapPipelineEndpoints();
 app.MapInterviewOfferEndpoints();
 app.MapMatchingEndpoints();
 app.MapAiEndpoints();
+app.MapAnalyticsEndpoints();
 
 app.Run();
 
