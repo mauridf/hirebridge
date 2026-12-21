@@ -160,4 +160,12 @@ public sealed class Application : AggregateRoot
         var diff = SlaDueAt.Value - DateTime.UtcNow;
         return (int)Math.Ceiling(diff.TotalDays);
     }
+
+    public void AnonymizeForLgpd()
+    {
+        CoverLetter = null;
+        MatchBreakdownJson = null;
+        RejectionReason = "anonimizado";
+        UpdatedAt = DateTime.UtcNow;
+    }
 }

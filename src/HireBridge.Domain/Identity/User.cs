@@ -149,4 +149,18 @@ public sealed class User : AggregateRoot
         DeletedAt = DateTime.UtcNow;
         UpdatedAt = DateTime.UtcNow;
     }
+
+    public void Anonymize()
+    {
+        FullName = "Usuário anonimizado";
+        Email = $"anon-{Id}@hirebridge.local";
+        PhoneE164 = null;
+        AvatarUrl = null;
+        PasswordHash = "!";
+        Status = UserStatus.Deleted;
+        MfaEnabled = false;
+        MfaSecretEncrypted = null;
+        DeletedAt = DateTime.UtcNow;
+        UpdatedAt = DateTime.UtcNow;
+    }
 }

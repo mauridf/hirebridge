@@ -16,6 +16,7 @@ using HireBridge.Application.Content.Abstractions;
 using HireBridge.Application.Identity.Abstractions;
 using HireBridge.Application.Identity.Commands.RegisterCandidate;
 using HireBridge.Application.Jobs.Abstractions;
+using HireBridge.Application.Lgpd.Abstractions;
 using HireBridge.Application.Matching.Abstractions;
 using HireBridge.Application.Notify.Abstractions;
 using HireBridge.Application.Resumes.Common;
@@ -27,6 +28,7 @@ using HireBridge.Infrastructure.Companies;
 using HireBridge.Infrastructure.Configuration;
 using HireBridge.Infrastructure.Documents;
 using HireBridge.Infrastructure.Identity;
+using HireBridge.Infrastructure.Lgpd;
 using HireBridge.Infrastructure.Notify;
 using HireBridge.Infrastructure.Persistence;
 using HireBridge.Infrastructure.Persistence.Interceptors;
@@ -37,6 +39,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Scalar.AspNetCore;
 using Serilog;
+using IEmailSender = HireBridge.Application.Notify.Abstractions.IEmailSender;
+using ResendEmailSender = HireBridge.Infrastructure.Notify.ResendEmailSender;
 
 DotEnvLoader.Load();
 
@@ -88,6 +92,7 @@ builder.Services.AddSingleton<ISecretProtector, SecretProtector>();
 builder.Services.AddSingleton<IRefreshTokenService, RefreshTokenServiceAdapter>();
 builder.Services.AddSingleton<IAccessTokenService, AccessTokenServiceAdapter>();
 builder.Services.AddSingleton<HireBridge.Application.Identity.Abstractions.IEmailSender, EmailSenderStub>();
+builder.Services.AddHttpClient<IEmailSender, ResendEmailSender>();
 
 // Repositórios de Company
 builder.Services.AddScoped<ICompanyRepository, CompanyRepository>();
@@ -163,7 +168,6 @@ builder.Services.AddScoped<IEmailLogRepository, EmailLogRepository>();
 
 // Serviços de Notify
 builder.Services.AddScoped<INotificationService, NotificationService>();
-builder.Services.AddHttpClient<HireBridge.Application.Notify.Abstractions.IEmailSender, ResendEmailSender>();
 
 // Serviços de Admin
 builder.Services.AddScoped<IAuditService, AuditService>();
@@ -178,6 +182,10 @@ builder.Services.AddScoped<IResumeDocumentGenerator, ResumeDocumentGenerator>();
 // Serviços de Company
 builder.Services.AddScoped<IMembershipService, MembershipService>();
 builder.Services.AddScoped<ICompanyDirectory, CompanyDirectory>();
+
+// Serviços de Lgpd
+builder.Services.AddScoped<IDataExportService, DataExportService>();
+builder.Services.AddScoped<IDataDeletionService, DataDeletionService>();
 
 // HTTP clients (CEP, geocoding) + cache in-memory
 builder.Services.AddMemoryCache();
@@ -261,6 +269,7 @@ app.MapAnalyticsEndpoints();
 app.MapBillingEndpoints();
 app.MapAdminEndpoints();
 app.MapNotificationEndpoints();
+app.MapLgpdEndpoints();
 
 app.Run();
 

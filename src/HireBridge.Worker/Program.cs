@@ -12,6 +12,7 @@ builder.Services.AddHostedService<ExpireOffersJob>();
 builder.Services.AddHostedService<RecalculateMatchesJob>();
 builder.Services.AddHostedService<AggregateDailyMetricsJob>();
 builder.Services.AddHostedService<CreateNextPartitionJob>();
+builder.Services.AddHostedService<RetentionJob>();
 
 var host = builder.Build();
 

@@ -15,10 +15,12 @@ public sealed class LgpdRequest : AggregateRoot
     public DateTime? CompletedAt { get; private set; }
     public Guid? HandledBy { get; private set; }
 
+    public Guid? RequestedBy { get; private set; }
+
     private LgpdRequest() { }
 
-    public static LgpdRequest Create(Guid userId, LgpdRequestType type, int dueDays = 15)
-        => new() { UserId = userId, Type = type, DueAt = DateTime.UtcNow.AddDays(dueDays) };
+    public static LgpdRequest Create(Guid userId, LgpdRequestType type, Guid? requestedBy = null, int dueDays = 15)
+        => new() { UserId = userId, Type = type, RequestedBy = requestedBy ?? userId, DueAt = DateTime.UtcNow.AddDays(dueDays) };
 
     public void StartProcessing(Guid handledBy)
     {
