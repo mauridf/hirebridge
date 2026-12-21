@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+using NpgsqlTypes;
+using Pgvector;
 
 #nullable disable
 
@@ -22,6 +24,7 @@ namespace HireBridge.Infrastructure.Persistence.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "citext");
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "vector");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("HireBridge.Domain.Ats.Application", b =>
@@ -734,6 +737,10 @@ namespace HireBridge.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("district");
 
+                    b.Property<Vector>("Embedding")
+                        .HasColumnType("vector(1536)")
+                        .HasColumnName("embedding");
+
                     b.Property<string>("Gender")
                         .HasColumnType("text")
                         .HasColumnName("gender");
@@ -789,6 +796,10 @@ namespace HireBridge.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("salary_currency");
+
+                    b.Property<NpgsqlTsVector>("SearchVector")
+                        .HasColumnType("tsvector")
+                        .HasColumnName("search_vector");
 
                     b.Property<string>("State")
                         .HasColumnType("text")
@@ -1911,6 +1922,10 @@ namespace HireBridge.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("education_level");
 
+                    b.Property<Vector>("Embedding")
+                        .HasColumnType("vector(1536)")
+                        .HasColumnName("embedding");
+
                     b.Property<DateTime?>("ExpiresAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at");
@@ -1976,6 +1991,10 @@ namespace HireBridge.Infrastructure.Persistence.Migrations
                     b.Property<bool>("SalaryVisible")
                         .HasColumnType("boolean")
                         .HasColumnName("salary_visible");
+
+                    b.Property<NpgsqlTsVector>("SearchVector")
+                        .HasColumnType("tsvector")
+                        .HasColumnName("search_vector");
 
                     b.Property<string>("Seniority")
                         .IsRequired()

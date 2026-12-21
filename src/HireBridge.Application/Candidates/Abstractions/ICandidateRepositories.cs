@@ -6,6 +6,7 @@ public interface ICandidateProfileRepository
 {
     Task<CandidateProfile?> GetByUserIdAsync(Guid userId, CancellationToken ct = default);
     Task AddAsync(CandidateProfile profile, CancellationToken ct = default);
+    Task<IReadOnlyList<CandidateProfile>> ListPublicAsync(CancellationToken ct = default);
 }
 
 public interface ICandidateExperienceRepository

@@ -19,6 +19,9 @@ using HireBridge.Infrastructure.Identity;
 using HireBridge.Infrastructure.Persistence;
 using HireBridge.Infrastructure.Persistence.Interceptors;
 using HireBridge.Infrastructure.Persistence.Repositories;
+using HireBridge.Application.Matching.Abstractions;
+using HireBridge.Infrastructure.Ai;
+using HireBridge.Infrastructure.Search;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -41,7 +44,9 @@ builder.Services.AddScoped<TenantSessionInterceptor>();
 // DbContext (PostgreSQL 17) + interceptor de sessão para RLS
 builder.Services.AddDbContext<HireBridgeDbContext>((sp, opt) =>
 {
-    opt.UseNpgsql(builder.Configuration.GetConnectionString("Default"));
+    opt.UseNpgsql(
+        builder.Configuration.GetConnectionString("Default"),
+        npgsql => npgsql.UseVector());
     opt.AddInterceptors(sp.GetRequiredService<TenantSessionInterceptor>());
 });
 
@@ -107,6 +112,10 @@ builder.Services.AddScoped<ITalentPoolRepository, TalentPoolRepository>();
 // Repositórios de Interview
 builder.Services.AddScoped<IInterviewRepository, InterviewRepository>();
 builder.Services.AddScoped<IOfferRepository, OfferRepository>();
+
+// Repositórios de Search
+builder.Services.AddScoped<ISearchRepository, SearchRepository>();
+builder.Services.AddHttpClient<IEmbeddingService, OpenAiEmbeddingService>();
 
 // Serviços de Resume
 builder.Services.AddScoped<IResumeBuilder, ResumeBuilder>();
@@ -188,6 +197,7 @@ app.MapResumeEndpoints();
 app.MapApplicationEndpoints();
 app.MapPipelineEndpoints();
 app.MapInterviewOfferEndpoints();
+app.MapMatchingEndpoints();
 
 app.Run();
 

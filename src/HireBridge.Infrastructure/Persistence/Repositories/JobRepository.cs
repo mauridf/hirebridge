@@ -95,4 +95,11 @@ public sealed class JobRepository(HireBridgeDbContext db) : IJobRepository
 
     public Task<Job?> GetBySlugAsync(string slug, CancellationToken ct = default)
     => db.Jobs.FirstOrDefaultAsync(j => j.Slug == slug.ToLowerInvariant() && j.Status == JobStatus.Published && j.DeletedAt == null, ct);
+
+    public async Task<IReadOnlyList<HireBridge.Domain.Jobs.Job>> ListPublishedAllAsync(CancellationToken ct = default)
+    => await db.Jobs
+        .Where(j => j.Status == Domain.Jobs.Enums.JobStatus.Published && j.DeletedAt == null && j.Visibility == Domain.Jobs.Enums.JobVisibility.Public)
+        .OrderByDescending(j => j.PublishedAt)
+        .Take(200)
+        .ToListAsync(ct);
 }

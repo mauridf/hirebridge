@@ -65,6 +65,7 @@ public sealed class HireBridgeDbContext(
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.HasPostgresExtension("vector");
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(HireBridgeDbContext).Assembly);
 
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())

@@ -45,6 +45,9 @@ public sealed class CandidateProfile : AggregateRoot
     public DateTime UpdatedAt { get; private set; } = DateTime.UtcNow;
     public DateTime? DeletedAt { get; private set; }
 
+    public string? SearchVector { get; private set; }
+    public float[]? Embedding { get; private set; }
+
     private CandidateProfile() { }
 
     public static CandidateProfile Create(Guid userId)

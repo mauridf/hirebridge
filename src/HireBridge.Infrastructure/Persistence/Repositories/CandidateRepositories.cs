@@ -11,6 +11,13 @@ public sealed class CandidateProfileRepository(HireBridgeDbContext db) : ICandid
 
     public async Task AddAsync(CandidateProfile profile, CancellationToken ct = default)
         => await db.CandidateProfiles.AddAsync(profile, ct);
+
+    public async Task<IReadOnlyList<CandidateProfile>> ListPublicAsync(CancellationToken ct = default)
+    => await db.CandidateProfiles
+        .Where(p => p.Visibility == Domain.Candidates.Enums.CandidateVisibility.Public && p.DeletedAt == null)
+        .OrderByDescending(p => p.Completeness)
+        .Take(200)
+        .ToListAsync(ct);
 }
 
 public sealed class CandidateExperienceRepository(HireBridgeDbContext db) : ICandidateExperienceRepository

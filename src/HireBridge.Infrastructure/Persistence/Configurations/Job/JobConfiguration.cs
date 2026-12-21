@@ -1,6 +1,9 @@
 using HireBridge.Domain.Jobs;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using NpgsqlTypes;
+using Pgvector;
 
 namespace HireBridge.Infrastructure.Persistence.Configurations.Job;
 
@@ -54,6 +57,18 @@ public sealed class JobConfiguration : IEntityTypeConfiguration<HireBridge.Domai
         builder.Property(j => j.CreatedAt).HasColumnName("created_at").IsRequired();
         builder.Property(j => j.UpdatedAt).HasColumnName("updated_at").IsRequired();
         builder.Property(j => j.DeletedAt).HasColumnName("deleted_at");
+        // search_vector é gerada por trigger no banco (nunca escrita pela aplicação);
+        // o parse client-side só existe para completar o mapeamento do tipo tsvector.
+#pragma warning disable CS0618
+        builder.Property(j => j.SearchVector).HasColumnName("search_vector").HasColumnType("tsvector")
+            .HasConversion(v => v == null ? null : NpgsqlTsVector.Parse(v), v => v == null ? null : v.ToString());
+#pragma warning restore CS0618
+        builder.Property(j => j.Embedding).HasColumnName("embedding").HasColumnType("vector(1536)")
+            .HasConversion(v => v == null ? null : new Vector(v), v => v == null ? null : v.ToArray())
+            .Metadata.SetValueComparer(new ValueComparer<float[]>(
+                (a, b) => a == null ? b == null : b != null && a.SequenceEqual(b),
+                v => v == null ? 0 : v.Aggregate(0, (h, x) => HashCode.Combine(h, x)),
+                v => v == null ? Array.Empty<float>() : v.ToArray()));
 
         builder.OwnsMany(j => j.Locations, l =>
         {

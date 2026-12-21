@@ -51,6 +51,9 @@ public sealed class Job : AggregateRoot
     public DateTime UpdatedAt { get; private set; } = DateTime.UtcNow;
     public DateTime? DeletedAt { get; private set; }
 
+    public string? SearchVector { get; private set; }
+    public float[]? Embedding { get; private set; }
+
     private readonly List<JobLocation> _locations = [];
     public IReadOnlyList<JobLocation> Locations => _locations.AsReadOnly();
 
