@@ -652,6 +652,50 @@ CREATE POLICY daily_platform_metrics_superadmin ON analytics.daily_platform_metr
 USING (current_setting('app.is_superadmin', true) = 'true')
 WITH CHECK (current_setting('app.is_superadmin', true) = 'true');
 
+--billing
+ALTER TABLE billing.subscriptions ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS subscriptions_tenant ON billing.subscriptions;
+CREATE POLICY subscriptions_tenant ON billing.subscriptions
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+);
+
+ALTER TABLE billing.invoices ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS invoices_tenant ON billing.invoices;
+CREATE POLICY invoices_tenant ON billing.invoices
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR EXISTS (SELECT 1 FROM billing.subscriptions s WHERE s.id = invoices.subscription_id
+               AND (s.company_id = nullif(current_setting('app.company_id', true), '')::uuid
+                    OR s.user_id = nullif(current_setting('app.user_id', true), '')::uuid))
+)
+WITH CHECK (current_setting('app.is_superadmin', true) = 'true');
+
+ALTER TABLE billing.credit_ledger ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS credit_ledger_tenant ON billing.credit_ledger;
+CREATE POLICY credit_ledger_tenant ON billing.credit_ledger
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR company_id = nullif(current_setting('app.company_id', true), '')::uuid
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+)
+WITH CHECK (current_setting('app.is_superadmin', true) = 'true');
+
+ALTER TABLE billing.plans ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS plans_public_read ON billing.plans;
+CREATE POLICY plans_public_read ON billing.plans FOR SELECT USING (true);
+
+ALTER TABLE billing.payment_events ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS payment_events_superadmin ON billing.payment_events;
+CREATE POLICY payment_events_superadmin ON billing.payment_events USING (current_setting('app.is_superadmin', true) = 'true');
+
 -- =============================================================================
 -- Exemplo de política tenant (será replicada nas tabelas job.*, ats.*, etc.
 -- quando forem criadas nas E08-E15):

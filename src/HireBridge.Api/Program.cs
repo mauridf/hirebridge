@@ -6,6 +6,7 @@ using HireBridge.Application.Ai.Abstractions;
 using HireBridge.Application.Ai.Common;
 using HireBridge.Application.Analytics.Abstractions;
 using HireBridge.Application.Ats.Abstractions;
+using HireBridge.Application.Billing.Abstractions;
 using HireBridge.Application.Candidates.Abstractions;
 using HireBridge.Application.Common;
 using HireBridge.Application.Common.Abstractions;
@@ -18,6 +19,7 @@ using HireBridge.Application.Matching.Abstractions;
 using HireBridge.Application.Resumes.Common;
 using HireBridge.Infrastructure.Ai;
 using HireBridge.Infrastructure.Analytics;
+using HireBridge.Infrastructure.Billing;
 using HireBridge.Infrastructure.Companies;
 using HireBridge.Infrastructure.Configuration;
 using HireBridge.Infrastructure.Documents;
@@ -136,6 +138,14 @@ builder.Services.AddScoped<ILlmProviderRouter, ProviderRouter>();
 // Repositórios de Analytics
 builder.Services.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
 
+// Repositórios de Billing
+builder.Services.AddScoped<IPlanRepository, PlanRepository>();
+builder.Services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
+builder.Services.AddScoped<IInvoiceRepository, InvoiceRepository>();
+builder.Services.AddScoped<IPaymentEventRepository, PaymentEventRepository>();
+builder.Services.AddScoped<ICreditLedgerRepository, CreditLedgerRepository>();
+builder.Services.AddHttpClient<IPaymentGateway, AsaasPaymentGateway>();
+
 // Serviços de Analytics (eventos)
 builder.Services.AddScoped<IAnalyticsEventService, AnalyticsEventService>();
 
@@ -222,6 +232,7 @@ app.MapInterviewOfferEndpoints();
 app.MapMatchingEndpoints();
 app.MapAiEndpoints();
 app.MapAnalyticsEndpoints();
+app.MapBillingEndpoints();
 
 app.Run();
 

@@ -4,6 +4,7 @@ using HireBridge.Application.Common;
 using HireBridge.Domain.Ai;
 using HireBridge.Domain.Analytics;
 using HireBridge.Domain.Ats;
+using HireBridge.Domain.Billing;
 using HireBridge.Domain.Candidates;
 using HireBridge.Domain.Companies;
 using HireBridge.Domain.Content;
@@ -75,6 +76,14 @@ public sealed class HireBridgeDbContext(
     public DbSet<AnalyticsEvent> AnalyticsEvents => Set<AnalyticsEvent>();
     public DbSet<DailyCompanyMetrics> DailyCompanyMetrics => Set<DailyCompanyMetrics>();
     public DbSet<DailyPlatformMetrics> DailyPlatformMetrics => Set<DailyPlatformMetrics>();
+
+    // Billing
+    public DbSet<Plan> Plans => Set<Plan>();
+    public DbSet<Subscription> Subscriptions => Set<Subscription>();
+    public DbSet<Invoice> Invoices => Set<Invoice>();
+    public DbSet<PaymentEvent> PaymentEvents => Set<PaymentEvent>();
+    public DbSet<CreditLedger> CreditLedgers => Set<CreditLedger>();
+    public DbSet<Coupon> Coupons => Set<Coupon>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
