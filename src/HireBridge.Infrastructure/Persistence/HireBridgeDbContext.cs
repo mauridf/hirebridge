@@ -11,6 +11,7 @@ using HireBridge.Domain.Companies;
 using HireBridge.Domain.Content;
 using HireBridge.Domain.Identity;
 using HireBridge.Domain.Jobs;
+using HireBridge.Domain.Notify;
 using Microsoft.EntityFrameworkCore;
 using Applications = HireBridge.Domain.Ats.Application;
 
@@ -92,6 +93,11 @@ public sealed class HireBridgeDbContext(
     public DbSet<ModerationCase> ModerationCases => Set<ModerationCase>();
     public DbSet<LgpdRequest> LgpdRequests => Set<LgpdRequest>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    // Notify
+    public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
+    public DbSet<EmailLog> EmailLogs => Set<EmailLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

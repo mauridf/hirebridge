@@ -730,6 +730,40 @@ CREATE POLICY platform_settings_superadmin ON admin.platform_settings
 USING (current_setting('app.is_superadmin', true) = 'true')
 WITH CHECK (current_setting('app.is_superadmin', true) = 'true');
 
+--notify
+ALTER TABLE notify.notifications ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS notifications_self ON notify.notifications;
+CREATE POLICY notifications_self ON notify.notifications
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+);
+
+ALTER TABLE notify.notification_preferences ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS notification_preferences_self ON notify.notification_preferences;
+CREATE POLICY notification_preferences_self ON notify.notification_preferences
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+)
+WITH CHECK (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+);
+
+ALTER TABLE notify.email_log ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS email_log_self ON notify.email_log;
+CREATE POLICY email_log_self ON notify.email_log
+USING (
+    current_setting('app.is_superadmin', true) = 'true'
+    OR user_id = nullif(current_setting('app.user_id', true), '')::uuid
+)
+WITH CHECK (current_setting('app.is_superadmin', true) = 'true');
+
 -- =============================================================================
 -- Exemplo de política tenant (será replicada nas tabelas job.*, ats.*, etc.
 -- quando forem criadas nas E08-E15):

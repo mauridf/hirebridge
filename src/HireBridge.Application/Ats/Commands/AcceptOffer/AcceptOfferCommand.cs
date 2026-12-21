@@ -1,6 +1,7 @@
 using HireBridge.Application.Analytics.Abstractions;
 using HireBridge.Application.Ats.Abstractions;
 using HireBridge.Application.Common;
+using HireBridge.Application.Notify.Abstractions;
 using HireBridge.Domain.Common;
 using MediatR;
 
@@ -15,6 +16,7 @@ public sealed class AcceptOfferHandler(
     IOfferRepository offers,
     IApplicationRepository applications,
     IAnalyticsEventService analytics,
+    INotificationService notifications,
     IUnitOfWork uow)
     : IRequestHandler<AcceptOfferCommand, Result<AcceptOfferResponse>>
 {
@@ -33,6 +35,11 @@ public sealed class AcceptOfferHandler(
         if (hire.IsFailure) return Result.Failure<AcceptOfferResponse>(hire.Error);
 
         await uow.SaveChangesAsync(ct);
+
+        await notifications.NotifyAsync(new NotificationRequest(
+            offer.CreatedBy, "offer.accepted", "Proposta aceita",
+            $"A proposta para {offer.Title} foi aceita.",
+            $"/empresa/propostas/{offer.Id}", null), ct);
 
         await analytics.TrackAsync(offer.CompanyId, cmd.UserId, "offer.accepted", "offer", offer.Id,
             new { offerId = offer.Id, applicationId = app.Id }, ct);

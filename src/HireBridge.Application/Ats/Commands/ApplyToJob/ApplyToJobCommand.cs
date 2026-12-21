@@ -3,10 +3,16 @@ using HireBridge.Application.Analytics.Abstractions;
 using HireBridge.Application.Ats.Abstractions;
 using HireBridge.Application.Candidates.Abstractions;
 using HireBridge.Application.Common;
+using HireBridge.Application.Companies.Abstractions;
+using HireBridge.Application.Identity.Abstractions;
 using HireBridge.Application.Jobs.Abstractions;
+using HireBridge.Application.Notify.Abstractions;
+using HireBridge.Application.Notify.Common;
 using HireBridge.Domain.Ats;
 using HireBridge.Domain.Ats.Enums;
 using HireBridge.Domain.Common;
+using HireBridge.Domain.Content;
+using HireBridge.Domain.Identity;
 using MediatR;
 using Applications = HireBridge.Domain.Ats.Application;
 
@@ -40,7 +46,10 @@ public sealed class ApplyToJobHandler(
     ICandidateProfileRepository profiles,
     ICandidateResumeRepository resumes,
     ITalentPoolRepository talentPool,
+    IUserRepository users,
+    ICompanyRepository companies,
     IAnalyticsEventService analytics,
+    INotificationService notifications,
     IUnitOfWork uow)
     : IRequestHandler<ApplyToJobCommand, Result<ApplyToJobResponse>>
 {
@@ -85,6 +94,26 @@ public sealed class ApplyToJobHandler(
 
         job.IncrementApplications();
         await uow.SaveChangesAsync(ct);
+
+        var user = await users.GetByIdAsync(cmd.UserId, ct);
+        var company = await companies.GetByIdAsync(job.CompanyId, ct);
+        var companyName = company?.TradeName ?? company?.LegalName ?? "a empresa";
+
+        // (a) Notificar o candidato
+        if (user is not null)
+        {
+            await notifications.NotifyAsync(new NotificationRequest(
+                cmd.UserId, "application.received", "Candidatura recebida",
+                $"Sua candidatura para {job.Title} foi recebida.",
+                $"/app/candidaturas/{app.Id}", null, user.Email,
+                EmailTemplates.ApplicationReceived(user.FullName, job.Title, companyName).ToEmailTemplate("application_received")), ct);
+        }
+
+        // (b) Notificar a empresa (dono/recruiter) — simplificado: notificar o createdBy da vaga
+        await notifications.NotifyAsync(new NotificationRequest(
+            job.CreatedBy, "application.new", "Nova candidatura",
+            $"Nova candidatura para {job.Title}.",
+            $"/empresa/candidaturas/{app.Id}", null), ct);
 
         await analytics.TrackAsync(job.CompanyId, cmd.UserId, "application.created", "application", app.Id,
             new { jobId = job.Id, source = cmd.Source }, ct);

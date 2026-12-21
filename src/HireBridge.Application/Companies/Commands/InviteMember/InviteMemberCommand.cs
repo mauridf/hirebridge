@@ -2,9 +2,12 @@ using FluentValidation;
 using HireBridge.Application.Common;
 using HireBridge.Application.Companies.Abstractions;
 using HireBridge.Application.Identity.Abstractions;
+using HireBridge.Application.Notify.Abstractions;
+using HireBridge.Application.Notify.Common;
 using HireBridge.Domain.Common;
 using HireBridge.Domain.Companies;
 using HireBridge.Domain.Companies.Enums;
+using HireBridge.Domain.Content;
 using MediatR;
 
 namespace HireBridge.Application.Companies.Commands.InviteMember;
@@ -29,8 +32,9 @@ public sealed class InviteMemberValidator : AbstractValidator<InviteMemberComman
 public sealed class InviteMemberHandler(
     ICompanyInvitationRepository invitations,
     IMembershipService membership,
+    ICompanyRepository companies,
     IRefreshTokenService refreshTokens,
-    IEmailSender emailSender,
+    INotificationService notifications,
     IUnitOfWork uow)
     : IRequestHandler<InviteMemberCommand, Result<InviteMemberResponse>>
 {
@@ -45,8 +49,15 @@ public sealed class InviteMemberHandler(
         await invitations.AddAsync(invitation, ct);
         await uow.SaveChangesAsync(ct);
 
-        // E-mail de convite (stub em dev; real na E21)
-        await emailSender.SendVerificationEmailAsync(cmd.Email, "Convite HireBridge", token, ct);
+        var company = await companies.GetByIdAsync(cmd.CompanyId, ct);
+        var companyName = company?.TradeName ?? "sua empresa";
+        var acceptUrl = $"https://hirebridge.com.br/convites/aceitar?token={Uri.EscapeDataString(token)}";
+
+        await notifications.NotifyAsync(new NotificationRequest(
+            cmd.UserId, "invitation.sent", "Convite enviado",
+            $"Convite enviado para {cmd.Email}.",
+            null, null, cmd.Email,
+            EmailTemplates.Invitation(companyName, cmd.Role.ToString(), acceptUrl).ToEmailTemplate("invitation")), ct);
 
         return Result.Success(new InviteMemberResponse(invitation.Id, invitation.Email, invitation.ExpiresAt));
     }

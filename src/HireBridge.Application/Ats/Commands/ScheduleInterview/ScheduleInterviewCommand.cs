@@ -3,11 +3,14 @@ using HireBridge.Application.Analytics.Abstractions;
 using HireBridge.Application.Ats.Abstractions;
 using HireBridge.Application.Common;
 using HireBridge.Application.Companies.Abstractions;
+using HireBridge.Application.Jobs.Abstractions;
+using HireBridge.Application.Notify.Abstractions;
 using HireBridge.Domain.Ats;
 using HireBridge.Domain.Ats.Enums;
 using HireBridge.Domain.Common;
 using HireBridge.Domain.Companies;
 using HireBridge.Domain.Companies.Enums;
+using HireBridge.Domain.Jobs;
 using MediatR;
 
 namespace HireBridge.Application.Ats.Commands.ScheduleInterview;
@@ -32,8 +35,10 @@ public sealed class ScheduleInterviewValidator : AbstractValidator<ScheduleInter
 public sealed class ScheduleInterviewHandler(
     IApplicationRepository applications,
     IInterviewRepository interviews,
+    IJobRepository jobs,
     IMembershipService memberships,
     IAnalyticsEventService analytics,
+    INotificationService notifications,
     IUnitOfWork uow)
     : IRequestHandler<ScheduleInterviewCommand, Result<ScheduleInterviewResponse>>
 {
@@ -51,6 +56,12 @@ public sealed class ScheduleInterviewHandler(
 
         await interviews.AddAsync(interview, ct);
         await uow.SaveChangesAsync(ct);
+
+        var job = await jobs.GetByIdAsync(app.JobId, ct);
+        await notifications.NotifyAsync(new NotificationRequest(
+            app.CandidateId, "interview.scheduled", "Entrevista agendada",
+            $"Entrevista para {job?.Title ?? "a vaga"} em {interview.ScheduledAt:dd/MM/yyyy HH:mm}.",
+            $"/app/entrevistas", null), ct);
 
         await analytics.TrackAsync(app.CompanyId, cmd.UserId, "interview.scheduled", "interview", interview.Id,
             new { interviewId = interview.Id, scheduledAt = interview.ScheduledAt }, ct);

@@ -17,6 +17,7 @@ using HireBridge.Application.Identity.Abstractions;
 using HireBridge.Application.Identity.Commands.RegisterCandidate;
 using HireBridge.Application.Jobs.Abstractions;
 using HireBridge.Application.Matching.Abstractions;
+using HireBridge.Application.Notify.Abstractions;
 using HireBridge.Application.Resumes.Common;
 using HireBridge.Infrastructure.Admin;
 using HireBridge.Infrastructure.Ai;
@@ -26,6 +27,7 @@ using HireBridge.Infrastructure.Companies;
 using HireBridge.Infrastructure.Configuration;
 using HireBridge.Infrastructure.Documents;
 using HireBridge.Infrastructure.Identity;
+using HireBridge.Infrastructure.Notify;
 using HireBridge.Infrastructure.Persistence;
 using HireBridge.Infrastructure.Persistence.Interceptors;
 using HireBridge.Infrastructure.Persistence.Repositories;
@@ -85,7 +87,7 @@ builder.Services.AddSingleton<ITotpService, TotpService>();
 builder.Services.AddSingleton<ISecretProtector, SecretProtector>();
 builder.Services.AddSingleton<IRefreshTokenService, RefreshTokenServiceAdapter>();
 builder.Services.AddSingleton<IAccessTokenService, AccessTokenServiceAdapter>();
-builder.Services.AddSingleton<IEmailSender, EmailSenderStub>();
+builder.Services.AddSingleton<HireBridge.Application.Identity.Abstractions.IEmailSender, EmailSenderStub>();
 
 // Repositórios de Company
 builder.Services.AddScoped<ICompanyRepository, CompanyRepository>();
@@ -153,6 +155,15 @@ builder.Services.AddScoped<IFeatureFlagRepository, FeatureFlagRepository>();
 builder.Services.AddScoped<IModerationCaseRepository, ModerationCaseRepository>();
 builder.Services.AddScoped<ILgpdRequestRepository, LgpdRequestRepository>();
 builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+
+// Repositórios de Notify
+builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+builder.Services.AddScoped<INotificationPreferenceRepository, NotificationPreferenceRepository>();
+builder.Services.AddScoped<IEmailLogRepository, EmailLogRepository>();
+
+// Serviços de Notify
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddHttpClient<HireBridge.Application.Notify.Abstractions.IEmailSender, ResendEmailSender>();
 
 // Serviços de Admin
 builder.Services.AddScoped<IAuditService, AuditService>();
@@ -249,6 +260,7 @@ app.MapAiEndpoints();
 app.MapAnalyticsEndpoints();
 app.MapBillingEndpoints();
 app.MapAdminEndpoints();
+app.MapNotificationEndpoints();
 
 app.Run();
 

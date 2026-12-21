@@ -3,6 +3,7 @@ using HireBridge.Application.Ats.Abstractions;
 using HireBridge.Application.Common;
 using HireBridge.Application.Companies.Abstractions;
 using HireBridge.Application.Jobs.Abstractions;
+using HireBridge.Application.Notify.Abstractions;
 using HireBridge.Domain.Common;
 using HireBridge.Domain.Companies;
 using HireBridge.Domain.Companies.Enums;
@@ -17,6 +18,7 @@ public sealed class MoveStageHandler(
     IJobRepository jobs,
     IMembershipService memberships,
     IAnalyticsEventService analytics,
+    INotificationService notifications,
     IUnitOfWork uow)
     : IRequestHandler<MoveStageCommand, Result>
 {
@@ -33,6 +35,11 @@ public sealed class MoveStageHandler(
         var fromStatus = app.Status.ToString().ToLowerInvariant();
         app.MoveToStage(cmd.StageId, stage.SlaDays, fromStatus, null, cmd.UserId, cmd.Note);
         await uow.SaveChangesAsync(ct);
+
+        await notifications.NotifyAsync(new NotificationRequest(
+            app.CandidateId, "application.stage_changed", "Atualização na candidatura",
+            $"Sua candidatura avançou para a etapa {stage.Name}.",
+            $"/app/candidaturas/{app.Id}", null), ct);
 
         await analytics.TrackAsync(app.CompanyId, cmd.UserId, "application.stage_changed", "application", app.Id,
             new { from = fromStatus, to = cmd.StageId }, ct);
