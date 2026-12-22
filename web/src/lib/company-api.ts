@@ -292,3 +292,136 @@ export function contractTypeLabel(c: string): string {
   };
   return map[c] ?? c;
 }
+
+// =============================================================================
+// Pipeline (E14) — ações
+// =============================================================================
+
+export async function moveApplicationStage(applicationId: string, stageId: string, note?: string): Promise<void> {
+  await apiFetch(`/api/v1/applications/${applicationId}/stage`, {
+    method: "PATCH",
+    body: JSON.stringify({ stageId, note }),
+  });
+}
+
+export async function bulkMoveStage(jobId: string, applicationIds: string[], stageId: string, note?: string): Promise<void> {
+  await apiFetch(`/api/v1/jobs/${jobId}/applications/bulk-move`, {
+    method: "POST",
+    body: JSON.stringify({ applicationIds, stageId, note }),
+  });
+}
+
+export async function rejectApplication(applicationId: string, reason: string, reasonCode?: string): Promise<void> {
+  await apiFetch(`/api/v1/applications/${applicationId}/reject`, {
+    method: "POST",
+    body: JSON.stringify({ reason, reasonCode }),
+  });
+}
+
+// =============================================================================
+// Configurações da vaga (E09)
+// =============================================================================
+
+export interface JobStageInput {
+  name: string;
+  kind: string;
+  sortOrder: number;
+  slaDays?: number;
+}
+
+export interface ScreeningQuestionInput {
+  question: string;
+  kind: string;
+  options?: string;
+  isRequired: boolean;
+  isKnockout: boolean;
+  expectedAnswer?: string;
+  sortOrder: number;
+}
+
+export async function updateJobStages(jobId: string, stages: JobStageInput[]): Promise<void> {
+  await apiFetch(`/api/v1/jobs/${jobId}/stages`, { method: "PUT", body: JSON.stringify({ stages }) });
+}
+
+export async function addScreeningQuestion(jobId: string, q: ScreeningQuestionInput): Promise<string> {
+  const res = await apiFetch<{ data: { id: string } }>(`/api/v1/jobs/${jobId}/screening-questions`, {
+    method: "POST",
+    body: JSON.stringify(q),
+  });
+  return res.data.id;
+}
+
+export async function removeScreeningQuestion(jobId: string, questionId: string): Promise<void> {
+  await apiFetch(`/api/v1/jobs/${jobId}/screening-questions/${questionId}`, { method: "DELETE" });
+}
+
+// =============================================================================
+// Métricas da vaga (E10)
+// =============================================================================
+
+export interface JobStatsDetail {
+  jobId: string;
+  totalApplications: number;
+  newApplications: number;
+  inReview: number;
+  interviews: number;
+  offers: number;
+  hires: number;
+  rejected: number;
+  withdrawn: number;
+  slaOverdue: number;
+  byStage: { stageId: string; name: string; count: number }[];
+  bySource: { source: string; count: number }[];
+}
+
+export async function getJobStatsDetail(jobId: string): Promise<JobStatsDetail> {
+  const res = await apiFetch<{ data: JobStatsDetail }>(`/api/v1/jobs/${jobId}/stats`);
+  return res.data;
+}
+
+// =============================================================================
+// Banco de talentos (E14/E16)
+// =============================================================================
+
+export interface TalentPoolItem {
+  id: string;
+  candidateId: string;
+  candidateName: string;
+  headline?: string;
+  tags: string[];
+  notes?: string;
+  expiresAt: string;
+  createdAt: string;
+}
+
+export async function listTalentPool(companyId: string, q?: string): Promise<TalentPoolItem[]> {
+  const qs = q ? `?q=${encodeURIComponent(q)}` : "";
+  const res = await apiFetch<{ data: TalentPoolItem[] }>(`/api/v1/companies/${companyId}/talent-pool${qs}`);
+  return res.data;
+}
+
+// =============================================================================
+// Helpers de pipeline
+// =============================================================================
+
+export function applicationStatusLabel(status: string): string {
+  const map: Record<string, string> = {
+    received: "Recebida",
+    screening: "Triagem",
+    interview: "Entrevista",
+    offer: "Proposta",
+    hired: "Contratado",
+    rejected: "Reprovado",
+    withdrawn: "Desistiu",
+    talent_pool: "Banco de talentos",
+  };
+  return map[status] ?? status;
+}
+
+export function matchScoreColor(score?: number): string {
+  if (!score) return "bg-light-surface-container text-light-on-surface-variant";
+  if (score >= 90) return "bg-success-bg text-light-on-surface";
+  if (score >= 75) return "bg-light-primary-container text-light-on-primary-container";
+  return "bg-light-surface-container text-light-on-surface";
+}
+
