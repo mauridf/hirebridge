@@ -64,8 +64,10 @@ public static class AtsScoreCalculator
     private static int CalculateParseability(ResumeContent content, List<AtsIssue> issues)
     {
         var score = 0;
+        var hasContent = HasContent(content);
+
         // Texto extraível: o PDF gerado por QuestPDF tem texto selecionável (assume 8).
-        score += 8;
+        if (hasContent) score += 8;
 
         // Headings padrão: tem Summary, Experience, Education, Skills?
         var hasStandardHeadings = !string.IsNullOrWhiteSpace(content.Summary)
@@ -82,13 +84,8 @@ public static class AtsScoreCalculator
         else issues.Add(new AtsIssue("MISSING_CONTACT", "high", "Contato incompleto (nome + e-mail ou telefone).", "Adicione e-mail e telefone no cabeçalho."));
 
         // Sem tabelas/imagens (4) — o gerador ATS-safe não usa; assume 4.
-        score += 4;
-
-        // Ordem lógica (2)
-        score += 2;
-
-        // Sem cabeçalho/rodapé complexo (2)
-        score += 2;
+        // Ordem lógica (2) e sem cabeçalho/rodapé complexo (2).
+        if (hasContent) score += 4 + 2 + 2;
 
         return Math.Clamp(score, 0, 25);
     }
@@ -199,6 +196,8 @@ public static class AtsScoreCalculator
     // --- Formatação (15) ---
     private static int CalculateFormatting(ResumeContent content, List<AtsIssue> issues)
     {
+        if (!HasContent(content)) return 0;
+
         // Fonte legível (4) — QuestPDF usa Inter 10-12pt
         var score = 4;
 
@@ -218,6 +217,18 @@ public static class AtsScoreCalculator
 
         return Math.Clamp(score, 0, 15);
     }
+
+    private static bool HasContent(ResumeContent content)
+        => !string.IsNullOrWhiteSpace(content.Summary)
+           || !string.IsNullOrWhiteSpace(content.Header.FullName)
+           || !string.IsNullOrWhiteSpace(content.Header.Email)
+           || !string.IsNullOrWhiteSpace(content.Header.Phone)
+           || content.Experiences.Count > 0
+           || content.Education.Count > 0
+           || content.Skills.Count > 0
+           || content.Languages.Count > 0
+           || content.Certifications.Count > 0
+           || content.Projects.Count > 0;
 
     // --- Completude (15) ---
     private static int CalculateCompleteness(ResumeContent content, List<AtsIssue> issues)

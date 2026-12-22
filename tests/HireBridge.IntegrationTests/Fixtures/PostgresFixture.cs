@@ -1,3 +1,5 @@
+using HireBridge.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Testcontainers.PostgreSql;
 using Xunit;
@@ -6,12 +8,11 @@ namespace HireBridge.IntegrationTests.Fixtures;
 
 /// <summary>
 /// Sobe PostgreSQL 17 (pgvector) via Testcontainers, cria as extensões, schemas,
-/// o role hb_app (não-superuser) para testar RLS, e aplica as migrations.
+/// o role hb_app (não-superuser) para testar RLS, e aplica as migrations + RLS.
 /// </summary>
 public sealed class PostgresFixture : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder()
-        .WithImage("pgvector/pgvector:pg17")
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("pgvector/pgvector:pg17")
         .WithDatabase("hirebridge_test")
         .WithUsername("hirebridge")
         .WithPassword("hirebridge_test_password")
@@ -54,10 +55,39 @@ public sealed class PostgresFixture : IAsyncLifetime
             GRANT USAGE ON SCHEMA iam, company, job, candidate, ats, content, ai, billing, analytics, notify, integration, admin TO hb_app;
             """);
 
-        AppConnectionString = _container.GetConnectionString().Replace("Username=hirebridge", "Username=hb_app");
+        var appConnection = new NpgsqlConnectionStringBuilder(_container.GetConnectionString())
+        {
+            Username = "hb_app",
+            Password = "hb_app_test_password"
+        };
+        AppConnectionString = appConnection.ConnectionString;
+
+        await using (var db = new HireBridgeDbContext(
+            new DbContextOptionsBuilder<HireBridgeDbContext>()
+                .UseNpgsql(AdminConnectionString, o => o.UseVector())
+                .Options))
+        {
+            await db.Database.MigrateAsync();
+        }
+
+        var rlsSql = await File.ReadAllTextAsync(FindInitScript("03-rls.sql"));
+        await _container.ExecScriptAsync(rlsSql);
     }
 
     public async Task DisposeAsync() => await _container.DisposeAsync();
+
+    private static string FindInitScript(string fileName)
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null)
+        {
+            var candidate = Path.Combine(dir.FullName, "infra", "initdb", fileName);
+            if (File.Exists(candidate)) return candidate;
+            dir = dir.Parent;
+        }
+
+        throw new FileNotFoundException($"Script não encontrado: infra/initdb/{fileName}");
+    }
 }
 
 [CollectionDefinition("Postgres")]

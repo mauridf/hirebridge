@@ -2,12 +2,13 @@ using FluentAssertions;
 using HireBridge.Domain.Ats;
 using HireBridge.Domain.Ats.Enums;
 using Xunit;
+using JobApplication = HireBridge.Domain.Ats.Application;
 
 namespace HireBridge.UnitTests.Ats;
 
 public class ApplicationDomainTests
 {
-    private static Application CreateApp() => Application.Create(
+    private static JobApplication CreateApp() => JobApplication.Create(
         Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(),
         ApplicationSource.Direct, null, null, null, null);
 
@@ -42,7 +43,7 @@ public class ApplicationDomainTests
     [Fact]
     public void AnonymizeForLgpd_ClearsPersonalFields()
     {
-        var app = Application.Create(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(),
+        var app = JobApplication.Create(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(),
             ApplicationSource.Direct, null, "carta", 80, "{}");
         app.AnonymizeForLgpd();
         app.CoverLetter.Should().BeNull();

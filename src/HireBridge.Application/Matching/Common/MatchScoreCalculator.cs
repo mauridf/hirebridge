@@ -100,7 +100,7 @@ public static class MatchScoreCalculator
             details.Add("Vaga exclusiva para PcD");
 
         // Localização obrigatória (presencial/híbrido) sem relocação
-        if (job.WorkModel != "Remote" && !cand.WillingToRelocate)
+        if (!string.Equals(job.WorkModel, "Remote", StringComparison.OrdinalIgnoreCase) && !cand.WillingToRelocate)
         {
             var sameCity = string.Equals(cand.City, job.City, StringComparison.OrdinalIgnoreCase)
                 && string.Equals(cand.State, job.State, StringComparison.OrdinalIgnoreCase);
@@ -212,7 +212,7 @@ public static class MatchScoreCalculator
     // --- Localização e modelo (15%) ---
     private static (int Score, List<string> Evidence) CalculateLocation(JobMatchInput job, CandidateMatchInput cand)
     {
-        if (job.WorkModel == "Remote" || job.IsRemoteAnywhere)
+        if (string.Equals(job.WorkModel, "Remote", StringComparison.OrdinalIgnoreCase) || job.IsRemoteAnywhere)
             return (100, ["Vaga remota"]);
 
         if (string.Equals(cand.City, job.City, StringComparison.OrdinalIgnoreCase)
