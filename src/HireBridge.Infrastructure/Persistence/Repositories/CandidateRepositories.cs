@@ -18,6 +18,12 @@ public sealed class CandidateProfileRepository(HireBridgeDbContext db) : ICandid
         .OrderByDescending(p => p.Completeness)
         .Take(200)
         .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<CandidateProfile>> ListByUserIdsAsync(IEnumerable<Guid> userIds, CancellationToken ct = default)
+    {
+        var ids = userIds.Distinct().ToList();
+        return await db.CandidateProfiles.Where(p => ids.Contains(p.UserId)).ToListAsync(ct);
+    }
 }
 
 public sealed class CandidateExperienceRepository(HireBridgeDbContext db) : ICandidateExperienceRepository

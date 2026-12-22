@@ -60,12 +60,8 @@ public sealed class GetJobPipelineHandler(
 
         // Busca nomes/headlines dos candidatos
         var candidateIds = apps.Select(a => a.CandidateId).Distinct().ToList();
-        var candidateMap = new Dictionary<Guid, (string Name, string? Headline)>();
-        foreach (var cid in candidateIds)
-        {
-            var p = await profiles.GetByUserIdAsync(cid, ct);
-            candidateMap[cid] = (p?.Headline ?? "Candidato", p?.Headline);
-        }
+        var profileList = await profiles.ListByUserIdsAsync(candidateIds, ct);
+        var candidateMap = profileList.ToDictionary(p => p.UserId, p => (p.Headline ?? "Candidato", p.Headline));
 
         var stageDtos = new List<PipelineStage>();
         foreach (var stage in stages)

@@ -30,10 +30,25 @@ jobs:
       - name: Build
         run: dotnet build HireBridge.slnx --configuration Release --no-restore
 
-      - name: Test
-        run: dotnet test HireBridge.slnx --configuration Release --no-build --collect:"XPlat Code Coverage" --results-directory ./coverage
+      - name: Test with coverage
+        run: |
+          dotnet test HireBridge.slnx --configuration Release --no-build \
+            --collect:"XPlat Code Coverage" \
+            --results-directory ./coverage \
+            --logger "trx;LogFileName=results.trx"
+
+      - name: Coverage gate
+        uses: irongut/CodeCoverageSummary@v1.3.0
+        with:
+          filename: coverage/**/coverage.cobertura.xml
+          badge: true
+          fail_below_min: true
+          format: markdown
+          output: both
+          thresholds: '75 80'  # line 75%, branch 80%
 
       - name: Upload coverage
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: coverage-backend

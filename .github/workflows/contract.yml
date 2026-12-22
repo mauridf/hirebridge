@@ -1,0 +1,41 @@
+name: contract
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  schemathesis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+
+      - name: Start API
+        run: |
+          dotnet run --project src/HireBridge.Api --no-launch-profile --urls http://localhost:5295 &
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:5295/health/live; then break; fi
+            sleep 2
+          done
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ConnectionStrings__Default: "Host=localhost;Port=5432;Database=hirebridge;Username=hirebridge;Password=hirebridge_dev_password"
+          Jwt__Issuer: "http://localhost:5295"
+          Jwt__Audience: "http://localhost:3000"
+          Jwt__PrivateKeyBase64: ${{ secrets.DEV_JWT_PRIVATE }}
+          Jwt__PublicKeyBase64: ${{ secrets.DEV_JWT_PUBLIC }}
+          Security__MfaKey: ${{ secrets.DEV_MFA_KEY }}
+
+      - name: Install Schemathesis
+        run: pip install schemathesis
+
+      - name: Run Schemathesis
+        run: |
+          schemathesis run http://localhost:5295/openapi/v1.json \
+            --checks all \
+            --exclude-checks positive_data_acceptance \
+            --hypothesis-max-examples 50
