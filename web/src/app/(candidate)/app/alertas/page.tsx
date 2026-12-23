@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   listJobAlerts,
+  listRecommendedJobs,
+  listSavedJobs,
   createJobAlert,
   toggleJobAlert,
   deleteJobAlert,
@@ -17,7 +19,7 @@ import {
 
 const OPPORTUNITY_TABS = [
   { href: "/app/recomendadas", label: "Recomendadas" },
-  { href: "/app/vagas-sales", label: "Vagas salvas" },
+  { href: "/app/vagas-salvas", label: "Vagas salvas" },
   { href: "/app/matches", label: "Meus matches" },
   { href: "/app/alertas", label: "Alertas de vagas" },
 ];
@@ -29,11 +31,13 @@ export default function AlertasPage() {
   const [name, setName] = React.useState("");
   const [frequency, setFrequency] = React.useState<"instant" | "daily" | "weekly">("daily");
   const [keywords, setKeywords] = React.useState("");
+  const [counts, setCounts] = React.useState({ recommended: 0, saved: 0, alerts: 0 });
 
   async function load() {
     try {
       const list = await listJobAlerts();
       setItems(list);
+      setCounts((prev) => ({ ...prev, alerts: list.length }));
     } catch {
       setItems([]);
     } finally {
@@ -45,8 +49,19 @@ export default function AlertasPage() {
     let cancelled = false;
     (async () => {
       try {
-        const list = await listJobAlerts();
-        if (!cancelled) setItems(list);
+        const [list, recommended, saved] = await Promise.all([
+          listJobAlerts(),
+          listRecommendedJobs().catch(() => []),
+          listSavedJobs().catch(() => []),
+        ]);
+        if (!cancelled) {
+          setItems(list);
+          setCounts({
+            recommended: recommended.length,
+            saved: saved.length,
+            alerts: list.length,
+          });
+        }
       } catch {
         if (!cancelled) setItems([]);
       } finally {
@@ -102,6 +117,14 @@ export default function AlertasPage() {
       <nav aria-label="Seções de vagas" className="flex flex-wrap items-center gap-2 border-b border-light-outline-variant pb-3">
         {OPPORTUNITY_TABS.map((t) => {
           const active = t.href === "/app/alertas";
+          const count =
+            t.href === "/app/recomendadas"
+              ? counts.recommended
+              : t.href === "/app/vagas-salvas"
+                ? counts.saved
+                : t.href === "/app/alertas"
+                  ? counts.alerts
+                  : null;
           return (
             <Link
               key={t.href}
@@ -114,6 +137,11 @@ export default function AlertasPage() {
               }`}
             >
               {t.label}
+              {count !== null && count > 0 && (
+                <span className="ml-1.5 rounded-full bg-light-surface-container px-1.5 py-0.5 font-label text-label-sm tabular-nums text-light-on-surface-variant">
+                  {count}
+                </span>
+              )}
             </Link>
           );
         })}

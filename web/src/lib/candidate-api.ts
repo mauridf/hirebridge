@@ -330,6 +330,11 @@ export interface ResumeListItem {
   isPrimary: boolean;
   createdAt: string;
   updatedAt: string;
+  templateName?: string;
+  pages?: number;
+  usedInApplications?: number;
+  sentToCompany?: string;
+  pendingSuggestions?: number;
 }
 
 export interface ResumeDetail extends ResumeListItem {

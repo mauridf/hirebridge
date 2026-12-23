@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Video } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { listInterviews, type InterviewItem } from "@/lib/candidate-api";
 
 function dateParts(iso: string) {
@@ -91,13 +92,21 @@ export default function EntrevistasPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button type="button" className="rounded border border-light-outline px-3.5 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low">
-                      Reagendar
-                    </button>
-                    {it.meetingUrl && (
-                      <a href={it.meetingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded bg-light-primary px-4 py-2 font-label text-label-lg text-light-on-primary hover:bg-bridge-600">
-                        <Video className="h-4 w-4" /> Entrar na sala
-                      </a>
+                    {it.status === "scheduled" && (
+                      <>
+                        <Button type="button" variant="outline" size="sm">Reagendar</Button>
+                        {it.meetingUrl && (
+                          <a href={it.meetingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded bg-light-primary px-4 py-2 font-label text-label-lg text-light-on-primary hover:bg-bridge-600">
+                            <Video className="h-4 w-4" /> Entrar na sala
+                          </a>
+                        )}
+                      </>
+                    )}
+                    {it.status === "pending" && (
+                      <>
+                        <Button type="button" variant="outline" size="sm">Sugerir outro horário</Button>
+                        <Button type="button" size="sm">Confirmar presença</Button>
+                      </>
                     )}
                   </div>
                 </article>

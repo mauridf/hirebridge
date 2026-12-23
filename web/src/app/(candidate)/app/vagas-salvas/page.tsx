@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { BookmarkX } from "lucide-react";
+import { Label } from "@/components/ui/label";
 import {
   listSavedJobs,
   unsaveJob,
@@ -27,6 +28,15 @@ function daysUntil(date?: string): number | null {
 export default function VagasSalvasPage() {
   const [items, setItems] = React.useState<SavedJobItem[]>([]);
   const [loading, setLoading] = React.useState(true);
+  const [sort, setSort] = React.useState("match");
+
+  const sorted = React.useMemo(() => {
+    const copy = [...items];
+      if (sort === "match") copy.sort((a, b) => (b.matchScore ?? 0) - (a.matchScore ?? 0));
+      else if (sort === "expires") copy.sort((a, b) => new Date(a.expiresAt ?? "9999").getTime() - new Date(b.expiresAt ?? "9999").getTime());
+      else copy.sort((a, b) => new Date(b.savedAt).getTime() - new Date(a.savedAt).getTime());
+      return copy;
+  }, [items, sort]);
 
   async function load() {
     setLoading(true);
@@ -89,9 +99,19 @@ export default function VagasSalvasPage() {
         })}
       </nav>
 
-      <p className="font-body text-body-md text-light-on-surface-variant">
-        Você salvou {items.length} vaga{items.length === 1 ? "" : "s"} para revisar ou se candidatar depois.
-      </p>
+      <div className="flex items-center justify-between gap-4">
+        <p className="font-body text-body-md text-light-on-surface-variant">
+          Você salvou {items.length} vaga{items.length === 1 ? "" : "s"} para revisar ou se candidatar depois.
+        </p>
+        <div className="flex items-center gap-2">
+          <Label htmlFor="ordenar-salvas" className="font-label text-label-md text-light-on-surface-variant">Ordenar por:</Label>
+          <select id="ordenar-salvas" value={sort} onChange={(e) => setSort(e.target.value)} className="rounded border border-light-outline bg-light-surface px-3 py-1.5 font-body text-body-md focus:border-bridge-500 focus:outline-none">
+            <option value="match">Maior compatibilidade (Match)</option>
+            <option value="expires">Encerramento mais próximo</option>
+            <option value="recent">Salvas recentemente</option>
+          </select>
+        </div>
+      </div>
 
       {loading && <p className="font-body text-body-sm text-light-on-surface-variant">Carregando vagas salvas...</p>}
 
@@ -105,7 +125,7 @@ export default function VagasSalvasPage() {
 
       {!loading && items.length > 0 && (
         <section className="flex flex-col gap-gutter-md">
-          {items.map((job) => {
+          {sorted.map((job) => {
             const days = daysUntil(job.expiresAt);
             const expiringSoon = days !== null && days <= 5 && days >= 0;
             return (

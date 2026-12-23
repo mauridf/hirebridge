@@ -126,7 +126,9 @@ export default function CurriculosPage() {
                   </div>
                   <h3 className="font-headline text-headline-sm text-navy-900">{r.name}</h3>
                   <p className="font-body text-body-sm text-light-on-surface-variant">
-                    Modelo {r.template} · Atualizado em {new Date(r.updatedAt).toLocaleDateString("pt-BR")}
+                    {r.templateName ?? `Modelo ${r.template}`}
+                    {r.pages ? ` · ${r.pages} página${r.pages === 1 ? "" : "s"}` : ""}
+                    {" · "}Atualizado em {new Date(r.updatedAt).toLocaleDateString("pt-BR")}
                   </p>
                 </div>
                 <div className="flex flex-col gap-3 border-t border-light-outline-variant pt-3">
@@ -159,6 +161,21 @@ export default function CurriculosPage() {
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
+                  {(r.usedInApplications !== undefined && r.usedInApplications > 0) ||
+                  r.sentToCompany ||
+                  (r.pendingSuggestions !== undefined && r.pendingSuggestions > 0) ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      {r.usedInApplications !== undefined && r.usedInApplications > 0 && (
+                        <span className="font-label text-label-sm text-bridge-700">Usado em {r.usedInApplications} candidaturas ativas</span>
+                      )}
+                      {r.sentToCompany && (
+                        <span className="font-label text-label-sm text-bridge-700">Enviado para {r.sentToCompany}</span>
+                      )}
+                      {r.pendingSuggestions !== undefined && r.pendingSuggestions > 0 && (
+                        <span className="font-label text-label-sm text-light-on-surface-variant">Rascunho · {r.pendingSuggestions} sugestões pendentes</span>
+                      )}
+                    </div>
+                  ) : null}
                 </div>
               </article>
             );

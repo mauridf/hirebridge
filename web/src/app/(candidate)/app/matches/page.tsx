@@ -110,7 +110,8 @@ export default function MatchesPage() {
             <div className="flex items-center gap-3 rounded border border-light-outline-variant bg-warning-bg p-4">
               <Lightbulb className="h-5 w-5 text-light-on-surface" />
               <p className="font-body text-body-md text-light-on-surface">
-                {m.suggestion ?? `Pontos de atenção: ${m.gaps.join(", ")}`}
+                <strong>Sugestão para subir para {Math.min(100, m.score + 6)}%:</strong>{" "}
+                {m.suggestion ?? `destaque ${m.gaps.join(", ")} no topo do currículo antes de enviar.`}
               </p>
             </div>
           )}
