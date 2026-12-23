@@ -836,3 +836,562 @@ export function initialsFromName(name: string): string {
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
+
+// =============================================================================
+// Analytics (E21)
+// =============================================================================
+
+export interface AnalyticsOverview {
+  period: { from: string; to: string };
+  jobs: { active: number; paused: number; closed: number };
+  applications: { total: number; new: number; inReview: number };
+  funnel: { stage: string; count: number; conversion: number }[];
+  sources: { source: string; count: number }[];
+  timeToHireDays?: number;
+  landingPage: { views: number; clicks: number; conversion: number };
+  aiCredits: { used: number; limit: number };
+}
+
+export interface AnalyticsFunnel {
+  period: { from: string; to: string };
+  totalApplications: number;
+  hireRate: number;
+  stages: {
+    stage: string;
+    count: number;
+    conversionFromPrevious: number;
+    conversionFromTotal: number;
+  }[];
+}
+
+export interface AnalyticsSources {
+  period: { from: string; to: string };
+  sources: {
+    source: string;
+    count: number;
+    percentage: number;
+  }[];
+}
+
+export interface AnalyticsTimeToHire {
+  period: { from: string; to: string };
+  totalDays: number;
+  stages: {
+    from: string;
+    to: string;
+    averageDays: number;
+  }[];
+}
+
+export interface AnalyticsJobBreakdown {
+  jobId: string;
+  jobTitle: string;
+  applications: number;
+  interviews: number;
+  offers: number;
+  hires: number;
+  avgMatchScore?: number;
+}
+
+export interface AnalyticsExportRequest {
+  type: string;
+  periodFrom: string;
+  periodTo: string;
+  format: "xlsx" | "csv" | "pdf";
+}
+
+export interface AnalyticsExportJob {
+  jobId: string;
+  status: "pending" | "processing" | "ready" | "failed";
+  downloadUrl?: string;
+  fileName?: string;
+  sizeBytes?: number;
+  createdAt: string;
+  expiresAt?: string;
+  reportType: string;
+  periodFrom?: string;
+  periodTo?: string;
+  format: string;
+  generatedBy?: string;
+}
+
+export async function getAnalyticsOverview(
+  companyId: string,
+  params: { from?: string; to?: string } = {}
+): Promise<AnalyticsOverview> {
+  const qs = new URLSearchParams();
+  if (params.from) qs.set("from", params.from);
+  if (params.to) qs.set("to", params.to);
+  const query = qs.toString() ? `?${qs.toString()}` : "";
+  const res = await apiFetch<{ data: AnalyticsOverview }>(
+    `/api/v1/companies/${companyId}/analytics/overview${query}`
+  );
+  return res.data;
+}
+
+export async function getAnalyticsFunnel(
+  companyId: string,
+  params: { from?: string; to?: string; jobId?: string } = {}
+): Promise<AnalyticsFunnel> {
+  const qs = new URLSearchParams();
+  if (params.from) qs.set("from", params.from);
+  if (params.to) qs.set("to", params.to);
+  if (params.jobId) qs.set("jobId", params.jobId);
+  const query = qs.toString() ? `?${qs.toString()}` : "";
+  const res = await apiFetch<{ data: AnalyticsFunnel }>(
+    `/api/v1/companies/${companyId}/analytics/funnel${query}`
+  );
+  return res.data;
+}
+
+export async function getAnalyticsSources(
+  companyId: string,
+  params: { from?: string; to?: string; jobId?: string } = {}
+): Promise<AnalyticsSources> {
+  const qs = new URLSearchParams();
+  if (params.from) qs.set("from", params.from);
+  if (params.to) qs.set("to", params.to);
+  if (params.jobId) qs.set("jobId", params.jobId);
+  const query = qs.toString() ? `?${qs.toString()}` : "";
+  const res = await apiFetch<{ data: AnalyticsSources }>(
+    `/api/v1/companies/${companyId}/analytics/sources${query}`
+  );
+  return res.data;
+}
+
+export async function getAnalyticsTimeToHire(
+  companyId: string,
+  params: { from?: string; to?: string; jobId?: string } = {}
+): Promise<AnalyticsTimeToHire> {
+  const qs = new URLSearchParams();
+  if (params.from) qs.set("from", params.from);
+  if (params.to) qs.set("to", params.to);
+  if (params.jobId) qs.set("jobId", params.jobId);
+  const query = qs.toString() ? `?${qs.toString()}` : "";
+  const res = await apiFetch<{ data: AnalyticsTimeToHire }>(
+    `/api/v1/companies/${companyId}/analytics/time-to-hire${query}`
+  );
+  return res.data;
+}
+
+export async function requestAnalyticsExport(
+  companyId: string,
+  data: AnalyticsExportRequest
+): Promise<AnalyticsExportJob> {
+  const res = await apiFetch<{ data: AnalyticsExportJob }>(
+    `/api/v1/companies/${companyId}/analytics/export`,
+    { method: "POST", body: JSON.stringify(data) }
+  );
+  return res.data;
+}
+
+export async function getAnalyticsExportStatus(
+  exportJobId: string
+): Promise<AnalyticsExportJob> {
+  const res = await apiFetch<{ data: AnalyticsExportJob }>(
+    `/api/v1/analytics/export/${exportJobId}`
+  );
+  return res.data;
+}
+
+// =============================================================================
+// Helpers de Analytics
+// =============================================================================
+
+export function analyticsPeriodLabel(period: "30d" | "90d" | "year"): string {
+  const map = { "30d": "Últimos 30 dias", "90d": "Últimos 90 dias", year: "Ano de 2026" };
+  return map[period];
+}
+
+export function analyticsPeriodRange(period: "30d" | "90d" | "year"): { from: string; to: string } {
+  const now = new Date();
+  const to = now.toISOString().slice(0, 10);
+  if (period === "year") {
+    return { from: `${now.getFullYear()}-01-01`, to };
+  }
+  const days = period === "30d" ? 30 : 90;
+  const from = new Date(now.getTime() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  return { from, to };
+}
+
+export function sourceLabel(source: string): string {
+  const map: Record<string, string> = {
+    landing_page: "Landing pública",
+    search: "Busca de vagas HireBridge",
+    direct: "Link direto / Indicação",
+    referral: "Indicação",
+    linkedin: "LinkedIn",
+  };
+  return map[source] ?? source;
+}
+
+export function exportFormatLabel(format: string): string {
+  const map: Record<string, string> = {
+    xlsx: "XLSX",
+    csv: "CSV",
+    pdf: "PDF",
+  };
+  return map[format] ?? format.toUpperCase();
+}
+
+export function exportFormatColor(format: string): string {
+  switch (format) {
+    case "xlsx":
+      return "bg-light-primary-container text-light-on-primary-container";
+    case "pdf":
+      return "bg-info-bg text-light-on-surface";
+    case "csv":
+      return "bg-light-surface-container text-light-on-surface-variant";
+    default:
+      return "bg-light-surface-container text-light-on-surface-variant";
+  }
+}
+
+export function exportStatusLabel(status: string): string {
+  const map: Record<string, string> = {
+    pending: "Pendente",
+    processing: "Processando",
+    ready: "Pronto",
+    failed: "Falhou",
+  };
+  return map[status] ?? status;
+}
+
+export function exportReportTypeLabel(type: string): string {
+  const map: Record<string, string> = {
+    funnel: "Funil consolidado de vagas",
+    sla: "SLA e produtividade por recrutador",
+    sources: "Fontes de captação e conversão",
+    offers: "Propostas enviadas e taxa de aceite",
+    lgpd: "Auditoria LGPD e retenção de currículos",
+  };
+  return map[type] ?? type;
+}
+
+// =============================================================================
+// Configurações da empresa (E28)
+// =============================================================================
+
+export interface UpdateCompanyData {
+  legalName?: string;
+  tradeName?: string;
+  cnpj?: string;
+  segment?: string;
+  size?: string;
+  description?: string;
+  website?: string;
+  email?: string;
+  phoneE164?: string;
+  linkedinUrl?: string;
+  instagramUrl?: string;
+  logoUrl?: string;
+  coverUrl?: string;
+  primaryColor?: string;
+}
+
+export async function updateCompany(
+  companyId: string,
+  data: UpdateCompanyData
+): Promise<CompanyDetail> {
+  const res = await apiFetch<{ data: CompanyDetail }>(`/api/v1/companies/${companyId}`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+  return res.data;
+}
+
+// =============================================================================
+// Integrações (E25) — TODO: substituir mocks por endpoints reais
+// =============================================================================
+
+export interface IntegrationItem {
+  id: string;
+  kind: string; // "google_calendar" | "outlook" | "smtp" | "slack"
+  name: string;
+  description: string;
+  account?: string;
+  status: "connected" | "disconnected" | "pending";
+  metadata?: Record<string, string>;
+  lastSyncAt?: string;
+}
+
+// TODO: substituir por GET /api/v1/companies/{id}/integrations quando o backend expor
+export async function listCompanyIntegrations(companyId: string): Promise<IntegrationItem[]> {
+  void companyId;
+  // Mock temporário - reflete o protótipo E25
+  return [
+    {
+      id: "google_calendar",
+      kind: "google_calendar",
+      name: "Google Calendar & Meet",
+      description:
+        "Leitura bidirecional de disponibilidade para 14 entrevistadores e criação automática de sala do Google Meet ao confirmar horário.",
+      account: "agenda@acmetecnologia.com.br",
+      status: "connected",
+      metadata: { linkedCalendars: "14 agendas vinculadas" },
+      lastSyncAt: new Date(Date.now() - 3 * 60 * 1000).toISOString(),
+    },
+    {
+      id: "outlook",
+      kind: "outlook",
+      name: "Microsoft Outlook & Teams",
+      description:
+        "Permita que gestores com conta Microsoft sincronizem horários livres e gerem links do Teams automaticamente.",
+      account: "Microsoft 365 corporativo",
+      status: "disconnected",
+      metadata: { auth: "OAuth 2.0 seguro" },
+    },
+    {
+      id: "smtp",
+      kind: "smtp",
+      name: "Domínio de E-mail Próprio (SMTP)",
+      description:
+        "Convites de entrevista, feedbacks e cartas-proposta são enviados com o domínio oficial da empresa (SPF e DKIM válidos).",
+      account: "recrutamento@acmetecnologia.com.br",
+      status: "connected",
+      metadata: { deliveryRate: "Taxa de entrega: 99,4%" },
+    },
+    {
+      id: "slack",
+      kind: "slack",
+      name: "Slack Workspace",
+      description:
+        "Notifica recrutadores e líderes sobre novos candidatos com score acima de 85%, scorecards pendentes e alertas de SLA.",
+      account: "Canal #recrutamento-tech",
+      status: "connected",
+      metadata: { channels: "3 canais configurados" },
+    },
+  ];
+}
+
+// TODO: substituir por POST /api/v1/companies/{id}/integrations/{kind}/connect
+export async function connectIntegration(
+  _companyId: string,
+  _kind: string
+): Promise<void> {
+  void _companyId;
+  void _kind;
+  // Mock - apenas simula sucesso
+  await new Promise((r) => setTimeout(r, 300));
+}
+
+// TODO: substituir por POST /api/v1/companies/{id}/integrations/{kind}/disconnect
+export async function disconnectIntegration(
+  _companyId: string,
+  _kind: string
+): Promise<void> {
+  void _companyId;
+  void _kind;
+  await new Promise((r) => setTimeout(r, 300));
+}
+
+// =============================================================================
+// API Keys (E26)
+// =============================================================================
+
+export interface ApiKeyItem {
+  id: string;
+  name: string;
+  prefix: string; // ex.: "hb_live_••••••••••••8f3a"
+  scopes: string[];
+  status: "active" | "revoked";
+  lastUsedAt?: string;
+  createdAt: string;
+  revokedAt?: string;
+}
+
+export interface CreateApiKeyData {
+  name: string;
+  scopes: string[];
+}
+
+export interface CreatedApiKey extends ApiKeyItem {
+  /** Chave completa — exibida uma única vez */
+  rawKey: string;
+}
+
+export async function listCompanyApiKeys(companyId: string): Promise<ApiKeyItem[]> {
+  const res = await apiFetch<{ data: ApiKeyItem[] }>(
+    `/api/v1/companies/${companyId}/api-keys`
+  );
+  return res.data;
+}
+
+export async function createApiKey(
+  companyId: string,
+  data: CreateApiKeyData
+): Promise<CreatedApiKey> {
+  const res = await apiFetch<{ data: CreatedApiKey }>(
+    `/api/v1/companies/${companyId}/api-keys`,
+    { method: "POST", body: JSON.stringify(data) }
+  );
+  return res.data;
+}
+
+export async function revokeApiKey(
+  companyId: string,
+  apiKeyId: string
+): Promise<void> {
+  await apiFetch(`/api/v1/companies/${companyId}/api-keys/${apiKeyId}`, {
+    method: "DELETE",
+  });
+}
+
+// =============================================================================
+// Webhooks (E26)
+// =============================================================================
+
+export interface WebhookItem {
+  id: string;
+  url: string;
+  events: string[];
+  description?: string;
+  status: "active" | "paused" | "disabled";
+  createdAt: string;
+  lastDeliveryAt?: string;
+  lastDeliveryStatus?: "success" | "failed";
+  secret?: string;
+}
+
+export interface CreateWebhookData {
+  url: string;
+  events: string[];
+  description?: string;
+}
+
+export async function listCompanyWebhooks(companyId: string): Promise<WebhookItem[]> {
+  const res = await apiFetch<{ data: WebhookItem[] }>(
+    `/api/v1/companies/${companyId}/webhooks`
+  );
+  return res.data;
+}
+
+export async function createWebhook(
+  companyId: string,
+  data: CreateWebhookData
+): Promise<WebhookItem> {
+  const res = await apiFetch<{ data: WebhookItem }>(
+    `/api/v1/companies/${companyId}/webhooks`,
+    { method: "POST", body: JSON.stringify(data) }
+  );
+  return res.data;
+}
+
+export async function updateWebhook(
+  webhookId: string,
+  data: Partial<CreateWebhookData> & { status?: WebhookItem["status"] }
+): Promise<void> {
+  await apiFetch(`/api/v1/webhooks/${webhookId}`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteWebhook(webhookId: string): Promise<void> {
+  await apiFetch(`/api/v1/webhooks/${webhookId}`, { method: "DELETE" });
+}
+
+export async function testWebhook(webhookId: string): Promise<void> {
+  await apiFetch(`/api/v1/webhooks/${webhookId}/test`, { method: "POST" });
+}
+
+// =============================================================================
+// Helpers de API keys e webhooks
+// =============================================================================
+
+export const API_KEY_SCOPES = [
+  "jobs:read",
+  "jobs:write",
+  "applications:read",
+  "applications:write",
+  "analytics:read",
+] as const;
+
+export const WEBHOOK_EVENTS = [
+  "job.published",
+  "job.closed",
+  "application.created",
+  "application.stage_changed",
+  "application.rejected",
+  "interview.scheduled",
+  "offer.sent",
+  "offer.accepted",
+  "subscription.updated",
+  "payment.confirmed",
+] as const;
+
+export function apiKeyStatusLabel(status: string): string {
+  const map: Record<string, string> = {
+    active: "Ativa",
+    revoked: "Revogada",
+  };
+  return map[status] ?? status;
+}
+
+export function apiKeyStatusColor(status: string): string {
+  switch (status) {
+    case "active":
+      return "bg-success-bg text-light-on-surface";
+    case "revoked":
+      return "bg-danger-bg text-light-on-surface";
+    default:
+      return "bg-light-surface-container text-light-on-surface-variant";
+  }
+}
+
+export function webhookStatusLabel(status: string): string {
+  const map: Record<string, string> = {
+    active: "Ativo",
+    paused: "Pausado",
+    disabled: "Desativado",
+  };
+  return map[status] ?? status;
+}
+
+export function webhookStatusColor(status: string): string {
+  switch (status) {
+    case "active":
+      return "bg-success-bg text-light-on-surface";
+    case "paused":
+      return "bg-warning-bg text-light-on-surface";
+    case "disabled":
+      return "bg-light-surface-container text-light-on-surface-variant";
+    default:
+      return "bg-light-surface-container text-light-on-surface-variant";
+  }
+}
+
+export function integrationStatusLabel(status: string): string {
+  const map: Record<string, string> = {
+    connected: "Conectado",
+    disconnected: "Não conectado",
+    pending: "Pendente",
+  };
+  return map[status] ?? status;
+}
+
+export function integrationStatusColor(status: string): string {
+  switch (status) {
+    case "connected":
+      return "bg-success-bg text-light-on-surface";
+    case "pending":
+      return "bg-warning-bg text-light-on-surface";
+    case "disconnected":
+      return "bg-light-surface-container text-light-on-surface-variant";
+    default:
+      return "bg-light-surface-container text-light-on-surface-variant";
+  }
+}
+
+export function formatDateTimeBR(iso?: string): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}

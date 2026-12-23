@@ -61,7 +61,7 @@ export function CompanyLayout({ title, children }: CompanyLayoutProps) {
       <CompanySidebar company={company} activeJobs={activeJobs} role={role} />
       <div className="flex min-w-0 flex-1 flex-col">
         <CompanyTopbar title={title} />
-        <main className="w-full max-w-[1200px] p-gutter-xl">{children}</main>
+        <main className="w-full max-w-300 p-gutter-xl">{children}</main>
       </div>
     </div>
   );
