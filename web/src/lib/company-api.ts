@@ -1395,3 +1395,272 @@ export function formatDateTimeBR(iso?: string): string {
     minute: "2-digit",
   });
 }
+
+// =============================================================================
+// Billing — Planos e Assinatura (E27)
+// =============================================================================
+
+export interface PlanItem {
+  code: string;
+  name: string;
+  description: string;
+  priceMonthlyCents: number;
+  priceAnnualCents?: number;
+  maxActiveJobs: number | null; // null = ilimitado
+  maxSeats: number;
+  maxAiCredits: number;
+  features: string[];
+  recommended?: boolean;
+  current?: boolean;
+}
+
+export interface SubscriptionDetail {
+  id: string;
+  companyId: string;
+  planCode: string;
+  planName: string;
+  status: "trialing" | "active" | "past_due" | "canceled" | "suspended";
+  billingCycle: "monthly" | "annual";
+  priceCents: number;
+  nextChargeAt?: string;
+  trialEndsAt?: string;
+  currentPeriodStart: string;
+  currentPeriodEnd: string;
+  paymentMethod?: {
+    kind: "credit_card" | "pix" | "boleto";
+    brand?: string;
+    last4?: string;
+    expiresAt?: string;
+  };
+}
+
+export interface UsageSummary {
+  activeJobs: { used: number; limit: number | null };
+  seats: { used: number; limit: number };
+  aiCredits: { used: number; limit: number };
+}
+
+export interface InvoiceItem {
+  id: string;
+  number: string;
+  competence: string; // "Dezembro 2026"
+  issuedAt: string;
+  dueAt: string;
+  paidAt?: string;
+  amountCents: number;
+  status: "paid" | "pending" | "overdue" | "canceled" | "refunded";
+  paymentMethod: "credit_card" | "pix" | "boleto";
+  invoiceUrl?: string;
+  receiptUrl?: string;
+  nfeNumber?: string;
+  nfeUrl?: string;
+}
+
+export interface FiscalData {
+  legalName: string;
+  cnpj: string;
+  financeEmail: string;
+  municipalRegistration?: string;
+}
+
+export interface CheckoutRequest {
+  planCode: string;
+  billingCycle: "monthly" | "annual";
+  paymentMethod: "credit_card" | "pix" | "boleto";
+  couponCode?: string;
+}
+
+export interface CheckoutResult {
+  subscriptionId: string;
+  status: string;
+  checkoutUrl: string;
+  trialEndsAt?: string;
+  prorationCreditCents?: number;
+  immediateChargeCents?: number;
+  nextRenewalAt?: string;
+}
+
+export async function listPlans(): Promise<PlanItem[]> {
+  const res = await apiFetch<{ data: PlanItem[] }>("/api/v1/plans");
+  return res.data;
+}
+
+export async function getSubscription(companyId: string): Promise<SubscriptionDetail> {
+  const res = await apiFetch<{ data: SubscriptionDetail }>(
+    `/api/v1/companies/${companyId}/subscription`
+  );
+  return res.data;
+}
+
+export async function getUsageSummary(companyId: string): Promise<UsageSummary> {
+  // TODO: substituir por GET /companies/{id}/usage quando o backend expor.
+  // Fallback: derive do dashboard + members + credits.
+  const [dashboard, members] = await Promise.all([
+    getCompanyDashboard(companyId).catch(() => null),
+    listCompanyMembers(companyId).catch(() => []),
+  ]);
+  return {
+    activeJobs: {
+      used: dashboard?.jobs.active ?? 0,
+      limit: null,
+    },
+    seats: {
+      used: members.length,
+      limit: 10,
+    },
+    aiCredits: {
+      used: dashboard?.aiCredits.used ?? 0,
+      limit: dashboard?.aiCredits.limit ?? 3000,
+    },
+  };
+}
+
+export async function checkoutSubscription(
+  companyId: string,
+  data: CheckoutRequest
+): Promise<CheckoutResult> {
+  const res = await apiFetch<{ data: CheckoutResult }>(
+    `/api/v1/companies/${companyId}/subscription/checkout`,
+    { method: "POST", body: JSON.stringify(data) }
+  );
+  return res.data;
+}
+
+export async function cancelSubscription(companyId: string): Promise<void> {
+  await apiFetch(`/api/v1/companies/${companyId}/subscription/cancel`, {
+    method: "POST",
+  });
+}
+
+export async function reactivateSubscription(companyId: string): Promise<void> {
+  await apiFetch(`/api/v1/companies/${companyId}/subscription/reactivate`, {
+    method: "POST",
+  });
+}
+
+export async function listInvoices(companyId: string): Promise<InvoiceItem[]> {
+  const res = await apiFetch<{ data: InvoiceItem[] }>(
+    `/api/v1/companies/${companyId}/invoices`
+  );
+  return res.data;
+}
+
+export async function getInvoice(invoiceId: string): Promise<InvoiceItem> {
+  const res = await apiFetch<{ data: InvoiceItem }>(`/api/v1/invoices/${invoiceId}`);
+  return res.data;
+}
+
+export async function getFiscalData(companyId: string): Promise<FiscalData> {
+  // TODO: substituir por GET /companies/{id}/fiscal-data quando o backend expor.
+  // Fallback: usa dados da empresa + localStorage.
+  const company = await getCompany(companyId).catch(() => null);
+  let stored: Partial<FiscalData> = {};
+  try {
+    const raw = localStorage.getItem(`hb_fiscal_${companyId}`);
+    if (raw) stored = JSON.parse(raw);
+  } catch {
+    // ignore
+  }
+  return {
+    legalName: stored.legalName ?? company?.legalName ?? "",
+    cnpj: stored.cnpj ?? company?.cnpj ?? "",
+    financeEmail: stored.financeEmail ?? company?.email ?? "",
+    municipalRegistration: stored.municipalRegistration ?? "",
+  };
+}
+
+export async function updateFiscalData(
+  companyId: string,
+  data: FiscalData
+): Promise<void> {
+  // TODO: substituir por PATCH /companies/{id}/fiscal-data quando o backend expor.
+  localStorage.setItem(`hb_fiscal_${companyId}`, JSON.stringify(data));
+}
+
+// =============================================================================
+// Helpers de Billing
+// =============================================================================
+
+export function planPriceLabel(cents: number): string {
+  return (cents / 100).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+    maximumFractionDigits: 0,
+  });
+}
+
+export function billingCycleLabel(cycle: string): string {
+  return cycle === "annual" ? "Anual (-20%)" : "Mensal";
+}
+
+export function subscriptionStatusLabel(status: string): string {
+  const map: Record<string, string> = {
+    trialing: "Em trial",
+    active: "Assinatura ativa",
+    past_due: "Pagamento em atraso",
+    canceled: "Cancelada",
+    suspended: "Suspensa",
+  };
+  return map[status] ?? status;
+}
+
+export function subscriptionStatusColor(status: string): string {
+  switch (status) {
+    case "active":
+      return "bg-success-bg text-light-on-surface";
+    case "trialing":
+      return "bg-info-bg text-light-on-surface";
+    case "past_due":
+      return "bg-warning-bg text-light-on-surface";
+    case "canceled":
+    case "suspended":
+      return "bg-danger-bg text-light-on-surface";
+    default:
+      return "bg-light-surface-container text-light-on-surface-variant";
+  }
+}
+
+export function invoiceStatusLabel(status: string): string {
+  const map: Record<string, string> = {
+    paid: "Paga",
+    pending: "Pendente",
+    overdue: "Vencida",
+    canceled: "Cancelada",
+    refunded: "Reembolsada",
+  };
+  return map[status] ?? status;
+}
+
+export function invoiceStatusColor(status: string): string {
+  switch (status) {
+    case "paid":
+      return "bg-success-bg text-light-on-surface";
+    case "pending":
+      return "bg-warning-bg text-light-on-surface";
+    case "overdue":
+      return "bg-danger-bg text-light-on-surface";
+    case "canceled":
+    case "refunded":
+      return "bg-light-surface-container text-light-on-surface-variant";
+    default:
+      return "bg-light-surface-container text-light-on-surface-variant";
+  }
+}
+
+export function paymentMethodLabel(method: string): string {
+  const map: Record<string, string> = {
+    credit_card: "Cartão",
+    pix: "PIX",
+    boleto: "Boleto",
+  };
+  return map[method] ?? method;
+}
+
+export function paymentMethodIcon(method: string): string {
+  const map: Record<string, string> = {
+    credit_card: "credit_card",
+    pix: "qr_code_2",
+    boleto: "receipt_long",
+  };
+  return map[method] ?? "credit_card";
+}
