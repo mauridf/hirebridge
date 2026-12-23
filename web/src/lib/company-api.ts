@@ -425,3 +425,237 @@ export function matchScoreColor(score?: number): string {
   return "bg-light-surface-container text-light-on-surface";
 }
 
+// =============================================================================
+// Aplicação (detalhe, timeline, notas, ações) — E12
+// =============================================================================
+
+export interface ApplicationDetail {
+  id: string;
+  jobId: string;
+  companyId: string;
+  candidateId: string;
+  stageId?: string;
+  status: string;
+  source: string;
+  matchScore?: number;
+  matchBreakdownJson?: string;
+  rejectionReason?: string;
+  rejectedAt?: string;
+  withdrawnAt?: string;
+  hiredAt?: string;
+  appliedAt: string;
+  lastStageAt: string;
+  events: ApplicationEventDto[];
+  notes: ApplicationNoteDto[];
+}
+
+export interface ApplicationEventDto {
+  type: string;
+  fromStatus?: string;
+  toStatus?: string;
+  fromStageId?: string;
+  toStageId?: string;
+  actorId?: string;
+  note?: string;
+  createdAt: string;
+}
+
+export interface ApplicationNoteDto {
+  id: string;
+  authorId: string;
+  body: string;
+  createdAt: string;
+}
+
+export async function getApplication(id: string): Promise<ApplicationDetail> {
+  const res = await apiFetch<{ data: ApplicationDetail }>(`/api/v1/applications/${id}`);
+  return res.data;
+}
+
+export async function addApplicationNote(id: string, body: string): Promise<string> {
+  const res = await apiFetch<{ data: { id: string } }>(`/api/v1/applications/${id}/notes`, {
+    method: "POST",
+    body: JSON.stringify({ body }),
+  });
+  return res.data.id;
+}
+
+export async function hireApplication(id: string): Promise<void> {
+  await apiFetch(`/api/v1/applications/${id}/hire`, { method: "POST" });
+}
+
+// =============================================================================
+// Entrevistas (E13, E14)
+// =============================================================================
+
+export interface InterviewItem {
+  id: string;
+  applicationId: string;
+  title: string;
+  scheduledAt: string;
+  durationMin: number;
+  modality: string;
+  status: string;
+}
+
+export interface InterviewDetail extends InterviewItem {
+  companyId: string;
+  location?: string;
+  meetingUrl?: string;
+  feedbacks: InterviewFeedbackDto[];
+}
+
+export interface InterviewFeedbackDto {
+  id: string;
+  interviewerId: string;
+  scorecardJson: string;
+  recommendation?: string;
+  notes?: string;
+  submittedAt?: string;
+}
+
+export async function listCompanyInterviews(companyId: string, from?: string, to?: string): Promise<InterviewItem[]> {
+  const qs = new URLSearchParams();
+  if (from) qs.set("from", from);
+  if (to) qs.set("to", to);
+  const res = await apiFetch<{ data: InterviewItem[] }>(`/api/v1/companies/${companyId}/interviews?${qs.toString()}`);
+  return res.data;
+}
+
+export async function getInterview(id: string): Promise<InterviewDetail> {
+  const res = await apiFetch<{ data: InterviewDetail }>(`/api/v1/interviews/${id}`);
+  return res.data;
+}
+
+export async function scheduleInterview(applicationId: string, data: {
+  title: string; kind: string; scheduledAt: string; durationMin: number; modality: string;
+  location?: string; meetingUrl?: string; interviewerIds?: string[];
+}): Promise<string> {
+  const res = await apiFetch<{ data: { id: string } }>(`/api/v1/applications/${applicationId}/interviews`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+  return res.data.id;
+}
+
+export async function rescheduleInterview(id: string, data: { scheduledAt: string; durationMin: number; meetingUrl?: string }): Promise<void> {
+  await apiFetch(`/api/v1/interviews/${id}`, { method: "PATCH", body: JSON.stringify(data) });
+}
+
+export async function cancelInterview(id: string): Promise<void> {
+  await apiFetch(`/api/v1/interviews/${id}/cancel`, { method: "POST" });
+}
+
+export async function completeInterview(id: string): Promise<void> {
+  await apiFetch(`/api/v1/interviews/${id}/complete`, { method: "POST" });
+}
+
+export async function submitInterviewFeedback(id: string, data: { scorecardJson: string; recommendation?: string; notes?: string }): Promise<void> {
+  await apiFetch(`/api/v1/interviews/${id}/feedback`, { method: "POST", body: JSON.stringify(data) });
+}
+
+// =============================================================================
+// Propostas (E15, E17)
+// =============================================================================
+
+export interface OfferItem {
+  id: string;
+  applicationId: string;
+  title: string;
+  salaryCents: number;
+  currency: string;
+  contractType: string;
+  startDate?: string;
+  expiresAt: string;
+  status: string;
+  sentAt?: string;
+}
+
+export async function listCompanyOffers(companyId: string): Promise<OfferItem[]> {
+  const res = await apiFetch<{ data: OfferItem[] }>(`/api/v1/companies/${companyId}/offers`);
+  return res.data;
+}
+
+export async function createOffer(applicationId: string, data: {
+  title: string; salaryCents: number; currency?: string; contractType: string;
+  benefitsJson?: string; startDate?: string; expiresAt: string;
+}): Promise<{ id: string; status: string; expiresAt: string }> {
+  const res = await apiFetch<{ data: { id: string; status: string; expiresAt: string } }>(`/api/v1/applications/${applicationId}/offers`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+  return res.data;
+}
+
+export async function sendOffer(id: string): Promise<void> {
+  await apiFetch(`/api/v1/offers/${id}/send`, { method: "POST" });
+}
+
+export async function cancelOffer(id: string): Promise<void> {
+  await apiFetch(`/api/v1/offers/${id}/cancel`, { method: "POST" });
+}
+
+export function offerStatusLabel(status: string): string {
+  const map: Record<string, string> = {
+    draft: "Rascunho", sent: "Enviada", accepted: "Aceita",
+    declined: "Recusada", expired: "Expirada", canceled: "Cancelada",
+  };
+  return map[status] ?? status;
+}
+
+export function offerStatusColor(status: string): string {
+  switch (status) {
+    case "accepted": return "bg-success-bg text-light-on-surface";
+    case "declined": return "bg-danger-bg text-light-on-surface";
+    case "sent": return "bg-light-primary-container text-light-on-primary-container";
+    case "draft": return "bg-light-surface-container text-navy-900";
+    case "expired": return "bg-warning-bg text-light-on-surface";
+    default: return "bg-light-surface-container text-light-on-surface-variant";
+  }
+}
+
+// =============================================================================
+// Landing page (E19)
+// =============================================================================
+
+export interface CompanyPageDetail {
+  id: string;
+  companyId: string;
+  slug: string;
+  headline?: string;
+  subheadline?: string;
+  about?: string;
+  culture?: string;
+  benefitsJson: string;
+  sectionsJson: string;
+  themeJson: string;
+  seoJson: string;
+  status: string;
+  customDomain?: string;
+  publishedAt?: string;
+  viewsCount: number;
+}
+
+export async function getCompanyPage(companyId: string): Promise<CompanyPageDetail> {
+  const res = await apiFetch<{ data: CompanyPageDetail }>(`/api/v1/companies/${companyId}/page`);
+  return res.data;
+}
+
+export async function upsertCompanyPage(companyId: string, data: {
+  headline?: string; subheadline?: string; about?: string; culture?: string;
+  benefitsJson?: string; sectionsJson?: string; themeJson?: string; seoJson?: string;
+}): Promise<CompanyPageDetail> {
+  const res = await apiFetch<{ data: CompanyPageDetail }>(`/api/v1/companies/${companyId}/page`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+  return res.data;
+}
+
+export async function publishCompanyPage(companyId: string): Promise<void> {
+  await apiFetch(`/api/v1/companies/${companyId}/page/publish`, { method: "POST" });
+}
+
+export async function unpublishCompanyPage(companyId: string): Promise<void> {
+  await apiFetch(`/api/v1/companies/${companyId}/page/unpublish`, { method: "POST" });
+}
