@@ -16,23 +16,24 @@ interface CompanySidebarProps {
 }
 
 const NAV = [
-  { href: "/empresa/inicio", label: "Início", icon: LayoutDashboard },
-  { href: "/empresa/vagas", label: "Vagas", icon: Briefcase },
-  { href: "/empresa/candidatos", label: "Banco de talentos", icon: Users },
-  { href: "/empresa/entrevistas", label: "Entrevistas", icon: Calendar },
-  { href: "/empresa/propostas", label: "Propostas", icon: FileText },
-  { href: "/empresa/landing", label: "Landing page", icon: Globe },
-  { href: "/empresa/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/empresa/equipe", label: "Equipe", icon: UserCog },
+  { path: "inicio", label: "Início", icon: LayoutDashboard },
+  { path: "vagas", label: "Vagas", icon: Briefcase },
+  { path: "candidatos", label: "Banco de talentos", icon: Users },
+  { path: "entrevistas", label: "Entrevistas", icon: Calendar },
+  { path: "propostas", label: "Propostas", icon: FileText },
+  { path: "landing", label: "Landing page", icon: Globe },
+  { path: "analytics", label: "Analytics", icon: BarChart3 },
+  { path: "equipe", label: "Equipe", icon: UserCog },
 ];
 
 const FOOTER = [
-  { href: "/empresa/plano", label: "Plano", icon: CreditCard },
-  { href: "/empresa/configuracoes", label: "Configurações", icon: Settings },
+  { path: "plano", label: "Plano", icon: CreditCard },
+  { path: "configuracoes", label: "Configurações", icon: Settings },
 ];
 
 export function CompanySidebar({ company, activeJobs, role }: CompanySidebarProps) {
   const pathname = usePathname();
+  const base = `/empresa/${company.id}`;
 
   return (
     <aside className="hidden min-h-screen w-64 shrink-0 flex-col justify-between bg-navy-900 p-gutter-md text-dark-on-surface lg:flex">
@@ -60,12 +61,13 @@ export function CompanySidebar({ company, activeJobs, role }: CompanySidebarProp
 
         <nav aria-label="Menu da empresa" className="flex flex-col gap-1">
           {NAV.map((item) => {
-            const active = pathname === item.href || pathname.startsWith(item.href + "/");
+            const href = `${base}/${item.path}`;
+            const active = pathname === href || pathname.startsWith(href + "/");
             const Icon = item.icon;
             return (
               <Link
-                key={item.href}
-                href={item.href}
+                key={item.path}
+                href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex items-center gap-3 rounded px-3 py-2 font-label text-label-md transition-colors",
@@ -84,12 +86,20 @@ export function CompanySidebar({ company, activeJobs, role }: CompanySidebarProp
 
       <div className="flex flex-col gap-1 border-t border-dark-outline-variant pt-4">
         {FOOTER.map((item) => {
+          const href = `${base}/${item.path}`;
+          const active = pathname === href || pathname.startsWith(href + "/");
           const Icon = item.icon;
           return (
             <Link
-              key={item.href}
-              href={item.href}
-              className="flex items-center gap-3 rounded px-3 py-2 font-label text-label-md text-dark-on-surface-variant hover:bg-navy-700 hover:text-dark-on-surface"
+              key={item.path}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex items-center gap-3 rounded px-3 py-2 font-label text-label-md transition-colors",
+                active
+                  ? "bg-dark-primary-container text-dark-on-primary-container"
+                  : "text-dark-on-surface-variant hover:bg-navy-700 hover:text-dark-on-surface"
+              )}
             >
               <Icon className="h-4 w-4" />
               <span>{item.label}</span>

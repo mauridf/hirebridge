@@ -659,3 +659,180 @@ export async function publishCompanyPage(companyId: string): Promise<void> {
 export async function unpublishCompanyPage(companyId: string): Promise<void> {
   await apiFetch(`/api/v1/companies/${companyId}/page/unpublish`, { method: "POST" });
 }
+
+// =============================================================================
+// Equipe — Membros (E22)
+// =============================================================================
+
+export type CompanyRole = "owner" | "admin" | "recruiter" | "viewer";
+
+export interface CompanyMember {
+  userId: string;
+  fullName: string;
+  email: string;
+  role: CompanyRole;
+  joinedAt: string;
+  lastActiveAt?: string;
+  isCurrentUser?: boolean;
+}
+
+export async function listCompanyMembers(companyId: string): Promise<CompanyMember[]> {
+  const res = await apiFetch<{ data: CompanyMember[] }>(`/api/v1/companies/${companyId}/members`);
+  return res.data;
+}
+
+export async function updateMemberRole(
+  companyId: string,
+  userId: string,
+  role: CompanyRole
+): Promise<void> {
+  await apiFetch(`/api/v1/companies/${companyId}/members/${userId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ role }),
+  });
+}
+
+export async function removeMember(companyId: string, userId: string): Promise<void> {
+  await apiFetch(`/api/v1/companies/${companyId}/members/${userId}`, {
+    method: "DELETE",
+  });
+}
+
+// =============================================================================
+// Equipe — Convites (E23)
+// =============================================================================
+
+export interface CompanyInvitation {
+  id: string;
+  email: string;
+  role: CompanyRole;
+  department?: string;
+  invitedByName?: string;
+  invitedByEmail?: string;
+  status: "pending" | "accepted" | "revoked" | "expired";
+  expiresAt: string;
+  createdAt: string;
+  acceptedAt?: string;
+}
+
+export interface CreateInvitationData {
+  email: string;
+  role: CompanyRole;
+  department?: string;
+}
+
+export async function listCompanyInvitations(companyId: string): Promise<CompanyInvitation[]> {
+  const res = await apiFetch<{ data: CompanyInvitation[] }>(`/api/v1/companies/${companyId}/invitations`);
+  return res.data;
+}
+
+export async function createInvitation(
+  companyId: string,
+  data: CreateInvitationData
+): Promise<CompanyInvitation> {
+  const res = await apiFetch<{ data: CompanyInvitation }>(`/api/v1/companies/${companyId}/invitations`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+  return res.data;
+}
+
+export async function deleteInvitation(companyId: string, invitationId: string): Promise<void> {
+  await apiFetch(`/api/v1/companies/${companyId}/invitations/${invitationId}`, {
+    method: "DELETE",
+  });
+}
+
+export async function resendInvitation(companyId: string, invitationId: string): Promise<void> {
+  await apiFetch(`/api/v1/companies/${companyId}/invitations/${invitationId}/resend`, {
+    method: "POST",
+  });
+}
+
+// =============================================================================
+// Helpers de papéis (E22)
+// =============================================================================
+
+export function roleLabel(role: CompanyRole | string): string {
+  const map: Record<string, string> = {
+    owner: "Owner",
+    admin: "Admin",
+    recruiter: "Recruiter",
+    viewer: "Viewer",
+  };
+  return map[role] ?? role;
+}
+
+export function roleColor(role: CompanyRole | string): string {
+  switch (role) {
+    case "owner":
+      return "bg-navy-900 text-dark-on-surface";
+    case "admin":
+      return "bg-light-primary-container text-light-on-primary-container";
+    case "recruiter":
+      return "bg-info-bg text-light-on-surface";
+    case "viewer":
+      return "bg-light-surface-container text-light-on-surface-variant";
+    default:
+      return "bg-light-surface-container text-light-on-surface-variant";
+  }
+}
+
+export function rolePermissionsDescription(role: CompanyRole | string): string {
+  const map: Record<string, string> = {
+    owner: "Acesso total, equipe e assinatura",
+    admin: "Vagas, pipeline, landing e equipe",
+    recruiter: "Publicar vagas, triagem e propostas",
+    viewer: "Somente leitura e scorecards",
+  };
+  return map[role] ?? "";
+}
+
+export function invitationStatusLabel(status: string): string {
+  const map: Record<string, string> = {
+    pending: "Pendente",
+    accepted: "Aceito",
+    revoked: "Revogado",
+    expired: "Expirado",
+  };
+  return map[status] ?? status;
+}
+
+export function invitationStatusColor(status: string): string {
+  switch (status) {
+    case "accepted":
+      return "bg-success-bg text-light-on-surface";
+    case "pending":
+      return "bg-light-primary-container text-light-on-primary-container";
+    case "expired":
+      return "bg-warning-bg text-light-on-surface";
+    case "revoked":
+      return "bg-danger-bg text-light-on-surface";
+    default:
+      return "bg-light-surface-container text-light-on-surface-variant";
+  }
+}
+
+export function formatRelativeExpiry(expiresAt: string): string {
+  const now = Date.now();
+  const target = new Date(expiresAt).getTime();
+  const diffMs = target - now;
+  if (diffMs <= 0) return "Expirado";
+  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+  if (diffHours < 24) return `${diffHours} horas`;
+  const diffDays = Math.floor(diffHours / 24);
+  return `${diffDays} dias`;
+}
+
+export function formatDateBR(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+}
+
+export function initialsFromName(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
