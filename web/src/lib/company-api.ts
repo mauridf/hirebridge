@@ -1664,3 +1664,86 @@ export function paymentMethodIcon(method: string): string {
   };
   return map[method] ?? "credit_card";
 }
+
+// =============================================================================
+// Webhook Deliveries (E26 — ajuste)
+// =============================================================================
+
+export interface WebhookDelivery {
+  id: string;
+  webhookId: string;
+  event: string;
+  destination: string;
+  httpStatus: number;
+  latencyMs: number;
+  deliveredAt: string;
+  payloadJson?: string;
+  success: boolean;
+}
+
+export async function listWebhookDeliveries(
+  companyId: string,
+  params: { webhookId?: string; limit?: number } = {}
+): Promise<WebhookDelivery[]> {
+  const qs = new URLSearchParams();
+  if (params.webhookId) qs.set("webhookId", params.webhookId);
+  if (params.limit) qs.set("limit", String(params.limit));
+  const query = qs.toString() ? `?${qs.toString()}` : "";
+  const res = await apiFetch<{ data: WebhookDelivery[] }>(
+    `/api/v1/companies/${companyId}/webhooks/deliveries${query}`
+  );
+  return res.data;
+}
+
+export async function replayWebhookDeliveries(
+  companyId: string,
+  webhookId: string
+): Promise<void> {
+  await apiFetch(
+    `/api/v1/companies/${companyId}/webhooks/${webhookId}/replay`,
+    { method: "POST" }
+  );
+}
+
+// =============================================================================
+// Helpers de Webhook Deliveries
+// =============================================================================
+
+export function httpStatusColor(status: number): string {
+  if (status >= 200 && status < 300) return "bg-success-bg text-light-on-surface";
+  if (status >= 400 && status < 500) return "bg-warning-bg text-light-on-surface";
+  return "bg-danger-bg text-light-on-surface";
+}
+
+export function httpStatusLabel(status: number): string {
+  const map: Record<number, string> = {
+    200: "200 OK",
+    201: "201 Created",
+    204: "204 No Content",
+    400: "400 Bad Request",
+    401: "401 Unauthorized",
+    403: "403 Forbidden",
+    404: "404 Not Found",
+    408: "408 Timeout",
+    429: "429 Too Many Requests",
+    500: "500 Internal Server Error",
+    502: "502 Bad Gateway",
+    503: "503 Service Unavailable",
+    504: "504 Gateway Timeout",
+  };
+  return map[status] ?? `${status}`;
+}
+
+export function webhookHealthLabel(webhook: WebhookItem): string {
+  if (webhook.status !== "active") return webhookStatusLabel(webhook.status);
+  if (webhook.lastDeliveryStatus === "failed") return "Atenção · falha recente";
+  if (webhook.lastDeliveryStatus === "success") return "Ativo";
+  return "Ativo";
+}
+
+export function webhookHealthColor(webhook: WebhookItem): string {
+  if (webhook.status !== "active") return webhookStatusColor(webhook.status);
+  if (webhook.lastDeliveryStatus === "failed") return "bg-warning-bg text-light-on-surface";
+  if (webhook.lastDeliveryStatus === "success") return "bg-success-bg text-light-on-surface";
+  return "bg-success-bg text-light-on-surface";
+}

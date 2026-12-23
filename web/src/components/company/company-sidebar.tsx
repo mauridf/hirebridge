@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard, Briefcase, Users, Calendar, FileText, Globe, BarChart3, UserCog, CreditCard, Settings, ChevronDown,
+  LayoutDashboard, Briefcase, Users, Calendar, FileText, Globe, BarChart3, UserCog, CreditCard, Settings, ChevronDown, HelpCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { CompanyDetail } from "@/lib/company-api";
@@ -29,6 +29,7 @@ const NAV = [
 const FOOTER = [
   { path: "plano", label: "Plano", icon: CreditCard },
   { path: "configuracoes", label: "Configurações", icon: Settings },
+  { path: "ajuda", label: "Ajuda", icon: HelpCircle },
 ];
 
 export function CompanySidebar({ company, activeJobs, role }: CompanySidebarProps) {
