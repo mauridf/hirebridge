@@ -1747,3 +1747,86 @@ export function webhookHealthColor(webhook: WebhookItem): string {
   if (webhook.lastDeliveryStatus === "success") return "bg-success-bg text-light-on-surface";
   return "bg-success-bg text-light-on-surface";
 }
+
+// =============================================================================
+// Página pública da empresa (E19 preview)
+// =============================================================================
+
+export interface PublicCompanyPage {
+  company: {
+    id: string;
+    name: string;
+    slug: string;
+    logoUrl?: string;
+    about?: string;
+    benefits: string[];
+    location?: {
+      city?: string;
+      state?: string;
+      latitude?: number;
+      longitude?: number;
+    };
+  };
+  page: {
+    headline?: string;
+    subheadline?: string;
+    sections: unknown[];
+    seo: { title?: string; description?: string };
+  };
+  jobs: {
+    id: string;
+    title: string;
+    slug: string;
+    workModel: string;
+    contractType: string;
+    location?: { city?: string; state?: string };
+    salary?: { visible: boolean; minCents?: number; maxCents?: number };
+    publishedAt?: string;
+  }[];
+}
+
+export async function getPublicCompanyPage(slug: string): Promise<PublicCompanyPage> {
+  const res = await apiFetch<{ data: PublicCompanyPage }>(
+    `/api/v1/public/companies/${slug}`
+  );
+  return res.data;
+}
+
+// =============================================================================
+// Helper: landing page blocks (E19)
+// =============================================================================
+
+export interface LandingBlockConfig {
+  /** Bloco 4: exibir banco de talentos & mapa */
+  showTalentPoolAndMap: boolean;
+}
+
+const LANDING_CONFIG_KEY = (companyId: string) =>
+  `hb_landing_blocks_${companyId}`;
+
+export function loadLandingBlockConfig(companyId: string): LandingBlockConfig {
+  try {
+    const raw = localStorage.getItem(LANDING_CONFIG_KEY(companyId));
+    if (!raw) return { showTalentPoolAndMap: true };
+    const parsed = JSON.parse(raw);
+    return {
+      showTalentPoolAndMap:
+        typeof parsed.showTalentPoolAndMap === "boolean"
+          ? parsed.showTalentPoolAndMap
+          : true,
+    };
+  } catch {
+    return { showTalentPoolAndMap: true };
+  }
+}
+
+export function saveLandingBlockConfig(
+  companyId: string,
+  config: LandingBlockConfig
+): void {
+  try {
+    localStorage.setItem(LANDING_CONFIG_KEY(companyId), JSON.stringify(config));
+  } catch {
+    // ignore
+  }
+}
