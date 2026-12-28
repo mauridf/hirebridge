@@ -1,0 +1,388 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Integrações e Calendário — Empresa · HireBridge</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'bridge-500': '#00A6A6',
+        'bridge-600': '#008C8C',
+        'bridge-100': '#D9F3F3',
+        'bridge-700': '#006A6A',
+        'coral-500': '#FF6B4A',
+        'coral-100': '#FFEDE9',
+        'navy-900': '#0B1B33',
+        'navy-700': '#16305A',
+        'sand-50': '#F7F4EE',
+        'ink-500': '#4A5568',
+        'border-subtle': '#E2E8F0',
+        'success': '#1F9D55',
+        'success-bg': '#E8F8EE',
+        'warning': '#D97706',
+        'warning-bg': '#FEF3C7',
+        'danger': '#DC2626',
+        'danger-bg': '#FEE2E2',
+        'info': '#2563EB',
+        'info-bg': '#DBEAFE',
+        'light-primary': '#00A6A6',
+        'light-on-primary': '#0B1B33',
+        'light-primary-container': '#D9F3F3',
+        'light-on-primary-container': '#003737',
+        'light-secondary': '#FF6B4A',
+        'light-on-secondary': '#0B1B33',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-low': '#F7F4EE',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface': '#0B1B33',
+        'light-on-surface-variant': '#4A5568',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#37BDBD',
+        'dark-on-primary': '#002020',
+        'dark-primary-container': '#004F4F',
+        'dark-on-primary-container': '#ADFFFE',
+        'dark-secondary': '#FF8B70',
+        'dark-on-secondary': '#3D0600',
+        'dark-surface': '#0B1B33',
+        'dark-surface-container-low': '#112442',
+        'dark-surface-container': '#16305A',
+        'dark-surface-container-high': '#223E6E',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#B8C7E6',
+        'dark-outline': '#394761',
+        'dark-outline-variant': '#22314A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface-container text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sidebar Empresa (Navy) -->
+    <aside class="w-64 shrink-0 bg-navy-900 text-dark-on-surface min-h-[1024px] flex flex-col justify-between p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-2.5 px-2 py-1">
+          <svg width="28" height="20" viewBox="0 0 32 24" fill="none" aria-hidden="true">
+            <path d="M3 20C3 10.611 8.82 3 16 3C23.18 3 29 10.611 29 20" stroke="#00A6A6" stroke-width="3.5" stroke-linecap="round"></path>
+            <path d="M9 20C9 14.477 12.134 10 16 10C19.866 10 23 14.477 23 20" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+          </svg>
+          <span class="font-headline text-headline-sm text-dark-on-surface" data-design-text-token="headline-sm">HireBridge</span>
+        </div>
+
+        <button type="button" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded bg-navy-700 border border-dark-outline text-left hover:border-dark-primary transition-colors duration-state-change">
+          <div class="min-w-0">
+            <p class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Acme Tecnologia</p>
+            <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Owner · 8 vagas ativas</p>
+          </div>
+          <span class="material-symbols-outlined text-dark-on-surface-variant text-title-md" aria-hidden="true">unfold_more</span>
+        </button>
+
+        <nav aria-label="Menu da empresa" class="flex flex-col gap-1">
+          <a href="#inicio" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-navy-700 hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md">Início</span>
+          </a>
+          <a href="#vagas" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-navy-700 hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">work</span>
+            <span data-design-text-token="label-md">Vagas</span>
+          </a>
+          <a href="#candidatos" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-navy-700 hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+            <span data-design-text-token="label-md">Banco de talentos</span>
+          </a>
+          <a href="#entrevistas" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-navy-700 hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">event</span>
+            <span data-design-text-token="label-md">Entrevistas</span>
+          </a>
+          <a href="#propostas" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-navy-700 hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+            <span data-design-text-token="label-md">Propostas</span>
+          </a>
+          <a href="#landing" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-navy-700 hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">web</span>
+            <span data-design-text-token="label-md">Landing page</span>
+          </a>
+          <a href="#analytics" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-navy-700 hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-md">Analytics</span>
+          </a>
+          <a href="#equipe" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-navy-700 hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">manage_accounts</span>
+            <span data-design-text-token="label-md">Equipe</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-1 pt-4 border-t border-dark-outline-variant">
+        <a href="#plano" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-navy-700 hover:text-dark-on-surface font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">credit_card</span>
+          <span data-design-text-token="label-md">Plano Growth</span>
+        </a>
+        <a href="#configuracoes" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-md">Configurações</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Área Principal -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 bg-light-surface border-b border-light-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <h1 class="font-headline text-headline-sm text-navy-900" data-design-text-token="headline-sm">Integrações · Acme Tecnologia</h1>
+        <div class="flex items-center gap-gutter-sm">
+          <a href="#nova-vaga" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-bridge-600 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-md">Nova vaga</span>
+          </a>
+          <div class="flex items-center gap-2 pl-3 border-l border-light-outline-variant">
+            <div class="w-8 h-8 rounded-full bg-navy-900 text-dark-on-surface flex items-center justify-center font-label text-label-sm">RS</div>
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Renata Silva</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="p-gutter-xl max-w-[1200px] w-full flex flex-col gap-gutter-lg">
+        <!-- Subnavegação de Configurações -->
+        <nav aria-label="Submenu de configurações" class="flex items-center gap-2 border-b border-light-outline-variant pb-3">
+          <a href="#config-geral" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface font-label text-label-md" data-design-text-token="label-md">Dados da empresa</a>
+          <a href="#integracoes" aria-current="page" class="px-3 py-1.5 rounded bg-navy-900 text-dark-on-surface font-label text-label-md" data-design-text-token="label-md">Integrações e calendário</a>
+          <a href="#api-webhooks" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface font-label text-label-md" data-design-text-token="label-md">API e Webhooks</a>
+        </nav>
+
+        <!-- Barra de status -->
+        <section class="bg-light-surface border border-light-outline-variant rounded-md p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-md bg-success-bg text-light-on-surface flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">sync_saved_locally</span>
+            </div>
+            <div>
+              <p class="font-label text-label-md text-navy-900" data-design-text-token="label-md">4 integrações ativas e sincronizadas</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Última verificação de agenda e DNS realizada há 3 minutos.</p>
+            </div>
+          </div>
+          <button type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded border border-light-outline bg-light-surface text-navy-900 font-label text-label-md hover:bg-light-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+            <span data-design-text-token="label-md">Sincronizar agora</span>
+          </button>
+        </section>
+
+        <!-- Calendário e Videoconferência -->
+        <section class="flex flex-col gap-gutter-sm">
+          <h2 class="font-headline text-headline-sm text-navy-900" data-design-text-token="headline-sm">Calendário e videoconferência</h2>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md items-stretch">
+            <article class="bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-4 h-full">
+              <div class="flex flex-col gap-3">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-md bg-light-surface-container flex items-center justify-center text-navy-900 shrink-0">
+                      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">calendar_month</span>
+                    </div>
+                    <div>
+                      <h3 class="font-label text-label-lg text-navy-900" data-design-text-token="label-lg">Google Calendar &amp; Meet</h3>
+                      <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">agenda@acmetecnologia.com.br</p>
+                    </div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded bg-success-bg text-light-on-surface font-label text-label-sm shrink-0" data-design-text-token="label-sm">Conectado</span>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Leitura bidirecional de disponibilidade para 14 entrevistadores e criação automática de sala do Google Meet ao confirmar horário.</p>
+              </div>
+              <div class="flex items-center justify-between pt-3 border-t border-light-outline-variant">
+                <span class="font-body text-body-sm text-bridge-700" data-design-text-token="body-sm">14 agendas vinculadas</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" class="px-3 py-1.5 rounded border border-light-outline text-navy-900 font-label text-label-sm hover:bg-light-surface-container" data-design-text-token="label-sm">Configurar</button>
+                  <button type="button" class="px-3 py-1.5 rounded text-danger font-label text-label-sm hover:bg-danger-bg" data-design-text-token="label-sm">Desconectar</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-4 h-full">
+              <div class="flex flex-col gap-3">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-md bg-light-surface-container flex items-center justify-center text-navy-900 shrink-0">
+                      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">video_call</span>
+                    </div>
+                    <div>
+                      <h3 class="font-label text-label-lg text-navy-900" data-design-text-token="label-lg">Microsoft Outlook &amp; Teams</h3>
+                      <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Microsoft 365 corporativo</p>
+                    </div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded bg-light-surface-container text-light-on-surface-variant font-label text-label-sm shrink-0" data-design-text-token="label-sm">Não conectado</span>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Permita que gestores com conta Microsoft sincronizem horários livres e gerem links do Teams automaticamente.</p>
+              </div>
+              <div class="flex items-center justify-between pt-3 border-t border-light-outline-variant">
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">OAuth 2.0 seguro</span>
+                <button type="button" class="px-4 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-bridge-600" data-design-text-token="label-sm">Conectar Outlook</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- E-mail e Comunicação -->
+        <section class="flex flex-col gap-gutter-sm">
+          <h2 class="font-headline text-headline-sm text-navy-900" data-design-text-token="headline-sm">E-mail transacional e mensageria</h2>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md items-stretch">
+            <article class="bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-4 h-full">
+              <div class="flex flex-col gap-3">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-md bg-light-surface-container flex items-center justify-center text-navy-900 shrink-0">
+                      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">mail</span>
+                    </div>
+                    <div>
+                      <h3 class="font-label text-label-lg text-navy-900" data-design-text-token="label-lg">Domínio de E-mail Próprio (SMTP)</h3>
+                      <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">recrutamento@acmetecnologia.com.br</p>
+                    </div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded bg-success-bg text-light-on-surface font-label text-label-sm shrink-0" data-design-text-token="label-sm">Verificado</span>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Convites de entrevista, feedbacks e cartas-proposta são enviados com o domínio oficial da Acme Tecnologia (SPF e DKIM válidos).</p>
+              </div>
+              <div class="flex items-center justify-between pt-3 border-t border-light-outline-variant">
+                <span class="font-body text-body-sm text-bridge-700" data-design-text-token="body-sm">Taxa de entrega: 99,4%</span>
+                <button type="button" class="px-3 py-1.5 rounded border border-light-outline text-navy-900 font-label text-label-sm hover:bg-light-surface-container" data-design-text-token="label-sm">Registros DNS</button>
+              </div>
+            </article>
+
+            <article class="bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-4 h-full">
+              <div class="flex flex-col gap-3">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-md bg-light-surface-container flex items-center justify-center text-navy-900 shrink-0">
+                      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">forum</span>
+                    </div>
+                    <div>
+                      <h3 class="font-label text-label-lg text-navy-900" data-design-text-token="label-lg">Slack Workspace</h3>
+                      <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Canal #recrutamento-tech</p>
+                    </div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded bg-success-bg text-light-on-surface font-label text-label-sm shrink-0" data-design-text-token="label-sm">Conectado</span>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Notifica recrutadores e líderes sobre novos candidatos com score acima de 85%, scorecards pendentes e alertas de SLA.</p>
+              </div>
+              <div class="flex items-center justify-between pt-3 border-t border-light-outline-variant">
+                <span class="font-body text-body-sm text-bridge-700" data-design-text-token="body-sm">3 canais configurados</span>
+                <button type="button" class="px-3 py-1.5 rounded border border-light-outline text-navy-900 font-label text-label-sm hover:bg-light-surface-container" data-design-text-token="label-sm">Gerenciar canais</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Preferências de Agendamento -->
+        <section class="bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-headline text-headline-sm text-navy-900" data-design-text-token="headline-sm">Regras de agendamento automático</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Aplicadas quando o candidato escolhe um horário pelo link de autoagendamento.</p>
+            </div>
+            <button type="button" class="px-4 py-2 rounded bg-navy-900 text-dark-on-surface font-label text-label-md hover:bg-navy-700 transition-colors duration-state-change" data-design-text-token="label-md">Salvar regras</button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+            <div class="flex flex-col gap-1.5">
+              <label for="slot-duration" class="font-label text-label-sm text-navy-900" data-design-text-token="label-sm">Duração padrão da entrevista</label>
+              <select id="slot-duration" class="w-full px-3 py-2 rounded border border-light-outline bg-light-surface font-body text-body-md text-light-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500">
+                <option>30 minutos</option>
+                <option selected>45 minutos</option>
+                <option>60 minutos</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="reschedule-window" class="font-label text-label-sm text-navy-900" data-design-text-token="label-sm">Antecedência mínima para remarcar</label>
+              <select id="reschedule-window" class="w-full px-3 py-2 rounded border border-light-outline bg-light-surface font-body text-body-md text-light-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500">
+                <option>4 horas</option>
+                <option selected>12 horas</option>
+                <option>24 horas</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="timezone-default" class="font-label text-label-sm text-navy-900" data-design-text-token="label-sm">Fuso horário padrão</label>
+              <select id="timezone-default" class="w-full px-3 py-2 rounded border border-light-outline bg-light-surface font-body text-body-md text-light-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500">
+                <option selected>America/Sao_Paulo (GMT-3)</option>
+                <option>America/Manaus (GMT-4)</option>
+                <option>UTC</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="flex items-center gap-3 pt-2 cursor-pointer">
+            <input type="checkbox" checked class="rounded border-light-outline text-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500">
+            <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Enviar lembrete automático por e-mail 24h e 1h antes do horário agendado</span>
+          </label>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C17 · Vagas Recomendadas — HireBridge</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'bridge-500': '#00A6A6',
+        'bridge-600': '#008C8C',
+        'bridge-100': '#D9F3F3',
+        'bridge-700': '#006A6A',
+        'coral-500': '#FF6B4A',
+        'coral-100': '#FFEDE9',
+        'navy-900': '#0B1B33',
+        'navy-700': '#16305A',
+        'sand-50': '#F7F4EE',
+        'ink-500': '#4A5568',
+        'border-subtle': '#E2E8F0',
+        'success': '#1F9D55',
+        'success-bg': '#E8F8EE',
+        'warning': '#D97706',
+        'warning-bg': '#FEF3C7',
+        'danger': '#DC2626',
+        'danger-bg': '#FEE2E2',
+        'info': '#2563EB',
+        'info-bg': '#DBEAFE',
+        'light-primary': '#00A6A6',
+        'light-on-primary': '#0B1B33',
+        'light-primary-container': '#D9F3F3',
+        'light-on-primary-container': '#003737',
+        'light-secondary': '#FF6B4A',
+        'light-on-secondary': '#0B1B33',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-low': '#F7F4EE',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface': '#0B1B33',
+        'light-on-surface-variant': '#4A5568',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#37BDBD',
+        'dark-on-primary': '#002020',
+        'dark-primary-container': '#004F4F',
+        'dark-on-primary-container': '#ADFFFE',
+        'dark-secondary': '#FF8B70',
+        'dark-on-secondary': '#3D0600',
+        'dark-surface': '#0B1B33',
+        'dark-surface-container-low': '#112442',
+        'dark-surface-container': '#16305A',
+        'dark-surface-container-high': '#223E6E',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#B8C7E6',
+        'dark-outline': '#394761',
+        'dark-outline-variant': '#22314A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface-container text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sidebar Candidato -->
+    <aside class="w-64 shrink-0 bg-light-surface border-r border-light-outline-variant min-h-[1024px] flex flex-col justify-between p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <a href="#inicio" class="flex items-center gap-2.5 px-2 py-1">
+          <svg width="28" height="20" viewBox="0 0 32 24" fill="none" aria-hidden="true">
+            <path d="M3 20C3 10.611 8.82 3 16 3C23.18 3 29 10.611 29 20" stroke="#00A6A6" stroke-width="3.5" stroke-linecap="round"></path>
+            <path d="M9 20C9 14.477 12.134 10 16 10C19.866 10 23 14.477 23 20" stroke="#0B1B33" stroke-width="2.5" stroke-linecap="round"></path>
+          </svg>
+          <span class="font-headline text-headline-sm text-navy-900" data-design-text-token="headline-sm">HireBridge</span>
+        </a>
+
+        <nav aria-label="Menu do candidato" class="flex flex-col gap-1">
+          <a href="#inicio" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+            <span data-design-text-token="label-lg">Início</span>
+          </a>
+          <a href="#perfil" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+            <span data-design-text-token="label-lg">Perfil</span>
+          </a>
+          <a href="#curriculos" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">description</span>
+            <span data-design-text-token="label-lg">Currículos</span>
+          </a>
+          <a href="#candidaturas" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">send</span>
+            <span data-design-text-token="label-lg">Candidaturas</span>
+          </a>
+          <a href="#recomendadas" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">recommend</span>
+            <span data-design-text-token="label-lg">Recomendadas</span>
+          </a>
+          <a href="#entrevistas" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">calendar_today</span>
+            <span data-design-text-token="label-lg">Entrevistas</span>
+          </a>
+          <a href="#propostas" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">handshake</span>
+            <span data-design-text-token="label-lg">Propostas</span>
+          </a>
+          <a href="#privacidade" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shield</span>
+            <span data-design-text-token="label-lg">Privacidade</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-1 pt-4 border-t border-light-outline-variant">
+        <a href="#configuracoes" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-md">Configurações</span>
+        </a>
+        <a href="#ajuda" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">help</span>
+          <span data-design-text-token="label-md">Ajuda</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Conteúdo Principal -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 bg-light-surface border-b border-light-outline-variant px-gutter-xl flex items-center justify-between gap-gutter-md">
+        <h1 class="font-headline text-headline-sm text-navy-900" data-design-text-token="headline-sm">Vagas recomendadas</h1>
+        <div class="flex items-center gap-gutter-md">
+          <button type="button" aria-label="Notificações (3 não lidas)" class="relative inline-flex items-center justify-center w-10 h-10 rounded text-light-on-surface-variant hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-coral-500 text-light-on-secondary font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">3</span>
+            </span>
+          </button>
+          <div class="flex items-center gap-2.5 pl-3 border-l border-light-outline-variant">
+            <div class="w-8 h-8 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center font-label text-label-md">AS</div>
+            <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Ana Souza</span>
+            <span class="material-symbols-outlined text-light-on-surface-variant text-title-md" aria-hidden="true">expand_more</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="p-gutter-xl max-w-[1100px] w-full flex flex-col gap-gutter-lg">
+        <!-- Filtros rápidos -->
+        <section class="bg-light-surface border border-light-outline-variant rounded-md p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">
+              <strong class="text-navy-900">14 vagas</strong> compatíveis com seu perfil
+            </span>
+            <select aria-label="Filtrar modalidade" class="px-3 py-1.5 rounded border border-light-outline bg-light-surface font-body text-body-sm text-light-on-surface focus:border-bridge-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500">
+              <option>Todas as modalidades</option>
+              <option>Remoto</option>
+              <option>Híbrido</option>
+            </select>
+            <select aria-label="Compatibilidade mínima" class="px-3 py-1.5 rounded border border-light-outline bg-light-surface font-body text-body-sm text-light-on-surface focus:border-bridge-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500">
+              <option>Acima de 75%</option>
+              <option>Acima de 85%</option>
+            </select>
+          </div>
+          <a href="#alertas" class="font-label text-label-md text-bridge-700 hover:underline" data-design-text-token="label-md">Configurar alerta por e-mail</a>
+        </section>
+
+        <!-- Lista explicável de matches -->
+        <section class="flex flex-col gap-4">
+          <article class="bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-4">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-2.5">
+                  <h2 class="font-headline text-headline-sm text-navy-900" data-design-text-token="headline-sm">Senior Backend .NET</h2>
+                  <span class="inline-flex px-2.5 py-0.5 rounded-full bg-success-bg text-light-on-surface font-label text-label-sm tabular-nums shrink-0" data-design-text-token="label-sm">92% compatível</span>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Norte Cloud · Remoto · CLT · R$ 15.000 – R$ 20.000</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" class="px-3.5 py-2 rounded border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low" data-design-text-token="label-md">Salvar</button>
+                <a href="#candidatar-1" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-bridge-600" data-design-text-token="label-lg">Candidatar-se</a>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-light-outline-variant">
+              <div class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-bridge-700" data-design-text-token="label-sm">Por que combina com você</span>
+                <p class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Atende 9 de 10 requisitos: C#, .NET 8, SQL Server, RabbitMQ e APIs REST.</p>
+              </div>
+              <div class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Ponto de atenção</span>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">A vaga menciona Kubernetes como diferencial; vale destacar sua experiência com Docker.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-4">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-2.5">
+                  <h2 class="font-headline text-headline-sm text-navy-900" data-design-text-token="headline-sm">Pessoa Desenvolvedora C# Pleno</h2>
+                  <span class="inline-flex px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm tabular-nums shrink-0" data-design-text-token="label-sm">88% compatível</span>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">PagSul · Híbrido São Paulo · CLT · R$ 11.000 – R$ 14.000</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" class="px-3.5 py-2 rounded border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low" data-design-text-token="label-md">Salvar</button>
+                <a href="#candidatar-2" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-bridge-600" data-design-text-token="label-lg">Candidatar-se</a>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-light-outline-variant">
+              <div class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-bridge-700" data-design-text-token="label-sm">Por que combina com você</span>
+                <p class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Experiência prévia em meios de pagamento, localização em São Paulo e faixa salarial alinhada.</p>
+              </div>
+              <div class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Ponto de atenção</span>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Falta: Docker em produção descrito no resumo do currículo.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-4">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-2.5">
+                  <h2 class="font-headline text-headline-sm text-navy-900" data-design-text-token="headline-sm">Tech Lead .NET / Azure</h2>
+                  <span class="inline-flex px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm tabular-nums shrink-0" data-design-text-token="label-sm">81% compatível</span>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Consultoria Ponte · Remoto · PJ · R$ 16.000 – R$ 19.000</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" class="px-3.5 py-2 rounded border border-light-outline text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low" data-design-text-token="label-md">Salvar</button>
+                <a href="#candidatar-3" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-bridge-600" data-design-text-token="label-lg">Candidatar-se</a>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-light-outline-variant">
+              <div class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-bridge-700" data-design-text-token="label-sm">Por que combina com você</span>
+                <p class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Stack .NET e Azure alinhada ao seu histórico técnico.</p>
+              </div>
+              <div class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Ponto de atenção</span>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Exige liderança direta de squad (você informou 4 anos como Pleno).</p>
+              </div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,428 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Propostas — Empresa · HireBridge</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'bridge-500': '#00A6A6',
+        'bridge-600': '#008C8C',
+        'bridge-100': '#D9F3F3',
+        'bridge-700': '#006A6A',
+        'coral-500': '#FF6B4A',
+        'coral-100': '#FFEDE9',
+        'navy-900': '#0B1B33',
+        'navy-700': '#16305A',
+        'sand-50': '#F7F4EE',
+        'ink-500': '#4A5568',
+        'border-subtle': '#E2E8F0',
+        'success': '#1F9D55',
+        'success-bg': '#E8F8EE',
+        'warning': '#D97706',
+        'warning-bg': '#FEF3C7',
+        'danger': '#DC2626',
+        'danger-bg': '#FEE2E2',
+        'info': '#2563EB',
+        'info-bg': '#DBEAFE',
+        'light-primary': '#00A6A6',
+        'light-on-primary': '#0B1B33',
+        'light-primary-container': '#D9F3F3',
+        'light-on-primary-container': '#003737',
+        'light-secondary': '#FF6B4A',
+        'light-on-secondary': '#0B1B33',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-low': '#F7F4EE',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface': '#0B1B33',
+        'light-on-surface-variant': '#4A5568',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#37BDBD',
+        'dark-on-primary': '#002020',
+        'dark-primary-container': '#004F4F',
+        'dark-on-primary-container': '#ADFFFE',
+        'dark-secondary': '#FF8B70',
+        'dark-on-secondary': '#3D0600',
+        'dark-surface': '#0B1B33',
+        'dark-surface-container-low': '#112442',
+        'dark-surface-container': '#16305A',
+        'dark-surface-container-high': '#223E6E',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#B8C7E6',
+        'dark-outline': '#394761',
+        'dark-outline-variant': '#22314A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface-container text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sidebar Empresa (Navy) -->
+    <aside class="w-64 shrink-0 bg-navy-900 text-dark-on-surface min-h-[1024px] flex flex-col justify-between p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-2.5 px-2 py-1">
+          <svg width="28" height="20" viewBox="0 0 32 24" fill="none" aria-hidden="true">
+            <path d="M3 20C3 10.611 8.82 3 16 3C23.18 3 29 10.611 29 20" stroke="#00A6A6" stroke-width="3.5" stroke-linecap="round"></path>
+            <path d="M9 20C9 14.477 12.134 10 16 10C19.866 10 23 14.477 23 20" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
+          </svg>
+          <span class="font-headline text-headline-sm text-dark-on-surface" data-design-text-token="headline-sm">HireBridge</span>
+        </div>
+
+        <button type="button" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded bg-navy-700 border border-dark-outline text-left hover:border-dark-primary transition-colors duration-state-change">
+          <div class="min-w-0">
+            <p class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Acme Tecnologia</p>
+            <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Owner · 8 vagas ativas</p>
+          </div>
+          <span class="material-symbols-outlined text-dark-on-surface-variant text-title-md" aria-hidden="true">unfold_more</span>
+        </button>
+
+        <nav aria-label="Menu da empresa" class="flex flex-col gap-1">
+          <a href="#inicio" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-navy-700 hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md">Início</span>
+          </a>
+          <a href="#vagas" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-navy-700 hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">work</span>
+            <span data-design-text-token="label-md">Vagas</span>
+          </a>
+          <a href="#candidatos" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-navy-700 hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+            <span data-design-text-token="label-md">Banco de talentos</span>
+          </a>
+          <a href="#entrevistas" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-navy-700 hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">event</span>
+            <span data-design-text-token="label-md">Entrevistas</span>
+          </a>
+          <a href="#propostas" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+            <span data-design-text-token="label-md">Propostas</span>
+          </a>
+          <a href="#landing" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-navy-700 hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">web</span>
+            <span data-design-text-token="label-md">Landing page</span>
+          </a>
+          <a href="#analytics" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-navy-700 hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-md">Analytics</span>
+          </a>
+          <a href="#equipe" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-navy-700 hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">manage_accounts</span>
+            <span data-design-text-token="label-md">Equipe</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-1 pt-4 border-t border-dark-outline-variant">
+        <a href="#plano" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-navy-700 hover:text-dark-on-surface font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">credit_card</span>
+          <span data-design-text-token="label-md">Plano Growth</span>
+        </a>
+        <a href="#configuracoes" class="flex items-center gap-3 px-3 py-2 rounded text-dark-on-surface-variant hover:bg-navy-700 hover:text-dark-on-surface font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-md">Configurações</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Área Principal -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 bg-light-surface border-b border-light-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <h1 class="font-headline text-headline-sm text-navy-900" data-design-text-token="headline-sm">Propostas · Acme Tecnologia</h1>
+        <div class="flex items-center gap-gutter-sm">
+          <a href="#nova-vaga" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-bridge-600 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-md">Nova vaga</span>
+          </a>
+          <div class="flex items-center gap-2 pl-3 border-l border-light-outline-variant">
+            <div class="w-8 h-8 rounded-full bg-navy-900 text-dark-on-surface flex items-center justify-center font-label text-label-sm">RS</div>
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Renata Silva</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="p-gutter-xl max-w-[1200px] w-full flex flex-col gap-gutter-lg">
+        <!-- 4 KPIs -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+          <article class="bg-light-surface border border-light-outline-variant rounded-md p-5 flex flex-col gap-2">
+            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Propostas enviadas</span>
+            <p class="font-headline text-headline-lg text-navy-900 tabular-nums" data-design-text-token="headline-lg">11</p>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">nos últimos 90 dias</span>
+          </article>
+          <article class="bg-light-surface border border-light-outline-variant rounded-md p-5 flex flex-col gap-2">
+            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Taxa de aceite</span>
+            <p class="font-headline text-headline-lg text-navy-900 tabular-nums" data-design-text-token="headline-lg">82%</p>
+            <span class="font-body text-body-sm text-bridge-700" data-design-text-token="body-sm">9 aceitas · 2 recusadas</span>
+          </article>
+          <article class="bg-light-surface border border-light-outline-variant rounded-md p-5 flex flex-col gap-2">
+            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Aguardando resposta</span>
+            <p class="font-headline text-headline-lg text-navy-900 tabular-nums" data-design-text-token="headline-lg">2</p>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">dentro do prazo de validade</span>
+          </article>
+          <article class="bg-light-surface border border-light-outline-variant rounded-md p-5 flex flex-col gap-2">
+            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Tempo médio de aceite</span>
+            <p class="font-headline text-headline-lg text-navy-900 tabular-nums" data-design-text-token="headline-lg">2,4d</p>
+            <span class="font-body text-body-sm text-bridge-700" data-design-text-token="body-sm">assinatura digital integrada</span>
+          </article>
+        </section>
+
+        <!-- Filtros e Ação -->
+        <section class="bg-light-surface border border-light-outline-variant rounded-md p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-sm flex-1 min-w-0">
+            <div class="relative flex-1 min-w-[240px] max-w-md">
+              <span class="material-symbols-outlined text-light-on-surface-variant text-title-md absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input id="offer-search" type="search" placeholder="Buscar por candidato ou vaga..." aria-label="Buscar propostas" class="w-full pl-10 pr-3 py-2 rounded border border-light-outline bg-light-surface font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500">
+            </div>
+            <select id="offer-status" aria-label="Filtrar por status da proposta" class="px-3 py-2 rounded border border-light-outline bg-light-surface font-body text-body-md text-light-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500">
+              <option value>Status: Todos</option>
+              <option value="Enviada">Enviada</option>
+              <option value="Aceita">Aceita</option>
+              <option value="Rascunho">Rascunho</option>
+              <option value="Recusada">Recusada</option>
+            </select>
+            <select aria-label="Filtrar por vaga" class="px-3 py-2 rounded border border-light-outline bg-light-surface font-body text-body-md text-light-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500">
+              <option>Todas as vagas</option>
+              <option>Engenheiro Frontend Sênior</option>
+              <option>Engenheiro Backend Sênior</option>
+              <option>Product Designer Pleno</option>
+              <option>Product Manager Pleno</option>
+            </select>
+          </div>
+          <button type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-navy-900 text-dark-on-surface font-label text-label-md hover:bg-navy-700 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">post_add</span>
+            <span data-design-text-token="label-md">Nova proposta</span>
+          </button>
+        </section>
+
+        <!-- Tabela de Propostas -->
+        <section class="bg-light-surface border border-light-outline-variant rounded-md overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-light-surface-container border-b border-light-outline-variant">
+                  <th class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Candidato</th>
+                  <th class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Vaga e regime</th>
+                  <th class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Remuneração</th>
+                  <th class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Prazo / Data</th>
+                  <th class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Status</th>
+                  <th class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant text-right" data-design-text-token="label-sm">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="offer-rows" class="divide-y divide-light-outline-variant">
+                <tr data-status="Enviada" class="hover:bg-light-surface-container/60 transition-colors duration-state-change">
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-full bg-bridge-500 text-light-on-primary flex items-center justify-center font-label text-label-sm shrink-0">AS</div>
+                      <div>
+                        <p class="font-label text-label-md text-navy-900" data-design-text-token="label-md">Ana Souza</p>
+                        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">ana.souza@email.com</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <p class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Engenheiro(a) Frontend Sênior</p>
+                    <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">CLT · Remoto · Início 06/01</p>
+                  </td>
+                  <td class="px-4 py-4 font-label text-label-md text-navy-900 tabular-nums" data-design-text-token="label-md">R$ 14.500/mês</td>
+                  <td class="px-4 py-4 font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Expira em 20/12/2026</td>
+                  <td class="px-4 py-4"><span class="px-2.5 py-0.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Enviada</span></td>
+                  <td class="px-4 py-4 text-right">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" class="px-3 py-1.5 rounded border border-light-outline text-navy-900 font-label text-label-sm hover:bg-light-surface-container" data-design-text-token="label-sm">Reenviar</button>
+                      <a href="#proposta-ana" class="px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-bridge-600" data-design-text-token="label-sm">Ver proposta</a>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr data-status="Aceita" class="hover:bg-light-surface-container/60 transition-colors duration-state-change">
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-full bg-navy-900 text-dark-on-surface flex items-center justify-center font-label text-label-sm shrink-0">LM</div>
+                      <div>
+                        <p class="font-label text-label-md text-navy-900" data-design-text-token="label-md">Lucas Mendes</p>
+                        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">lucas.mendes@email.com</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <p class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Engenheiro Backend Sênior</p>
+                    <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">CLT · Híbrido · Início 06/01</p>
+                  </td>
+                  <td class="px-4 py-4 font-label text-label-md text-navy-900 tabular-nums" data-design-text-token="label-md">R$ 15.200/mês</td>
+                  <td class="px-4 py-4 font-body text-body-sm text-bridge-700 tabular-nums" data-design-text-token="body-sm">Aceita em 12/12/2026</td>
+                  <td class="px-4 py-4"><span class="px-2.5 py-0.5 rounded bg-success-bg text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Aceita</span></td>
+                  <td class="px-4 py-4 text-right">
+                    <a href="#proposta-lucas" class="px-3 py-1.5 rounded border border-light-outline text-navy-900 font-label text-label-sm hover:bg-light-surface-container" data-design-text-token="label-sm">Ver aceite</a>
+                  </td>
+                </tr>
+
+                <tr data-status="Enviada" class="hover:bg-light-surface-container/60 transition-colors duration-state-change">
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-full bg-coral-500 text-light-on-primary flex items-center justify-center font-label text-label-sm shrink-0">MC</div>
+                      <div>
+                        <p class="font-label text-label-md text-navy-900" data-design-text-token="label-md">Mariana Costa</p>
+                        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">mariana.costa@email.com</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <p class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Product Designer Pleno</p>
+                    <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">CLT · Remoto · Início 13/01</p>
+                  </td>
+                  <td class="px-4 py-4 font-label text-label-md text-navy-900 tabular-nums" data-design-text-token="label-md">R$ 10.800/mês</td>
+                  <td class="px-4 py-4 font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Expira em 22/12/2026</td>
+                  <td class="px-4 py-4"><span class="px-2.5 py-0.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Enviada</span></td>
+                  <td class="px-4 py-4 text-right">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" class="px-3 py-1.5 rounded border border-light-outline text-navy-900 font-label text-label-sm hover:bg-light-surface-container" data-design-text-token="label-sm">Reenviar</button>
+                      <a href="#proposta-mariana" class="px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-bridge-600" data-design-text-token="label-sm">Ver proposta</a>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr data-status="Rascunho" class="hover:bg-light-surface-container/60 transition-colors duration-state-change">
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-full bg-bridge-700 text-dark-on-surface flex items-center justify-center font-label text-label-sm shrink-0">CF</div>
+                      <div>
+                        <p class="font-label text-label-md text-navy-900" data-design-text-token="label-md">Camila Ferreira</p>
+                        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">camila.ferreira@email.com</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <p class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Product Manager Pleno</p>
+                    <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">CLT · Híbrido</p>
+                  </td>
+                  <td class="px-4 py-4 font-label text-label-md text-navy-900 tabular-nums" data-design-text-token="label-md">R$ 13.000/mês</td>
+                  <td class="px-4 py-4 font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Aguardando envio</td>
+                  <td class="px-4 py-4"><span class="px-2.5 py-0.5 rounded bg-light-surface-container text-navy-900 font-label text-label-sm" data-design-text-token="label-sm">Rascunho</span></td>
+                  <td class="px-4 py-4 text-right">
+                    <a href="#editar-camila" class="px-3 py-1.5 rounded bg-navy-900 text-dark-on-surface font-label text-label-sm hover:bg-navy-700" data-design-text-token="label-sm">Continuar edição</a>
+                  </td>
+                </tr>
+
+                <tr data-status="Recusada" class="hover:bg-light-surface-container/60 transition-colors duration-state-change">
+                  <td class="px-4 py-4">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-full bg-navy-700 text-dark-on-surface flex items-center justify-center font-label text-label-sm shrink-0">RO</div>
+                      <div>
+                        <p class="font-label text-label-md text-navy-900" data-design-text-token="label-md">Rafael Oliveira</p>
+                        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">rafael.oliveira@email.com</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-4">
+                    <p class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Engenheiro de Dados Sênior</p>
+                    <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">PJ · Remoto</p>
+                  </td>
+                  <td class="px-4 py-4 font-label text-label-md text-navy-900 tabular-nums" data-design-text-token="label-md">R$ 18.000/mês</td>
+                  <td class="px-4 py-4 font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Recusada em 08/12/2026</td>
+                  <td class="px-4 py-4"><span class="px-2.5 py-0.5 rounded bg-danger-bg text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Recusada</span></td>
+                  <td class="px-4 py-4 text-right">
+                    <button type="button" class="px-3 py-1.5 rounded border border-light-outline text-navy-900 font-label text-label-sm hover:bg-light-surface-container" data-design-text-token="label-sm">Ver motivo</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const searchInput = document.getElementById('offer-search');
+      const statusSelect = document.getElementById('offer-status');
+      const rows = document.querySelectorAll('#offer-rows tr');
+
+      function applyFilters() {
+        const q = (searchInput.value || '').trim().toLowerCase();
+        const st = statusSelect.value;
+
+        rows.forEach((row) => {
+          const text = row.textContent.toLowerCase();
+          const rowSt = row.getAttribute('data-status') || '';
+          const show = (!q || text.includes(q)) && (!st || rowSt === st);
+          row.classList.toggle('hidden', !show);
+        });
+      }
+
+      searchInput.addEventListener('input', applyFilters);
+      statusSelect.addEventListener('change', applyFilters);
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,323 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editor de Currículo — Candidato · HireBridge</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'bridge-500': '#00A6A6',
+        'bridge-600': '#008C8C',
+        'bridge-100': '#D9F3F3',
+        'bridge-700': '#006A6A',
+        'coral-500': '#FF6B4A',
+        'coral-100': '#FFEDE9',
+        'navy-900': '#0B1B33',
+        'navy-700': '#16305A',
+        'sand-50': '#F7F4EE',
+        'ink-500': '#4A5568',
+        'border-subtle': '#E2E8F0',
+        'success': '#1F9D55',
+        'success-bg': '#E8F8EE',
+        'warning': '#D97706',
+        'warning-bg': '#FEF3C7',
+        'danger': '#DC2626',
+        'danger-bg': '#FEE2E2',
+        'info': '#2563EB',
+        'info-bg': '#DBEAFE',
+        'light-primary': '#00A6A6',
+        'light-on-primary': '#0B1B33',
+        'light-primary-container': '#D9F3F3',
+        'light-on-primary-container': '#003737',
+        'light-secondary': '#FF6B4A',
+        'light-on-secondary': '#0B1B33',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-low': '#F7F4EE',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface': '#0B1B33',
+        'light-on-surface-variant': '#4A5568',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#37BDBD',
+        'dark-on-primary': '#002020',
+        'dark-primary-container': '#004F4F',
+        'dark-on-primary-container': '#ADFFFE',
+        'dark-secondary': '#FF8B70',
+        'dark-on-secondary': '#3D0600',
+        'dark-surface': '#0B1B33',
+        'dark-surface-container-low': '#112442',
+        'dark-surface-container': '#16305A',
+        'dark-surface-container-high': '#223E6E',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#B8C7E6',
+        'dark-outline': '#394761',
+        'dark-outline-variant': '#22314A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface-container text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sidebar Candidato -->
+    <aside class="w-64 shrink-0 bg-light-surface border-r border-light-outline-variant min-h-[1024px] flex flex-col justify-between p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <a href="#inicio" class="flex items-center gap-2.5 px-2 py-1">
+          <svg width="28" height="20" viewBox="0 0 32 24" fill="none" aria-hidden="true">
+            <path d="M3 20C3 10.611 8.82 3 16 3C23.18 3 29 10.611 29 20" stroke="#00A6A6" stroke-width="3.5" stroke-linecap="round"></path>
+            <path d="M9 20C9 14.477 12.134 10 16 10C19.866 10 23 14.477 23 20" stroke="#0B1B33" stroke-width="2.5" stroke-linecap="round"></path>
+          </svg>
+          <span class="font-headline text-headline-sm text-navy-900" data-design-text-token="headline-sm">HireBridge</span>
+        </a>
+
+        <nav aria-label="Menu do candidato" class="flex flex-col gap-1">
+          <a href="#inicio" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+            <span data-design-text-token="label-lg">Início</span>
+          </a>
+          <a href="#perfil" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+            <span data-design-text-token="label-lg">Perfil</span>
+          </a>
+          <a href="#curriculos" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">description</span>
+            <span data-design-text-token="label-lg">Currículos</span>
+          </a>
+          <a href="#candidaturas" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">send</span>
+            <span data-design-text-token="label-lg">Candidaturas</span>
+          </a>
+          <a href="#recomendadas" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">recommend</span>
+            <span data-design-text-token="label-lg">Recomendadas</span>
+          </a>
+          <a href="#entrevistas" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">calendar_today</span>
+            <span data-design-text-token="label-lg">Entrevistas</span>
+          </a>
+          <a href="#propostas" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">handshake</span>
+            <span data-design-text-token="label-lg">Propostas</span>
+          </a>
+          <a href="#privacidade" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shield</span>
+            <span data-design-text-token="label-lg">Privacidade</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-1 pt-4 border-t border-light-outline-variant">
+        <a href="#configuracoes" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-md">Configurações</span>
+        </a>
+        <a href="#ajuda" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">help</span>
+          <span data-design-text-token="label-md">Ajuda</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Conteúdo Principal -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 bg-light-surface border-b border-light-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-3">
+          <a href="#curriculos" class="inline-flex items-center gap-1 font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-md">Currículos</span>
+          </a>
+          <span class="text-light-on-surface-variant" aria-hidden="true">/</span>
+          <h1 class="font-headline text-title-lg text-navy-900" data-design-text-token="title-lg">Backend 2026</h1>
+          <span class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Template: Clássico</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="#preview" class="px-3.5 py-2 rounded border border-light-outline bg-light-surface text-light-on-surface font-label text-label-md hover:bg-light-surface-container">
+            <span data-design-text-token="label-md">Preview</span>
+          </a>
+          <button type="button" class="px-3.5 py-2 rounded border border-light-outline bg-light-surface text-light-on-surface font-label text-label-md hover:bg-light-surface-container">
+            <span data-design-text-token="label-md">Exportar</span>
+          </button>
+          <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-bridge-600 transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Salvar</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="p-gutter-lg max-w-[1200px] w-full flex flex-col gap-gutter-lg">
+        <!-- Split Editor (Esquerda) + Preview (Direita) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <!-- Seções e Ordem -->
+          <section class="lg:col-span-5 bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between">
+              <h2 class="font-headline text-headline-sm text-navy-900" data-design-text-token="headline-sm">Seções do currículo</h2>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Arraste para reordenar</span>
+            </header>
+
+            <ul class="flex flex-col gap-2">
+              <li class="p-3 rounded border border-bridge-500 bg-light-primary-container/30 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-light-on-surface-variant text-title-md" aria-hidden="true">drag_indicator</span>
+                  <span class="font-title text-title-md text-navy-900" data-design-text-token="title-md">Resumo profissional</span>
+                </div>
+                <span class="font-label text-label-sm text-bridge-700" data-design-text-token="label-sm">Editando</span>
+              </li>
+              <li class="p-3 rounded border border-light-outline-variant bg-light-surface flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-light-on-surface-variant text-title-md" aria-hidden="true">drag_indicator</span>
+                  <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Experiência</span>
+                </div>
+                <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">2 itens</span>
+              </li>
+              <li class="p-3 rounded border border-light-outline-variant bg-light-surface flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-light-on-surface-variant text-title-md" aria-hidden="true">drag_indicator</span>
+                  <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Formação</span>
+                </div>
+                <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">1 item</span>
+              </li>
+              <li class="p-3 rounded border border-light-outline-variant bg-light-surface flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-light-on-surface-variant text-title-md" aria-hidden="true">drag_indicator</span>
+                  <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Skills</span>
+                </div>
+                <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">6 skills</span>
+              </li>
+              <li class="p-3 rounded border border-light-outline-variant bg-light-surface flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-light-on-surface-variant text-title-md" aria-hidden="true">drag_indicator</span>
+                  <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Idiomas</span>
+                </div>
+                <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">2 idiomas</span>
+              </li>
+            </ul>
+
+            <div class="pt-3 border-t border-light-outline-variant flex flex-col gap-2">
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Resumo profissional</span>
+                <textarea rows="4" class="w-full px-3 py-2 rounded border border-light-outline bg-light-surface font-body text-body-sm text-light-on-surface focus:border-bridge-500 focus-visible:ring-2 focus-visible:ring-bridge-500 focus:outline-none">Desenvolvedora Backend .NET com 4 anos de experiência em APIs REST, microsserviços de pagamento e otimização de consultas em SQL Server e PostgreSQL.</textarea>
+              </label>
+              <button type="button" class="self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-light-outline bg-light-surface text-light-on-surface font-label text-label-sm hover:bg-light-surface-container">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add</span>
+                <span data-design-text-token="label-sm">Adicionar seção</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Preview ao vivo (1 coluna ATS-safe) -->
+          <section class="lg:col-span-7 bg-light-surface border border-light-outline-variant rounded-md p-gutter-xl shadow-sm flex flex-col gap-4">
+            <header class="border-b border-light-outline-variant pb-3">
+              <h2 class="font-headline text-headline-md text-navy-900" data-design-text-token="headline-md">ANA PAULA SOUZA</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Desenvolvedora Backend .NET · São Paulo, SP · ana.souza@email.com · (11) 99999-0000</p>
+            </header>
+
+            <div>
+              <h3 class="font-label text-label-md text-navy-900 uppercase border-b border-light-outline-variant pb-1 mb-1.5" data-design-text-token="label-md">Resumo</h3>
+              <p class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Desenvolvedora Backend .NET com 4 anos de experiência em APIs REST, microsserviços de pagamento e otimização de consultas em SQL Server e PostgreSQL.</p>
+            </div>
+
+            <div>
+              <h3 class="font-label text-label-md text-navy-900 uppercase border-b border-light-outline-variant pb-1 mb-1.5" data-design-text-token="label-md">Experiência</h3>
+              <p class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Desenvolvedora .NET Pleno · Pagamento Fácil (03/2023 – atual)</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-0.5" data-design-text-token="body-sm">• Desenvolvimento de microsserviços de conciliação em .NET 8 com redução de 35% na latência SQL.</p>
+            </div>
+
+            <div>
+              <h3 class="font-label text-label-md text-navy-900 uppercase border-b border-light-outline-variant pb-1 mb-1.5" data-design-text-token="label-md">Formação</h3>
+              <p class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Bacharelado em Ciência da Computação · USP (02/2018 – 12/2022)</p>
+            </div>
+
+            <div>
+              <h3 class="font-label text-label-md text-navy-900 uppercase border-b border-light-outline-variant pb-1 mb-1.5" data-design-text-token="label-md">Skills</h3>
+              <p class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">C#, .NET 8, ASP.NET Core, SQL Server, PostgreSQL, Azure, Git</p>
+            </div>
+          </section>
+        </div>
+
+        <!-- Barra de Score ATS -->
+        <section class="bg-light-surface border border-light-outline-variant rounded-md p-4 flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center gap-3">
+              <span class="font-headline text-headline-sm text-navy-900 tabular-nums" data-design-text-token="headline-sm">Score ATS: 74</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Bom</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Faltam palavras-chave da vaga-alvo: <strong class="text-navy-900">Kubernetes, Docker</strong> · Formatação 100% legível</p>
+          </div>
+          <a href="#analise-ats" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-bridge-600 transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Ver análise completa</span>
+          </a>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

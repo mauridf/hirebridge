@@ -1,0 +1,218 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preview do Currículo — Candidato · HireBridge</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'bridge-500': '#00A6A6',
+        'bridge-600': '#008C8C',
+        'bridge-100': '#D9F3F3',
+        'bridge-700': '#006A6A',
+        'coral-500': '#FF6B4A',
+        'coral-100': '#FFEDE9',
+        'navy-900': '#0B1B33',
+        'navy-700': '#16305A',
+        'sand-50': '#F7F4EE',
+        'ink-500': '#4A5568',
+        'border-subtle': '#E2E8F0',
+        'success': '#1F9D55',
+        'success-bg': '#E8F8EE',
+        'warning': '#D97706',
+        'warning-bg': '#FEF3C7',
+        'danger': '#DC2626',
+        'danger-bg': '#FEE2E2',
+        'info': '#2563EB',
+        'info-bg': '#DBEAFE',
+        'light-primary': '#00A6A6',
+        'light-on-primary': '#0B1B33',
+        'light-primary-container': '#D9F3F3',
+        'light-on-primary-container': '#003737',
+        'light-secondary': '#FF6B4A',
+        'light-on-secondary': '#0B1B33',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-low': '#F7F4EE',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface': '#0B1B33',
+        'light-on-surface-variant': '#4A5568',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#37BDBD',
+        'dark-on-primary': '#002020',
+        'dark-primary-container': '#004F4F',
+        'dark-on-primary-container': '#ADFFFE',
+        'dark-secondary': '#FF8B70',
+        'dark-on-secondary': '#3D0600',
+        'dark-surface': '#0B1B33',
+        'dark-surface-container-low': '#112442',
+        'dark-surface-container': '#16305A',
+        'dark-surface-container-high': '#223E6E',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#B8C7E6',
+        'dark-outline': '#394761',
+        'dark-outline-variant': '#22314A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface-container text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Toolbar de Preview fiel ao PDF -->
+    <header class="bg-light-surface border-b border-light-outline-variant px-gutter-lg h-16 sticky top-0 z-30 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-3">
+        <a href="#editor" class="inline-flex items-center gap-1 font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-md">Voltar ao editor</span>
+        </a>
+        <span class="text-light-on-surface-variant" aria-hidden="true">/</span>
+        <h1 class="font-headline text-title-lg text-navy-900" data-design-text-token="title-lg">Preview fiel ao PDF · Backend 2026</h1>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <span class="font-mono text-mono-md text-light-on-surface-variant" data-design-text-token="mono-md">curriculo-ana-souza-backend.pdf</span>
+        <button type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded border border-light-outline bg-light-surface text-light-on-surface font-label text-label-md hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+          <span data-design-text-token="label-md">Baixar DOCX</span>
+        </button>
+        <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-bridge-600 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+          <span data-design-text-token="label-md">Baixar PDF</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Folha A4 simulada (1 coluna, ATS-safe) -->
+    <main class="flex-1 p-gutter-xl flex justify-center">
+      <article class="bg-light-surface border border-light-outline-variant shadow-sm w-full max-w-[794px] p-12 flex flex-col gap-6">
+        <header class="border-b-2 border-navy-900 pb-4 flex flex-col gap-1">
+          <h2 class="font-headline text-headline-lg text-navy-900" data-design-text-token="headline-lg">ANA PAULA SOUZA</h2>
+          <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Desenvolvedora Backend .NET</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+            São Paulo, SP · (11) 99999-0000 · ana.souza@email.com · linkedin.com/in/anasouza · github.com/anasouza
+          </p>
+        </header>
+
+        <section class="flex flex-col gap-1.5">
+          <h3 class="font-label text-label-md text-navy-900 uppercase border-b border-light-outline-variant pb-1" data-design-text-token="label-md">Resumo</h3>
+          <p class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">
+            Desenvolvedora Backend .NET com 4 anos de experiência na construção de APIs REST, microsserviços de pagamento e otimização de consultas em SQL Server e PostgreSQL.
+          </p>
+        </section>
+
+        <section class="flex flex-col gap-3">
+          <h3 class="font-label text-label-md text-navy-900 uppercase border-b border-light-outline-variant pb-1" data-design-text-token="label-md">Experiência</h3>
+          <div>
+            <div class="flex items-baseline justify-between gap-2">
+              <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Desenvolvedora .NET Pleno · Pagamento Fácil</p>
+              <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">03/2023 – Atual</span>
+            </div>
+            <ul class="mt-1.5 flex flex-col gap-1 font-body text-body-md text-light-on-surface">
+              <li data-design-text-token="body-md">• Desenvolvimento de microsserviços de conciliação financeira em .NET 8 e EF Core.</li>
+              <li data-design-text-token="body-md">• Redução de 35% na latência de consultas críticas em SQL Server com indexação e Dapper.</li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="flex items-baseline justify-between gap-2">
+              <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Desenvolvedora Backend Júnior · Nuvem BR</p>
+              <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">01/2022 – 02/2023</span>
+            </div>
+            <ul class="mt-1.5 flex flex-col gap-1 font-body text-body-md text-light-on-surface">
+              <li data-design-text-token="body-md">• Implementação de integrações REST com gateways de pagamento e testes automatizados.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="flex flex-col gap-1.5">
+          <h3 class="font-label text-label-md text-navy-900 uppercase border-b border-light-outline-variant pb-1" data-design-text-token="label-md">Formação</h3>
+          <div class="flex items-baseline justify-between gap-2">
+            <p class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Bacharelado em Ciência da Computação · Universidade de São Paulo (USP)</p>
+            <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">02/2018 – 12/2022</span>
+          </div>
+        </section>
+
+        <section class="flex flex-col gap-1.5">
+          <h3 class="font-label text-label-md text-navy-900 uppercase border-b border-light-outline-variant pb-1" data-design-text-token="label-md">Skills</h3>
+          <p class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">C#, .NET 8, ASP.NET Core, SQL Server, PostgreSQL, Azure, Testes Unitários, Git</p>
+        </section>
+
+        <section class="flex flex-col gap-1.5">
+          <h3 class="font-label text-label-md text-navy-900 uppercase border-b border-light-outline-variant pb-1" data-design-text-token="label-md">Idiomas</h3>
+          <p class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Português (Nativo) · Inglês (Intermediário — B2)</p>
+        </section>
+      </article>
+    </main>
+  </div>
+
+
+</body></html>
