@@ -1,0 +1,1929 @@
+openapi: 3.0.3
+info:
+  title: HireBridge API
+  version: 1.0.0
+  description: |
+    Contrato inicial da API do HireBridge (HRTech SaaS B2B + B2C).
+    Este arquivo cobre os fluxos críticos para gerar clientes e mocks.
+    O catálogo completo de endpoints está em `API_REFERENCE.md`.
+  contact:
+    name: Sunkanmi Solutions
+    email: suporte@hirebridge.com.br
+  license:
+    name: Proprietary
+    url: https://hirebridge.com.br/legal/termos
+servers:
+  - url: https://api.hirebridge.com.br/api/v1
+    description: Produção
+  - url: https://api-staging.hirebridge.com.br/api/v1
+    description: Staging
+  - url: http://localhost:5080/api/v1
+    description: Local
+tags:
+  - name: Auth
+    description: Cadastro, login, sessão e contexto ativo
+  - name: Me
+    description: Dados do usuário autenticado
+  - name: Companies
+    description: Empresas, equipe e métricas
+  - name: Jobs
+    description: Vagas e publicação
+  - name: Applications
+    description: Candidaturas e pipeline
+  - name: Candidates
+    description: Perfil e histórico do candidato
+  - name: Resumes
+    description: Currículos e análise ATS
+  - name: Search
+    description: Busca de vagas e talentos
+  - name: Public
+    description: Landing pages e dados públicos
+  - name: AI
+    description: Assistente de IA com quotas
+  - name: Billing
+    description: Planos, assinaturas e créditos
+  - name: Admin
+    description: Cockpit e administração
+  - name: Health
+    description: Saúde e prontidão
+security:
+  - bearerAuth: []
+paths:
+  /auth/register/candidate:
+    post:
+      tags: [Auth]
+      summary: Cadastra um candidato
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterCandidateRequest'
+      responses:
+        '201':
+          description: Criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /auth/register/company:
+    post:
+      tags: [Auth]
+      summary: Cadastra empresa, owner e trial
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterCompanyRequest'
+      responses:
+        '201':
+          description: Criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Autentica usuário
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 10
+      responses:
+        '200':
+          description: Autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '202':
+          description: MFA necessário
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      mfaRequired:
+                        type: boolean
+                      challengeId:
+                        type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Renova o access token
+      security: []
+      responses:
+        '200':
+          description: Renovado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Encerra a sessão atual
+      responses:
+        '204':
+          description: Encerrada
+  /auth/switch-context:
+    post:
+      tags: [Auth]
+      summary: Troca a empresa ativa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [companyId]
+              properties:
+                companyId:
+                  type: string
+                  format: uuid
+      responses:
+        '200':
+          description: Contexto alterado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /me:
+    get:
+      tags: [Me]
+      summary: Dados do usuário autenticado
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /companies:
+    get:
+      tags: [Companies]
+      summary: Lista empresas do usuário
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Company'
+    post:
+      tags: [Companies]
+      summary: Cria uma empresa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompanyInput'
+      responses:
+        '201':
+          description: Criada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Company'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /companies/{companyId}:
+    parameters:
+      - $ref: '#/components/parameters/CompanyId'
+    get:
+      tags: [Companies]
+      summary: Detalhe da empresa
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Company'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Companies]
+      summary: Atualiza a empresa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompanyInput'
+      responses:
+        '200':
+          description: Atualizada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Company'
+  /companies/{companyId}/dashboard:
+    parameters:
+      - $ref: '#/components/parameters/CompanyId'
+    get:
+      tags: [Companies]
+      summary: Métricas da empresa
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/CompanyDashboard'
+  /companies/{companyId}/jobs:
+    parameters:
+      - $ref: '#/components/parameters/CompanyId'
+    get:
+      tags: [Jobs]
+      summary: Lista vagas da empresa
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/JobStatus'
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Job'
+    post:
+      tags: [Jobs]
+      summary: Cria uma vaga
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobInput'
+      responses:
+        '201':
+          description: Criada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Job'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /jobs/{jobId}:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    get:
+      tags: [Jobs]
+      summary: Detalhe da vaga
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Job'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Jobs]
+      summary: Atualiza a vaga
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobInput'
+      responses:
+        '200':
+          description: Atualizada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Job'
+  /jobs/{jobId}/publish:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    post:
+      tags: [Jobs]
+      summary: Publica a vaga
+      responses:
+        '200':
+          description: Publicada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Job'
+        '422':
+          description: Vaga incompleta
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /jobs/{jobId}/applications:
+    parameters:
+      - $ref: '#/components/parameters/JobId'
+    get:
+      tags: [Applications]
+      summary: Lista candidaturas da vaga
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/ApplicationStatus'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Application'
+    post:
+      tags: [Applications]
+      summary: Candidata-se à vaga
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationInput'
+      responses:
+        '201':
+          description: Candidatura criada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Application'
+        '409':
+          description: Candidatura duplicada
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /applications/{applicationId}:
+    parameters:
+      - $ref: '#/components/parameters/ApplicationId'
+    get:
+      tags: [Applications]
+      summary: Detalhe da candidatura
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Application'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /applications/{applicationId}/stage:
+    parameters:
+      - $ref: '#/components/parameters/ApplicationId'
+    patch:
+      tags: [Applications]
+      summary: Move a candidatura de etapa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [stageId]
+              properties:
+                stageId:
+                  type: string
+                  format: uuid
+                note:
+                  type: string
+      responses:
+        '200':
+          description: Movida
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Application'
+        '422':
+          description: Transição inválida
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /candidates/me/profile:
+    get:
+      tags: [Candidates]
+      summary: Perfil do candidato
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/CandidateProfile'
+    put:
+      tags: [Candidates]
+      summary: Atualiza o perfil
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CandidateProfile'
+      responses:
+        '200':
+          description: Atualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/CandidateProfile'
+  /candidates/me/experiences:
+    get:
+      tags: [Candidates]
+      summary: Lista experiências
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Experience'
+    post:
+      tags: [Candidates]
+      summary: Cria experiência
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Experience'
+      responses:
+        '201':
+          description: Criada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Experience'
+  /candidates/me/resumes:
+    get:
+      tags: [Resumes]
+      summary: Lista currículos
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resume'
+    post:
+      tags: [Resumes]
+      summary: Cria currículo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResumeInput'
+      responses:
+        '201':
+          description: Criado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resume'
+  /resumes/{resumeId}/ats-analysis:
+    parameters:
+      - $ref: '#/components/parameters/ResumeId'
+    post:
+      tags: [Resumes]
+      summary: Analisa currículo para ATS
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                jobId:
+                  type: string
+                  format: uuid
+      responses:
+        '200':
+          description: Análise
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/AtsAnalysis'
+  /resumes/{resumeId}/generate:
+    parameters:
+      - $ref: '#/components/parameters/ResumeId'
+    post:
+      tags: [Resumes]
+      summary: Gera PDF/DOCX
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                formats:
+                  type: array
+                  items:
+                    type: string
+                    enum: [pdf, docx]
+      responses:
+        '202':
+          description: Processando
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      jobId:
+                        type: string
+                      status:
+                        type: string
+                        enum: [processing, ready, failed]
+  /search/jobs:
+    get:
+      tags: [Search]
+      summary: Busca pública de vagas
+      security: []
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: workModel
+          in: query
+          schema:
+            type: string
+            enum: [onsite, hybrid, remote]
+        - name: contractType
+          in: query
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/JobSummary'
+  /public/companies/{slug}:
+    parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      tags: [Public]
+      summary: Landing page pública da empresa
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/PublicCompanyPage'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /public/jobs/{slug}:
+    parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      tags: [Public]
+      summary: Detalhe público da vaga
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Job'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /ai/job-description:
+    post:
+      tags: [AI]
+      summary: Gera descrição de vaga
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, seniority, workModel, skills]
+              properties:
+                title:
+                  type: string
+                area:
+                  type: string
+                seniority:
+                  type: string
+                workModel:
+                  type: string
+                skills:
+                  type: array
+                  items:
+                    type: string
+                tone:
+                  type: string
+                  enum: [inclusive, technical, casual]
+      responses:
+        '200':
+          description: Rascunho gerado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      artifactId:
+                        type: string
+                      status:
+                        type: string
+                        enum: [draft]
+                      content:
+                        type: object
+                        additionalProperties: true
+                      usage:
+                        $ref: '#/components/schemas/AiUsage'
+        '402':
+          description: Créditos esgotados
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: IA indisponível
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /plans:
+    get:
+      tags: [Billing]
+      summary: Lista planos ativos
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Plan'
+  /companies/{companyId}/subscription:
+    parameters:
+      - $ref: '#/components/parameters/CompanyId'
+    get:
+      tags: [Billing]
+      summary: Assinatura da empresa
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Subscription'
+  /admin/cockpit:
+    get:
+      tags: [Admin]
+      summary: Cockpit do SuperAdmin
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/AdminCockpit'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /health/ready:
+    get:
+      tags: [Health]
+      summary: Prontidão do serviço
+      security: []
+      responses:
+        '200':
+          description: Saudável
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  checks:
+                    type: object
+                    additionalProperties:
+                      type: string
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    apiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  parameters:
+    CompanyId:
+      name: companyId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    JobId:
+      name: jobId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ApplicationId:
+      name: applicationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ResumeId:
+      name: resumeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+  responses:
+    Unauthorized:
+      description: Não autenticado
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: Sem permissão
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: Não encontrado
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: Conflito
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    PaymentRequired:
+      description: Limite de plano
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ValidationError:
+      description: Validação
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    RateLimited:
+      description: Muitas requisições
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+        requestId:
+          type: string
+    PageMeta:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            page:
+              type: integer
+            pageSize:
+              type: integer
+            total:
+              type: integer
+            totalPages:
+              type: integer
+            nextCursor:
+              type: string
+              nullable: true
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        isSuperAdmin:
+          type: boolean
+        emailVerified:
+          type: boolean
+        companies:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              role:
+                type: string
+                enum: [owner, admin, recruiter, viewer]
+    AuthResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            accessToken:
+              type: string
+            expiresIn:
+              type: integer
+            user:
+              $ref: '#/components/schemas/User'
+            companies:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  role:
+                    type: string
+            requiresCompanySelection:
+              type: boolean
+    RegisterCandidateRequest:
+      type: object
+      required: [fullName, email, password, acceptTerms, acceptPrivacy]
+      properties:
+        fullName:
+          type: string
+          minLength: 3
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 10
+        phone:
+          type: string
+        acceptTerms:
+          type: boolean
+        acceptPrivacy:
+          type: boolean
+        marketingOptIn:
+          type: boolean
+    RegisterCompanyRequest:
+      type: object
+      required: [ownerName, email, password, companyName, companySlug, acceptTerms, acceptPrivacy]
+      properties:
+        ownerName:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 10
+        companyName:
+          type: string
+        companySlug:
+          type: string
+          pattern: '^[a-z0-9-]+$'
+        cnpj:
+          type: string
+        phone:
+          type: string
+        acceptTerms:
+          type: boolean
+        acceptPrivacy:
+          type: boolean
+    Address:
+      type: object
+      required: [zipcode, street, city, state, country]
+      properties:
+        zipcode:
+          type: string
+        street:
+          type: string
+        number:
+          type: string
+        complement:
+          type: string
+          nullable: true
+        district:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+          minLength: 2
+          maxLength: 2
+        country:
+          type: string
+          default: BR
+        latitude:
+          type: number
+          format: double
+          nullable: true
+        longitude:
+          type: number
+          format: double
+          nullable: true
+    Company:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        legalName:
+          type: string
+        tradeName:
+          type: string
+        slug:
+          type: string
+        cnpj:
+          type: string
+          nullable: true
+        segment:
+          type: string
+          nullable: true
+        size:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        website:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        logoUrl:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [active, suspended, pending_verification, deleted]
+        address:
+          $ref: '#/components/schemas/Address'
+        role:
+          type: string
+          enum: [owner, admin, recruiter, viewer]
+        createdAt:
+          type: string
+          format: date-time
+    CompanyInput:
+      type: object
+      required: [legalName, tradeName, slug]
+      properties:
+        legalName:
+          type: string
+        tradeName:
+          type: string
+        slug:
+          type: string
+          pattern: '^[a-z0-9-]+$'
+        cnpj:
+          type: string
+          nullable: true
+        segment:
+          type: string
+        size:
+          type: string
+          enum: [mei, micro, pequena, media, grande]
+        description:
+          type: string
+        website:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        address:
+          $ref: '#/components/schemas/Address'
+    CompanyDashboard:
+      type: object
+      properties:
+        period:
+          type: object
+          properties:
+            from:
+              type: string
+              format: date
+            to:
+              type: string
+              format: date
+        jobs:
+          type: object
+          properties:
+            active:
+              type: integer
+            paused:
+              type: integer
+            closed:
+              type: integer
+        applications:
+          type: object
+          properties:
+            total:
+              type: integer
+            new:
+              type: integer
+            inReview:
+              type: integer
+        funnel:
+          type: array
+          items:
+            type: object
+            properties:
+              stage:
+                type: string
+              count:
+                type: integer
+              conversion:
+                type: number
+        sources:
+          type: array
+          items:
+            type: object
+            properties:
+              source:
+                type: string
+              count:
+                type: integer
+        timeToHireDays:
+          type: number
+        landingPage:
+          type: object
+          properties:
+            views:
+              type: integer
+            clicks:
+              type: integer
+            conversion:
+              type: number
+        aiCredits:
+          type: object
+          properties:
+            used:
+              type: integer
+            limit:
+              type: integer
+    JobStatus:
+      type: string
+      enum: [draft, published, paused, closed, archived]
+    JobSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        slug:
+          type: string
+        company:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+            logoUrl:
+              type: string
+              nullable: true
+        location:
+          type: object
+          properties:
+            city:
+              type: string
+            state:
+              type: string
+            workModel:
+              type: string
+        salary:
+          type: object
+          properties:
+            minCents:
+              type: integer
+            maxCents:
+              type: integer
+            visible:
+              type: boolean
+        publishedAt:
+          type: string
+          format: date-time
+        matchScore:
+          type: integer
+          nullable: true
+    Job:
+      allOf:
+        - $ref: '#/components/schemas/JobSummary'
+        - type: object
+          properties:
+            description:
+              type: string
+            responsibilities:
+              type: string
+              nullable: true
+            requirements:
+              type: string
+              nullable: true
+            niceToHave:
+              type: string
+              nullable: true
+            seniority:
+              type: string
+            educationLevel:
+              type: string
+            workPeriod:
+              type: string
+            contractType:
+              type: string
+            vacanciesCount:
+              type: integer
+            isPcd:
+              type: boolean
+            status:
+              $ref: '#/components/schemas/JobStatus'
+            publicUrl:
+              type: string
+              nullable: true
+            skills:
+              type: array
+              items:
+                type: object
+                properties:
+                  skillId:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  isRequired:
+                    type: boolean
+                  weight:
+                    type: number
+            stages:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  kind:
+                    type: string
+                  sortOrder:
+                    type: integer
+                  slaDays:
+                    type: integer
+                    nullable: true
+    JobInput:
+      type: object
+      required: [title, seniority, educationLevel, workModel, workPeriod, contractType, description, contact, location]
+      properties:
+        title:
+          type: string
+          minLength: 3
+        area:
+          type: string
+        seniority:
+          type: string
+          enum: [estagio, junior, pleno, senior, especialista, lideranca]
+        educationLevel:
+          type: string
+          enum: [fundamental, medio, tecnico, superior_incompleto, superior, pos, mestrado, doutorado, livre]
+        workModel:
+          type: string
+          enum: [onsite, hybrid, remote]
+        workPeriod:
+          type: string
+          enum: [full_time, part_time, night, shift, flexible, rota]
+        contractType:
+          type: string
+          enum: [clt, pj, internship, apprentice, temporary, freelance, cooperative]
+        description:
+          type: string
+        responsibilities:
+          type: string
+        requirements:
+          type: string
+        niceToHave:
+          type: string
+        salaryMinCents:
+          type: integer
+          minimum: 0
+        salaryMaxCents:
+          type: integer
+          minimum: 0
+        salaryVisible:
+          type: boolean
+        vacanciesCount:
+          type: integer
+          minimum: 1
+        isPcd:
+          type: boolean
+        location:
+          $ref: '#/components/schemas/Address'
+        contact:
+          type: object
+          required: [name, email]
+          properties:
+            name:
+              type: string
+            email:
+              type: string
+              format: email
+            phone:
+              type: string
+        skills:
+          type: array
+          items:
+            type: object
+            properties:
+              skillId:
+                type: string
+                format: uuid
+              isRequired:
+                type: boolean
+              weight:
+                type: number
+              minYears:
+                type: number
+        stages:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              kind:
+                type: string
+              slaDays:
+                type: integer
+    ApplicationStatus:
+      type: string
+      enum: [received, screening, interview, offer, hired, rejected, withdrawn, talent_pool]
+    ApplicationInput:
+      type: object
+      required: [resumeId, consentApplication]
+      properties:
+        resumeId:
+          type: string
+          format: uuid
+        coverLetter:
+          type: string
+        answers:
+          type: array
+          items:
+            type: object
+            properties:
+              questionId:
+                type: string
+                format: uuid
+              answer: {}
+        consentApplication:
+          type: boolean
+        consentTalentPool:
+          type: boolean
+        source:
+          type: string
+          enum: [landing_page, search, direct, referral, ai_match, import, talent_pool]
+        utm:
+          type: object
+          additionalProperties:
+            type: string
+    Application:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        jobId:
+          type: string
+          format: uuid
+        companyId:
+          type: string
+          format: uuid
+        candidateId:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/ApplicationStatus'
+        stage:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+            slaDays:
+              type: integer
+              nullable: true
+        matchScore:
+          type: integer
+          nullable: true
+        matchBreakdown:
+          type: object
+          additionalProperties: true
+        appliedAt:
+          type: string
+          format: date-time
+        slaDueAt:
+          type: string
+          format: date-time
+          nullable: true
+        timeline:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+              at:
+                type: string
+                format: date-time
+              actor:
+                type: string
+    CandidateProfile:
+      type: object
+      properties:
+        userId:
+          type: string
+          format: uuid
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        headline:
+          type: string
+          nullable: true
+        summary:
+          type: string
+          nullable: true
+        city:
+          type: string
+          nullable: true
+        state:
+          type: string
+          nullable: true
+        country:
+          type: string
+          default: BR
+        linkedinUrl:
+          type: string
+          nullable: true
+        githubUrl:
+          type: string
+          nullable: true
+        portfolioUrl:
+          type: string
+          nullable: true
+        visibility:
+          type: string
+          enum: [private, applied_only, public]
+        completeness:
+          type: integer
+          minimum: 0
+          maximum: 100
+        atsScore:
+          type: integer
+          nullable: true
+        experiences:
+          type: array
+          items:
+            $ref: '#/components/schemas/Experience'
+        skills:
+          type: array
+          items:
+            type: object
+            properties:
+              skillId:
+                type: string
+                format: uuid
+              name:
+                type: string
+              level:
+                type: string
+              yearsExperience:
+                type: number
+    Experience:
+      type: object
+      required: [companyName, title, startDate]
+      properties:
+        id:
+          type: string
+          format: uuid
+        companyName:
+          type: string
+        title:
+          type: string
+        employmentType:
+          type: string
+        location:
+          type: string
+        workModel:
+          type: string
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+          nullable: true
+        isCurrent:
+          type: boolean
+        description:
+          type: string
+        achievements:
+          type: array
+          items:
+            type: string
+    Resume:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        template:
+          type: string
+        targetJobId:
+          type: string
+          format: uuid
+          nullable: true
+        status:
+          type: string
+          enum: [draft, ready, processing, failed]
+        atsScore:
+          type: integer
+          nullable: true
+        pdfUrl:
+          type: string
+          nullable: true
+        docxUrl:
+          type: string
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+    ResumeInput:
+      type: object
+      required: [name, template]
+      properties:
+        name:
+          type: string
+        template:
+          type: string
+          enum: [classic, compact, tech, executive, first_job]
+        targetJobId:
+          type: string
+          format: uuid
+          nullable: true
+        content:
+          type: object
+          additionalProperties: true
+    AtsAnalysis:
+      type: object
+      properties:
+        score:
+          type: integer
+          minimum: 0
+          maximum: 100
+        band:
+          type: string
+          enum: [critical, attention, good, excellent]
+        dimensions:
+          type: object
+          properties:
+            parseability:
+              type: integer
+            keywords:
+              type: integer
+            experience:
+              type: integer
+            formatting:
+              type: integer
+            completeness:
+              type: integer
+        issues:
+          type: array
+          items:
+            type: object
+            properties:
+              code:
+                type: string
+              severity:
+                type: string
+                enum: [low, medium, high]
+              message:
+                type: string
+              suggestion:
+                type: string
+        matchedKeywords:
+          type: array
+          items:
+            type: string
+        missingKeywords:
+          type: array
+          items:
+            type: string
+        readability:
+          type: object
+          properties:
+            pages:
+              type: integer
+            words:
+              type: integer
+            columns:
+              type: integer
+    AiUsage:
+      type: object
+      properties:
+        credits:
+          type: integer
+        remaining:
+          type: integer
+    PublicCompanyPage:
+      type: object
+      properties:
+        company:
+          $ref: '#/components/schemas/Company'
+        page:
+          type: object
+          properties:
+            headline:
+              type: string
+            subheadline:
+              type: string
+            about:
+              type: string
+            sections:
+              type: array
+              items:
+                type: object
+                additionalProperties: true
+            seo:
+              type: object
+              additionalProperties: true
+        jobs:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobSummary'
+    Plan:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        audience:
+          type: string
+          enum: [company, candidate]
+        name:
+          type: string
+        priceMonthCents:
+          type: integer
+        priceYearCents:
+          type: integer
+        currency:
+          type: string
+        limits:
+          type: object
+          additionalProperties: true
+        features:
+          type: array
+          items:
+            type: string
+    Subscription:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        plan:
+          $ref: '#/components/schemas/Plan'
+        status:
+          type: string
+          enum: [trialing, active, past_due, canceled, paused, expired]
+        trialEndsAt:
+          type: string
+          format: date-time
+          nullable: true
+        currentPeriodStart:
+          type: string
+          format: date-time
+        currentPeriodEnd:
+          type: string
+          format: date-time
+        cancelAtPeriodEnd:
+          type: boolean
+    AdminCockpit:
+      type: object
+      properties:
+        mrrCents:
+          type: integer
+        arrCents:
+          type: integer
+        activeCompanies:
+          type: integer
+        trialCompanies:
+          type: integer
+        activeCandidates:
+          type: integer
+        publishedJobs:
+          type: integer
+        applications30d:
+          type: integer
+        hires30d:
+          type: integer
+        churnRate:
+          type: number
+        ai:
+          type: object
+          properties:
+            runs30d:
+              type: integer
+            costUsd:
+              type: number
+            failures:
+              type: integer
+        moderation:
+          type: object
+          properties:
+            open:
+              type: integer
+            resolved30d:
+              type: integer
+        lgpd:
+          type: object
+          properties:
+            pending:
+              type: integer
+            overdue:
+              type: integer

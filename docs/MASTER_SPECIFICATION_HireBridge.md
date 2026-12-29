@@ -1467,3 +1467,55 @@ Detalhamento em [ROADMAP.md](ROADMAP.md) e [PLANO_EXECUCAO_HireBridge.md](PLANO_
 - [Proposta_Tela_HireBridge.md](Proposta_Tela_HireBridge.md)
 - [DEPLOY.md](DEPLOY.md)
 - [GUIA_USO_HIREBRIDGE.md](GUIA_USO_HIREBRIDGE.md)
+- [CONFORMIDADE_HIREBRIDGE.md](CONFORMIDADE_HIREBRIDGE.md)
+
+---
+
+## 45. Adendo de implementação — itens entregues além da especificação original (2026-12-29)
+
+Esta seção registra funcionalidades implementadas no produto que extrapolam o escopo descrito nas seções anteriores e que passam a fazer parte do contrato oficial. O detalhamento de rotas está em [API_REFERENCE.md](API_REFERENCE.md) §31 e a análise completa em [CONFORMIDADE_HIREBRIDGE.md](CONFORMIDADE_HIREBRIDGE.md).
+
+### 45.1 Conta, sessões e segurança
+
+- Gestão de sessões pelo usuário: listar sessões ativas, revogar sessão individual e encerrar todas (`/auth/sessions`, `/auth/logout-all`).
+- Atualização de dados da conta (`GET/PATCH /me`), troca de senha autenticada (`PATCH /me/password`) com revogação das demais sessões.
+- Reenvio de verificação de e-mail, desativação de MFA com confirmação de senha e setup de MFA vinculado ao usuário autenticado.
+- Refresh token retornado no login/MFA e rotacionado pelo BFF Next (cookies httpOnly `hb_at`, `hb_rt`, `hb_user`).
+- Preferências de notificação do usuário (`GET/PUT /me/notification-preferences`) além do endpoint por tipo.
+
+### 45.2 Candidato
+
+- Vagas salvas (`/candidates/me/saved-jobs`), alertas de vagas (`/candidates/me/job-alerts`), matches e recomendações explicáveis (`/candidates/me/matches`, `/candidates/me/recommendations`).
+- Perfil público opt-in do candidato: configuração (`/candidates/me/page`), publicação/despublicação e página pública anônima `/p/{slug}` (`GET /public/candidates/{slug}`), com contagem de visualizações e controle de seções/contato.
+- Download real de currículo em PDF/DOCX e duplicação; download do currículo anexado à candidatura pela empresa.
+- Criação de currículo a partir do perfil (substitui a importação automática enquanto a extração de PDF/DOCX não é entregue).
+
+### 45.3 Empresa, integrações e governança
+
+- Gestão completa da equipe: listar/alterar papel/remover membros e listar/revogar/reenviar convites, com proteção do último owner.
+- Endereços: listagem e remoção além da criação; página de locais com busca de CEP.
+- Configurações da empresa persistidas: preferências de notificação, política LGPD, dados fiscais para NF-e.
+- Domínio próprio da landing page (`POST/DELETE /companies/{companyId}/page/domain`).
+- Integrações de calendário/e-mail/mensageria (Google Calendar, Outlook, SMTP, Slack) com conectar/desconectar/sincronizar.
+- API keys (criação com exibição única da chave, hash SHA-256, escopos, revogação) e webhooks (CRUD, segredo, entrega de teste, histórico de entregas, replay).
+- Exportações analíticas assíncronas do ponto de vista do contrato (`POST /analytics/export`, status, download e histórico), atualmente geradas de forma síncrona em CSV.
+- Assinatura: consulta da assinatura atual, uso vs. limites do plano, cancelamento ao fim do período, reativação, faturas e dados fiscais. Checkout utiliza o preço do plano/ciclo.
+- Talent pool público na landing (`POST /public/companies/{slug}/talent-pool`) e autocomplete de localidades.
+
+### 45.4 Administração (SuperAdmin)
+
+- Cockpit ampliado (`GET /admin/overview`) com MRR/ARR, churn, série de receita de 12 meses, top empresas, IA, moderação, LGPD e alertas calculados.
+- Gestão de empresas, usuários, vagas (moderação com ações auditadas), candidaturas, planos (CRUD), assinaturas, faturas, custos de IA, configurações da plataforma, saúde técnica e criação de casos de moderação.
+- Frontend completo da área `/admin` (D01–D20), incluindo configurações globais, integrações/webhooks globais persistidos em `admin.settings` (`global_integrations`) e suporte.
+
+### 45.5 Novos dados persistidos (migração `AddIntegrationsAndExtras`)
+
+- `integration.integration_connections`, `integration.company_api_keys`, `integration.webhooks`, `integration.webhook_deliveries`
+- `analytics.analytics_exports`
+- `billing.company_fiscal_data`
+
+### 45.6 Fora de escopo mantido (roadmap)
+
+- Importação automática de currículo (extração PDF/DOCX) e storage/upload de arquivos.
+- Dispatcher/outbox de entrega HTTP de webhooks e middleware de autenticação por API key.
+- Impersonation read-only, comunicações admin, relatórios XLSX/PDF reais, pro-rata de troca de plano e compra de créditos de IA.

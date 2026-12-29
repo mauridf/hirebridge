@@ -1573,3 +1573,154 @@ GET /admin/audit
 - [SECURITY.md](SECURITY.md)
 - [IA_E_MATCHING.md](IA_E_MATCHING.md)
 - [TEST_PLAN.md](TEST_PLAN.md)
+- [CONFORMIDADE_HIREBRIDGE.md](CONFORMIDADE_HIREBRIDGE.md)
+
+---
+
+## 31. Endpoints adicionais implementados (conformidade — 2026-12-29)
+
+> Todos os endpoints abaixo têm prefixo `/api/v1` e envelope `{ data = ... }` (204 quando indicado). Requerem autenticação salvo indicação em contrário. Implementados em `MeEndpoints.cs`, `CandidateExtrasEndpoints.cs`, `CompanyExtrasEndpoints.cs`, `BillingExtrasEndpoints.cs`, `ResumeExtrasEndpoints.cs` e `AdminExtrasEndpoints.cs`.
+
+### 31.1 Conta, sessões e segurança
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/me` | Dados da conta (`id, fullName, email, phoneE164, timezone, locale, avatarUrl, isSuperAdmin, emailVerified, mfaEnabled`) |
+| PATCH | `/me` | Atualiza `fullName`, `phoneE164`, `timezone` (204) |
+| PATCH | `/me/password` | Troca de senha com validação da senha atual; revoga as outras sessões (204) |
+| GET | `/auth/sessions` | Sessões ativas do usuário (`id, userAgent, ip, current, createdAt, lastUsedAt, expiresAt`) |
+| DELETE | `/auth/sessions/{id}` | Revoga uma sessão do próprio usuário (204) |
+| POST | `/auth/logout-all` | Revoga todas as sessões ativas do usuário (204) |
+| POST | `/auth/resend-verification` | Reenvia e-mail de verificação (anônimo; responde 204 sempre) |
+| POST | `/auth/mfa/disable` | Desativa MFA confirmando a senha (204) |
+| GET | `/me/notification-preferences` | `{ applicationUpdates, recommendedJobs, interviewReminders, digestFrequency }` |
+| PUT | `/me/notification-preferences` | Atualiza as preferências acima (204) |
+| GET | `/notifications/preferences` | Lista `[{ type, inApp, email, digest }]` do usuário |
+
+`POST /auth/mfa/setup` passa a derivar o usuário do token (sem corpo na requisição). `POST /auth/login` e `POST /auth/mfa/verify` passaram a retornar `refreshToken` no corpo (usado pelo BFF para gravar cookie httpOnly e renovar via `POST /auth/refresh`).
+
+### 31.2 Candidato
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/candidates/me/saved-jobs` | Vagas salvas (`id, jobId, jobSlug, title, companyName, companySlug, city, state, workModel, contractType, salaryMinCents, salaryMaxCents, salaryVisible, matchScore, expiresAt, savedAt`) |
+| POST | `/candidates/me/saved-jobs/{jobId}` | Salva vaga publicada (201/200) |
+| DELETE | `/candidates/me/saved-jobs/{jobId}` | Remove vaga salva (204) |
+| GET | `/candidates/me/matches` | Matches explicáveis (`jobId, jobSlug, jobTitle, companyName, companySlug, city, state, workModel, contractType, salaryMinCents, salaryMaxCents, salaryVisible, score, hardFiltersPassed, breakdown{skills{score,met,total},experience,education,location,salary,languages}, highlights, gaps, suggestion`) |
+| GET | `/candidates/me/recommendations` | Recomendações (`id, jobSlug, title, companyName, companySlug, ..., matchScore, reasons[], attention[]`) |
+| GET | `/candidates/me/job-alerts` | Alertas de vaga (`id, name, filters, frequency, isActive, lastSentAt, createdAt`) |
+| POST | `/candidates/me/job-alerts` | Cria alerta `{ name, filters, frequency }` → `{ id }` (201) |
+| PATCH | `/candidates/me/job-alerts/{id}` | Atualiza `isActive`, `name`, `frequency`, `filters` (204) |
+| DELETE | `/candidates/me/job-alerts/{id}` | Exclui alerta (204) |
+| GET | `/candidates/me/page` | Configuração do perfil público (`slug, headline, about, isPublished, showSummary, showExperience, showSkills, showContact, viewsCount`) |
+| PUT | `/candidates/me/page` | Atualiza perfil público (slug único; `409 SLUG_TAKEN` / `422 VALIDATION_ERROR`) (204) |
+| POST | `/candidates/me/page/publish` | Publica perfil público (204) |
+| POST | `/candidates/me/page/unpublish` | Despublica perfil público (204) |
+| GET | `/public/candidates/{slug}` | **Anônimo.** Perfil público publicado; incrementa `viewsCount`; 404 se não publicado |
+| GET | `/candidates/me/dashboard` | Retorna views reais e até 4 recomendações além dos campos já documentados |
+
+### 31.3 Empresa, equipe e integrações
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/companies/{companyId}/members` | Membros ativos com papel, `joinedAt`, `lastActiveAt`, `isCurrentUser` |
+| PATCH | `/companies/{companyId}/members/{userId}` | Altera papel (owner/admin; protege último owner) (204) |
+| DELETE | `/companies/{companyId}/members/{userId}` | Remove membro (owner/admin; protege último owner) (204) |
+| GET | `/companies/{companyId}/invitations` | Convites com status (`pending/accepted/revoked/expired`) |
+| POST | `/companies/{companyId}/invitations` | Cria convite `{ email, role }` e retorna o DTO completo do convite (201) |
+| DELETE | `/companies/{companyId}/invitations/{invitationId}` | Revoga convite (204) |
+| POST | `/companies/{companyId}/invitations/{invitationId}/resend` | Renova expiração do convite por 7 dias (204) |
+| GET | `/companies/{companyId}/addresses` | Lista endereços |
+| DELETE | `/companies/{companyId}/addresses/{addressId}` | Remove endereço (204) |
+| GET | `/companies/{companyId}/notification-preferences` | Preferências de notificação da empresa (JSON) |
+| PUT | `/companies/{companyId}/notification-preferences` | Persiste preferências da empresa (204) |
+| GET | `/companies/{companyId}/lgpd-policy` | Política LGPD da empresa (JSON) |
+| PATCH | `/companies/{companyId}/lgpd-policy` | Persiste política LGPD da empresa (204) |
+| POST | `/companies/{companyId}/page/domain` | Define domínio próprio da landing `{ domain }` (owner/admin) (204) |
+| DELETE | `/companies/{companyId}/page/domain` | Remove domínio próprio (204) |
+| GET | `/companies/{companyId}/integrations` | Integrações (`google_calendar, outlook, smtp, slack`) com status/conta/metadata |
+| POST | `/companies/{companyId}/integrations/{kind}/connect` | Conecta integração `{ account?, metadata? }` (204) |
+| POST | `/companies/{companyId}/integrations/{kind}/disconnect` | Desconecta integração (204) |
+| POST | `/companies/{companyId}/integrations/sync` | Marca sincronização das integrações conectadas (204) |
+| GET | `/companies/{companyId}/api-keys` | Lista chaves (prefixo, escopos, status, uso) |
+| POST | `/companies/{companyId}/api-keys` | Cria chave `{ name, scopes[] }` → retorna `rawKey` uma única vez (201) |
+| DELETE | `/companies/{companyId}/api-keys/{apiKeyId}` | Revoga chave (204) |
+| GET | `/companies/{companyId}/webhooks` | Lista webhooks (sem segredo) |
+| POST | `/companies/{companyId}/webhooks` | Cria webhook `{ url, events[], description? }` → retorna `secret` (201) |
+| PATCH | `/webhooks/{webhookId}` | Atualiza `url`, `events`, `description`, `status` (204) |
+| DELETE | `/webhooks/{webhookId}` | Remove webhook (204) |
+| POST | `/webhooks/{webhookId}/test` | Registra entrega de teste (204) |
+| GET | `/companies/{companyId}/webhooks/deliveries` | Entregas (`webhookId?`, `limit?`) |
+| POST | `/companies/{companyId}/webhooks/{webhookId}/replay` | Reenvia últimas entregas (registra novas) (204) |
+| POST | `/public/companies/{slug}/talent-pool` | **Anônimo.** Inscrição no banco de talentos `{ fullName, email, phone?, headline?, linkedinUrl?, consent: true }` (201) |
+| GET | `/public/locations/autocomplete?q=` | **Anônimo.** Cidades distintas (`{ city, state }`) |
+
+O dashboard da empresa (`GET /companies/{companyId}/dashboard`) passa a retornar o formato aninhado: `{ period, jobs{active,paused,closed}, applications{total,new,inReview}, funnel[], sources[], timeToHireDays, landingPage{views,clicks,conversion}, aiCredits{used,limit} }`.
+
+### 31.4 Analytics
+
+| Método | Rota | Descrição |
+|---|---|---|
+| POST | `/companies/{companyId}/analytics/export` | Solicita exportação `{ type, periodFrom, periodTo, format }` → `{ jobId, status, downloadUrl, fileName, sizeBytes, ... }` |
+| GET | `/analytics/export/{exportJobId}` | Status/dados da exportação |
+| GET | `/analytics/export/{exportJobId}/download` | Download do arquivo gerado |
+| GET | `/companies/{companyId}/analytics/exports` | Histórico de exportações da empresa |
+
+> A geração é síncrona e o conteúdo atual é CSV (formatos `pdf`/`xlsx` retornam o mesmo conteúdo com o nome solicitado).
+
+### 31.5 Billing e dados fiscais
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/companies/{companyId}/subscription` | Assinatura atual + plano (`planCode, planName, status, billingCycle, priceCents, nextChargeAt, trialEndsAt, currentPeriodStart/End, paymentMethod`) |
+| GET | `/companies/{companyId}/usage` | Uso vs. limites do plano: `{ activeJobs, seats, aiCredits }` |
+| POST | `/companies/{companyId}/subscription/cancel` | Cancela ao fim do período (owner/admin) (204) |
+| POST | `/companies/{companyId}/subscription/reactivate` | Reativa assinatura (204) |
+| GET | `/companies/{companyId}/invoices` | Faturas da empresa (`number, competence, issuedAt, dueAt, paidAt, amountCents, status, paymentMethod, invoiceUrl, receiptUrl, nfeNumber, nfeUrl`) |
+| GET | `/invoices/{invoiceId}` | Detalhe de fatura (valida vínculo com a empresa) |
+| GET | `/companies/{companyId}/fiscal-data` | Dados fiscais (`legalName, cnpj, financeEmail, municipalRegistration`) |
+| PATCH | `/companies/{companyId}/fiscal-data` | Atualiza dados fiscais (owner/admin) (204) |
+
+`POST /companies/{companyId}/subscription/checkout` agora envia ao Asaas o valor real do plano/ciclo (anual ou mensal).
+
+### 31.6 Currículos
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/resumes/{id}/download?format=pdf\|docx` | Renderiza e retorna o arquivo (PDF ou DOCX) do currículo do próprio candidato |
+| POST | `/resumes/{id}/duplicate` | Duplica currículo → `{ id }` (201) |
+| GET | `/applications/{applicationId}/resume?format=pdf\|docx` | Download do currículo anexado à candidatura (equipe da empresa ou o próprio candidato) |
+
+### 31.7 Admin (`SuperAdmin`)
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/admin/overview` | Cockpit completo: MRR, ARR, empresas, candidatos, vagas, candidaturas/contratações 30d, churn, IA, moderação, LGPD, série de receita 12 meses, top empresas, alertas |
+| GET | `/admin/metrics` | Série de métricas/receita |
+| GET | `/admin/companies` | Lista paginada (`q, status, planCode, page, pageSize`) |
+| GET | `/admin/companies/{id}` | Detalhe: plano, endereços, membros, estatísticas |
+| GET | `/admin/users` | Lista paginada (`q, role, status, mfa, page, pageSize`) |
+| GET | `/admin/users/{id}` | Detalhe: sessões, vínculos, consentimentos, solicitações LGPD |
+| GET | `/admin/jobs` | Lista global paginada (`q, status, companyId`) |
+| PATCH | `/admin/jobs/{id}/moderation` | Ação de moderação `{ action: pause\|close\|republish\|approve\|remove, reason? }` (auditada) (204) |
+| GET | `/admin/applications` | Lista global de candidaturas (`status, companyId, jobId`) |
+| GET | `/admin/plans` | Todos os planos (ativos e inativos) |
+| POST | `/admin/plans` | Cria plano (201) |
+| PATCH | `/admin/plans/{id}` | Atualiza plano (204) |
+| GET | `/admin/subscriptions` | Assinaturas de todas as empresas |
+| GET | `/admin/invoices` | Faturas de todas as empresas |
+| GET | `/admin/ai/usage?days=30` | Uso/custo de IA: totais, por provedor, por modelo, por empresa |
+| GET | `/admin/settings` | Configurações da plataforma |
+| PATCH | `/admin/settings/{key}` | Cria/atualiza configuração `{ valueJson, description? }` (204) |
+| GET | `/admin/health` | Saúde: checks (api, postgresql, worker) e métricas |
+| POST | `/admin/moderation` | Cria caso de moderação |
+
+`GET /admin/cockpit` passa a exigir a política `SuperAdmin`.
+
+### 31.8 Detalhes enriquecidos e correções de contrato
+
+- `GET /applications/{id}` retorna também `candidateName, candidateEmail, candidateHeadline, candidateSummary, candidateCity, candidateState, jobTitle, resumeId, resumeName`.
+- `GET /jobs/{id}` retorna também `stages[]` e `screeningQuestions[]`.
+- `GET /companies/{companyId}/dashboard` retorna a estrutura aninhada descrita em §31.3.
+- `GET /public/companies/{slug}/jobs` retorna apenas vagas publicadas da empresa do slug.
+- Rotas duplicadas removidas: `GET /search/jobs` (somente em `SearchEndpoints`) e `GET /jobs/{id}/stats` (somente em `PipelineEndpoints`, DTO completo).
