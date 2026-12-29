@@ -34,15 +34,18 @@ public sealed class JobRepository(HireBridgeDbContext db) : IJobRepository
         if (!string.IsNullOrWhiteSpace(status))
             query = query.Where(j => j.Status.ToString() == status);
 
-        if (!string.IsNullOrWhiteSpace(q))
-            query = query.Where(j => EF.Functions.ILike(j.Title, $"%{q}%"));
+        var cleanQ = CleanText(q);
+        if (!string.IsNullOrWhiteSpace(cleanQ))
+            query = query.Where(j => EF.Functions.ILike(j.Title, $"%{cleanQ}%"));
 
         var propertyName = ToPascal(sort.StartsWith("-") ? sort[1..] : sort);
         query = sort.StartsWith("-")
             ? query.OrderByDescending(j => EF.Property<object>(j, propertyName))
             : query.OrderBy(j => EF.Property<object>(j, propertyName));
 
-        return await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
+        var safePage = Math.Max(1, page);
+        var safePageSize = Math.Clamp(pageSize, 1, 100);
+        return await query.Skip((safePage - 1) * safePageSize).Take(safePageSize).ToListAsync(ct);
     }
 
     public Task<int> CountByCompanyAsync(Guid companyId, string? status, string? q, CancellationToken ct = default)
@@ -50,12 +53,17 @@ public sealed class JobRepository(HireBridgeDbContext db) : IJobRepository
         var query = db.Jobs.Where(j => j.CompanyId == companyId && j.DeletedAt == null);
         if (!string.IsNullOrWhiteSpace(status))
             query = query.Where(j => j.Status.ToString() == status);
-        if (!string.IsNullOrWhiteSpace(q))
-            query = query.Where(j => EF.Functions.ILike(j.Title, $"%{q}%"));
+        var cleanQ = CleanText(q);
+        if (!string.IsNullOrWhiteSpace(cleanQ))
+            query = query.Where(j => EF.Functions.ILike(j.Title, $"%{cleanQ}%"));
         return query.CountAsync(ct);
     }
 
     private static string ToPascal(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s[1..];
+
+    /// <summary>Remove bytes nulos (0x00), que o PostgreSQL rejeita em colunas text (erro 22021).</summary>
+    private static string? CleanText(string? value)
+        => value?.Replace("\0", string.Empty).Trim();
 
     public async Task<IReadOnlyList<Job>> ListPublishedByCompanyAsync(Guid companyId, CancellationToken ct = default)
         => await db.Jobs
@@ -68,8 +76,9 @@ public sealed class JobRepository(HireBridgeDbContext db) : IJobRepository
     {
         var query = db.Jobs.Where(j => j.Status == JobStatus.Published && j.DeletedAt == null && j.Visibility == JobVisibility.Public);
 
-        if (!string.IsNullOrWhiteSpace(filters.Q))
-            query = query.Where(j => EF.Functions.ILike(j.Title, $"%{filters.Q}%") || EF.Functions.ILike(j.Description, $"%{filters.Q}%"));
+        var cleanQ = CleanText(filters.Q);
+        if (!string.IsNullOrWhiteSpace(cleanQ))
+            query = query.Where(j => EF.Functions.ILike(j.Title, $"%{cleanQ}%") || EF.Functions.ILike(j.Description, $"%{cleanQ}%"));
 
         if (!string.IsNullOrWhiteSpace(filters.WorkModel) && Enum.TryParse<WorkModel>(filters.WorkModel, true, out var wm))
             query = query.Where(j => j.WorkModel == wm);
@@ -83,8 +92,9 @@ public sealed class JobRepository(HireBridgeDbContext db) : IJobRepository
         if (filters.SalaryMin.HasValue)
             query = query.Where(j => j.SalaryMaxCents >= filters.SalaryMin.Value * 100);
 
-        if (!string.IsNullOrWhiteSpace(filters.City))
-            query = query.Where(j => j.Locations.Any(l => EF.Functions.ILike(l.City!, $"%{filters.City}%")));
+        var cleanCity = CleanText(filters.City);
+        if (!string.IsNullOrWhiteSpace(cleanCity))
+            query = query.Where(j => j.Locations.Any(l => EF.Functions.ILike(l.City!, $"%{cleanCity}%")));
 
         var total = await query.CountAsync(ct);
 

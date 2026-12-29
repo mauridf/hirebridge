@@ -14,6 +14,15 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
         {
             await next(context);
         }
+        catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
+        {
+            // Cliente desconectou/cancelou (ex.: timeout do cliente ou encerramento do runner).
+            // Não é erro do servidor: não escreve 500.
+            logger.LogInformation("Requisição cancelada pelo cliente: {Method} {Path}",
+                context.Request.Method, context.Request.Path);
+            if (!context.Response.HasStarted)
+                context.Response.StatusCode = 499; // Client Closed Request
+        }
         catch (BadHttpRequestException ex)
         {
             // Parâmetros de rota/query/body inválidos (ex.: int inválido, JSON malformado)
@@ -62,6 +71,9 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
         catch (Exception ex)
         {
             logger.LogError(ex, "Erro não tratado");
+            if (context.Response.HasStarted)
+                return;
+
             context.Response.StatusCode = StatusCodes.Status500InternalServerError;
             context.Response.ContentType = "application/problem+json";
             await context.Response.WriteAsJsonAsync(new

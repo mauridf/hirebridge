@@ -13,7 +13,9 @@ public sealed class SearchRepository(HireBridgeDbContext db) : ISearchRepository
     public async Task<IReadOnlyList<JobSearchHit>> SearchJobsAsync(JobSearchFilters filters, float[]? queryEmbedding, CancellationToken ct = default)
     {
         // Monta SQL raw para usar ts_rank + embedding (pgvector) com fallback textual.
-        var q = filters.Q?.Trim() ?? "";
+        // Remove NUL (0x00): PostgreSQL rejeita o byte em colunas text (erro 22021).
+        var q = CleanText(filters.Q) ?? "";
+        var city = CleanText(filters.City);
         var hasQ = !string.IsNullOrWhiteSpace(q);
         var hasVector = queryEmbedding is not null;
 
@@ -34,7 +36,7 @@ public sealed class SearchRepository(HireBridgeDbContext db) : ISearchRepository
         if (!string.IsNullOrWhiteSpace(filters.ContractType)) sql.Add("AND j.contract_type = @contractType");
         if (filters.SalaryMin.HasValue) sql.Add("AND j.salary_max_cents >= @salaryMinCents");
         if (filters.IsPcd == true) sql.Add("AND j.is_pcd = true");
-        if (!string.IsNullOrWhiteSpace(filters.City)) sql.Add("AND EXISTS (SELECT 1 FROM job.job_locations l WHERE l.job_id = j.id AND l.city ILIKE @city)");
+        if (!string.IsNullOrWhiteSpace(city)) sql.Add("AND EXISTS (SELECT 1 FROM job.job_locations l WHERE l.job_id = j.id AND l.city ILIKE @city)");
 
         sql.Add("ORDER BY (CASE WHEN @hasQ THEN ts_rank(j.search_vector, websearch_to_tsquery('portuguese', @q)) ELSE 0 END " +
                 (hasVector ? "+ 0.4 * (1 - (j.embedding <=> @embedding::vector))" : "") +
@@ -54,7 +56,7 @@ public sealed class SearchRepository(HireBridgeDbContext db) : ISearchRepository
         if (!string.IsNullOrWhiteSpace(filters.WorkModel)) AddParam(cmd, "@workModel", filters.WorkModel);
         if (!string.IsNullOrWhiteSpace(filters.ContractType)) AddParam(cmd, "@contractType", filters.ContractType);
         if (filters.SalaryMin.HasValue) AddParam(cmd, "@salaryMinCents", filters.SalaryMin.Value * 100);
-        if (!string.IsNullOrWhiteSpace(filters.City)) AddParam(cmd, "@city", $"%{filters.City}%");
+        if (!string.IsNullOrWhiteSpace(city)) AddParam(cmd, "@city", $"%{city}%");
 
         var hits = new List<JobSearchHit>();
         using var reader = await cmd.ExecuteReaderAsync(ct);
@@ -76,7 +78,8 @@ public sealed class SearchRepository(HireBridgeDbContext db) : ISearchRepository
     {
         // Busca de talentos (empresas): filtra por skills/cidade/anos; visibilidade compatível (public/applied_only).
         // Simplificado: retorna candidatos com perfil público e skills matching.
-        var q = filters.Q?.Trim();
+        var q = CleanText(filters.Q);
+        var city = CleanText(filters.City);
         var sql = new List<string>
         {
             @"SELECT p.user_id, p.headline, p.city, p.state, p.desired_role, p.availability,
@@ -86,7 +89,7 @@ public sealed class SearchRepository(HireBridgeDbContext db) : ISearchRepository
         sql.Add("FROM candidate.candidate_profiles p");
         sql.Add("WHERE p.visibility = 'Public' AND p.deleted_at IS NULL");
         if (!string.IsNullOrWhiteSpace(q)) sql.Add("AND p.search_vector @@ websearch_to_tsquery('portuguese', @q)");
-        if (!string.IsNullOrWhiteSpace(filters.City)) sql.Add("AND p.city ILIKE @city");
+        if (!string.IsNullOrWhiteSpace(city)) sql.Add("AND p.city ILIKE @city");
         if (filters.MinYears.HasValue) sql.Add("AND EXISTS (SELECT 1 FROM candidate.candidate_skills cs WHERE cs.user_id = p.user_id AND cs.years_experience >= @minYears)");
         sql.Add("ORDER BY text_rank DESC LIMIT @limit");
 
@@ -97,7 +100,7 @@ public sealed class SearchRepository(HireBridgeDbContext db) : ISearchRepository
         AddParam(cmd, "@q", q ?? "");
         AddParam(cmd, "@hasQ", !string.IsNullOrWhiteSpace(q));
         if (queryEmbedding is not null) AddParam(cmd, "@embedding", "[" + string.Join(",", queryEmbedding) + "]");
-        if (!string.IsNullOrWhiteSpace(filters.City)) AddParam(cmd, "@city", $"%{filters.City}%");
+        if (!string.IsNullOrWhiteSpace(city)) AddParam(cmd, "@city", $"%{city}%");
         if (filters.MinYears.HasValue) AddParam(cmd, "@minYears", filters.MinYears.Value);
         AddParam(cmd, "@limit", Math.Clamp(filters.PageSize, 1, 100));
 
@@ -113,6 +116,9 @@ public sealed class SearchRepository(HireBridgeDbContext db) : ISearchRepository
         }
         return hits;
     }
+
+    /// <summary>Remove bytes nulos (0x00), rejeitados pelo PostgreSQL em colunas text (erro 22021).</summary>
+    private static string? CleanText(string? value) => value?.Replace("\0", string.Empty).Trim();
 
     private static void AddParam(System.Data.Common.DbCommand cmd, string name, object value)
     {
