@@ -8,14 +8,60 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
 env:
   DOTNET_VERSION: '10.0.x'
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
+  preflight:
+    name: Check deploy secrets
+    runs-on: ubuntu-latest
+    environment: production
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - name: Check required secrets
+        id: check
+        env:
+          PRODUCTION_DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+          RENDER_API_DEPLOY_HOOK: ${{ secrets.RENDER_API_DEPLOY_HOOK }}
+          RENDER_WORKER_DEPLOY_HOOK: ${{ secrets.RENDER_WORKER_DEPLOY_HOOK }}
+          RENDER_WEB_DEPLOY_HOOK: ${{ secrets.RENDER_WEB_DEPLOY_HOOK }}
+          PRODUCTION_API_URL: ${{ secrets.PRODUCTION_API_URL }}
+          PRODUCTION_WEB_URL: ${{ secrets.PRODUCTION_WEB_URL }}
+        run: |
+          missing=""
+          for name in PRODUCTION_DATABASE_URL RENDER_API_DEPLOY_HOOK RENDER_WORKER_DEPLOY_HOOK RENDER_WEB_DEPLOY_HOOK PRODUCTION_API_URL PRODUCTION_WEB_URL; do
+            if [ -z "${!name}" ]; then
+              missing="$missing $name"
+            fi
+          done
+
+          if [ -n "$missing" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Deploy ignorado: secrets de producao ausentes"
+              echo ""
+              echo "Configure no environment \`production\` (Settings > Environments > production > Environment secrets):"
+              echo ""
+              for name in $missing; do
+                echo "- \`$name\`"
+              done
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning title=Deploy ignorado::Secrets ausentes:$missing"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
   migrate:
     name: Migrate database
+    needs: preflight
+    if: needs.preflight.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     environment: production
     steps:
@@ -39,28 +85,32 @@ jobs:
 
   deploy-api:
     name: Deploy API
-    needs: migrate
+    needs: [preflight, migrate]
+    if: needs.preflight.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     steps:
-      - run: curl -X POST "${{ secrets.RENDER_API_DEPLOY_HOOK }}"
+      - run: curl -fsS -X POST "${{ secrets.RENDER_API_DEPLOY_HOOK }}"
 
   deploy-worker:
     name: Deploy Worker
-    needs: migrate
+    needs: [preflight, migrate]
+    if: needs.preflight.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     steps:
-      - run: curl -X POST "${{ secrets.RENDER_WORKER_DEPLOY_HOOK }}"
+      - run: curl -fsS -X POST "${{ secrets.RENDER_WORKER_DEPLOY_HOOK }}"
 
   deploy-web:
     name: Deploy Web
-    needs: migrate
+    needs: [preflight, migrate]
+    if: needs.preflight.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     steps:
-      - run: curl -X POST "${{ secrets.RENDER_WEB_DEPLOY_HOOK }}"
+      - run: curl -fsS -X POST "${{ secrets.RENDER_WEB_DEPLOY_HOOK }}"
 
   smoke:
     name: Smoke test
-    needs: [deploy-api, deploy-worker, deploy-web]
+    needs: [preflight, deploy-api, deploy-worker, deploy-web]
+    if: needs.preflight.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Wait for API
