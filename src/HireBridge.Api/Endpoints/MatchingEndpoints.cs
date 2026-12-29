@@ -17,7 +17,7 @@ public static class MatchingEndpoints
             int? page, int? pageSize, ISender sender, CancellationToken ct) =>
         {
             var filters = new CandidateSearchFilters(q, skills, city, minYears, availability,
-                Math.Max(1, page ?? 1), Math.Clamp(pageSize ?? 20, 1, 100));
+                Math.Clamp(page ?? 1, 1, 10_000), Math.Clamp(pageSize ?? 20, 1, 100));
             var result = await sender.Send(new SearchCandidatesQuery(filters), ct);
             return result.IsSuccess ? Results.Ok(new { data = result.Value.Items, meta = new { page = result.Value.Page, pageSize = result.Value.PageSize } }) : ToProblem(result.Error);
         }).RequireAuthorization();

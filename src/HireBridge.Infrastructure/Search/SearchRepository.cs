@@ -41,9 +41,10 @@ public sealed class SearchRepository(HireBridgeDbContext db) : ISearchRepository
         sql.Add("ORDER BY (CASE WHEN @hasQ THEN ts_rank(j.search_vector, websearch_to_tsquery('portuguese', @q)) ELSE 0 END " +
                 (hasVector ? "+ 0.4 * (1 - (j.embedding <=> @embedding::vector))" : "") +
                 ") DESC, j.published_at DESC");
-        var safePage = Math.Max(1, filters.Page);
+        var safePage = Math.Clamp(filters.Page, 1, 10_000);
         var safePageSize = Math.Clamp(filters.PageSize, 1, 100);
-        sql.Add($"LIMIT {safePageSize} OFFSET {(safePage - 1) * safePageSize}");
+        var offset = (long)(safePage - 1) * safePageSize;
+        sql.Add($"LIMIT {safePageSize} OFFSET {offset}");
 
         var conn = db.Database.GetDbConnection();
         await conn.OpenAsync(ct);

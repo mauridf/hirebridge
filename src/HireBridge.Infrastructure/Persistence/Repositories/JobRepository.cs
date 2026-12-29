@@ -43,9 +43,10 @@ public sealed class JobRepository(HireBridgeDbContext db) : IJobRepository
             ? query.OrderByDescending(j => EF.Property<object>(j, propertyName))
             : query.OrderBy(j => EF.Property<object>(j, propertyName));
 
-        var safePage = Math.Max(1, page);
+        var safePage = Math.Clamp(page, 1, 10_000);
         var safePageSize = Math.Clamp(pageSize, 1, 100);
-        return await query.Skip((safePage - 1) * safePageSize).Take(safePageSize).ToListAsync(ct);
+        var skip = (int)Math.Min((long)(safePage - 1) * safePageSize, int.MaxValue);
+        return await query.Skip(skip).Take(safePageSize).ToListAsync(ct);
     }
 
     public Task<int> CountByCompanyAsync(Guid companyId, string? status, string? q, CancellationToken ct = default)
@@ -105,8 +106,12 @@ public sealed class JobRepository(HireBridgeDbContext db) : IJobRepository
             _ => query.OrderByDescending(j => j.PublishedAt)
         };
 
-        var items = await query.Skip((filters.Page - 1) * filters.PageSize).Take(filters.PageSize).ToListAsync(ct);
-        return new PagedPublicJobs(items, filters.Page, filters.PageSize, total);
+        // Evita overflow de int em (page - 1) * pageSize (OFFSET negativo no PostgreSQL).
+        var safePage = Math.Clamp(filters.Page, 1, 10_000);
+        var safePageSize = Math.Clamp(filters.PageSize, 1, 100);
+        var skip = (int)Math.Min((long)(safePage - 1) * safePageSize, int.MaxValue);
+        var items = await query.Skip(skip).Take(safePageSize).ToListAsync(ct);
+        return new PagedPublicJobs(items, safePage, safePageSize, total);
     }
 
     public Task<Job?> GetBySlugAsync(string slug, CancellationToken ct = default)

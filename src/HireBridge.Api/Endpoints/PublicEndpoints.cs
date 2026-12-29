@@ -70,7 +70,8 @@ public static class PublicEndpoints
         // Autocomplete de cidades: endereços de empresas + localizações de vagas publicadas.
         pub.MapGet("/locations/autocomplete", async (string? q, HireBridgeDbContext db, CancellationToken ct) =>
         {
-            var term = q?.Trim() ?? "";
+            // Remove NUL (0x00): PostgreSQL rejeita o byte em comparações text (erro 22021).
+            var term = (q ?? string.Empty).Replace("\0", string.Empty).Trim();
             var pattern = $"%{term}%";
 
             var addressCities = await db.CompanyAddresses
