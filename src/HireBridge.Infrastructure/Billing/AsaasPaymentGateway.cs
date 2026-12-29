@@ -24,7 +24,7 @@ public sealed class AsaasPaymentGateway(HttpClient http, IConfiguration config, 
             email = request.CustomerEmail,
             externalReference = request.SubscriptionId.ToString(),
             billingType = request.PaymentMethod.ToUpperInvariant(),
-            value = 299.00m,
+            value = request.AmountCents > 0 ? request.AmountCents / 100m : 299.00m,
             cycle = request.BillingCycle.ToUpperInvariant(),
             description = $"HireBridge {request.PlanCode}"
         };

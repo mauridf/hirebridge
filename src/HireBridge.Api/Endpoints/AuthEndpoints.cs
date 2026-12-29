@@ -68,10 +68,11 @@ public static class AuthEndpoints
             return result.IsSuccess ? Results.NoContent() : ToProblem(result.Error);
         });
 
-        group.MapPost("/mfa/setup", async (Guid userId, ISender sender, CancellationToken ct) =>
+        group.MapPost("/mfa/setup", async (HttpContext ctx, ISender sender, CancellationToken ct) =>
         {
+            var userId = Guid.Parse(ctx.User.FindFirst("sub")!.Value);
             var result = await sender.Send(new EnableMfaCommand(userId), ct);
-            return result.IsSuccess ? Results.Ok(result.Value) : ToProblem(result.Error);
+            return result.IsSuccess ? Results.Ok(new { data = result.Value }) : ToProblem(result.Error);
         }).RequireAuthorization();
 
         group.MapPost("/mfa/verify", async (VerifyMfaCommand cmd, ISender sender, CancellationToken ct) =>

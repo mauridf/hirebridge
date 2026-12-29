@@ -5,7 +5,9 @@ using HireBridge.Application.Companies.Commands.UpdateCompany;
 using HireBridge.Application.Companies.Queries;
 using HireBridge.Domain.Common;
 using HireBridge.Domain.Companies.Enums;
+using HireBridge.Infrastructure.Persistence;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 
 namespace HireBridge.Api.Endpoints;
 
@@ -67,14 +69,40 @@ public static class CompanyEndpoints
                 : ToProblem(result.Error);
         });
 
-        group.MapPost("/{id:guid}/invitations", async (Guid id, InviteMemberRequest req, HttpContext ctx, ISender sender, CancellationToken ct) =>
+        group.MapPost("/{id:guid}/invitations", async (Guid id, InviteMemberRequest req, HttpContext ctx, ISender sender,
+            HireBridgeDbContext db, CancellationToken ct) =>
         {
             var userId = GetUserId(ctx);
             var role = Enum.Parse<CompanyRole>(req.Role, ignoreCase: true);
             var result = await sender.Send(new InviteMemberCommand(userId, id, req.Email, role), ct);
-            return result.IsSuccess
-                ? Results.Created($"/api/v1/companies/{id}/invitations/{result.Value.InvitationId}", new { data = result.Value })
-                : ToProblem(result.Error);
+            if (!result.IsSuccess) return ToProblem(result.Error);
+
+            var invitation = await db.CompanyInvitations.FirstOrDefaultAsync(i => i.Id == result.Value.InvitationId, ct);
+            var inviter = await db.Users.FirstOrDefaultAsync(u => u.Id == userId, ct);
+
+            if (invitation is null)
+                return Results.Created($"/api/v1/companies/{id}/invitations/{result.Value.InvitationId}", new { data = result.Value });
+
+            var status = invitation.Status == InvitationStatus.Pending && invitation.ExpiresAt < DateTime.UtcNow
+                ? "expired"
+                : invitation.Status.ToString().ToLowerInvariant();
+
+            return Results.Created($"/api/v1/companies/{id}/invitations/{invitation.Id}", new
+            {
+                data = new
+                {
+                    id = invitation.Id,
+                    email = invitation.Email,
+                    role = invitation.Role.ToString().ToLowerInvariant(),
+                    department = (string?)null,
+                    invitedByName = inviter?.FullName,
+                    invitedByEmail = inviter?.Email,
+                    status,
+                    expiresAt = invitation.ExpiresAt,
+                    createdAt = invitation.CreatedAt,
+                    acceptedAt = invitation.AcceptedAt
+                }
+            });
         });
 
         return app;

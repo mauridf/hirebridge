@@ -45,7 +45,7 @@ public static class AnalyticsEndpoints
         {
             var result = await sender.Send(new GetPlatformCockpitQuery(), ct);
             return result.IsSuccess ? Results.Ok(new { data = result.Value }) : ToProblem(result.Error);
-        }).WithTags("Admin").RequireAuthorization();
+        }).WithTags("Admin").RequireAuthorization("SuperAdmin");
 
         return app;
     }

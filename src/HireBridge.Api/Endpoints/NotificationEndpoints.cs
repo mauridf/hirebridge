@@ -36,11 +36,11 @@ public static class NotificationEndpoints
             return result.IsSuccess ? Results.NoContent() : ToProblem(result.Error);
         });
 
-        group.MapGet("/preferences", async (HttpContext ctx, ISender sender, CancellationToken ct) =>
+        group.MapGet("/preferences", async (HttpContext ctx, HireBridge.Application.Notify.Abstractions.INotificationPreferenceRepository preferences, CancellationToken ct) =>
         {
-            // Retorna preferências do usuário (via repositório)
-            var result = await sender.Send(new GetNotificationsQuery(GetUserId(ctx), 1, 1), ct);
-            return Results.Ok(new { data = Array.Empty<object>() });
+            var rows = await preferences.ListByUserAsync(GetUserId(ctx), ct);
+            var data = rows.Select(p => new { type = p.Type, inApp = p.InApp, email = p.Email, digest = p.Digest }).ToList();
+            return Results.Ok(new { data });
         });
 
         group.MapPut("/preferences", async (UpdateNotificationPreferencesRequest req, HttpContext ctx, ISender sender, CancellationToken ct) =>

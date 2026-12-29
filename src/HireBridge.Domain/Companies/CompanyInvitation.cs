@@ -52,4 +52,10 @@ public sealed class CompanyInvitation : Entity
     {
         Status = InvitationStatus.Revoked;
     }
+
+    public void Renew(DateTime expiresAt)
+    {
+        if (Status != InvitationStatus.Pending) return;
+        ExpiresAt = expiresAt;
+    }
 }

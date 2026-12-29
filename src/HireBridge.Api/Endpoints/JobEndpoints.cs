@@ -96,11 +96,7 @@ public static class JobEndpoints
             return result.IsSuccess ? Results.Created($"/api/v1/jobs/{result.Value.Id}", new { data = result.Value }) : ToProblem(result.Error);
         });
 
-        jobs.MapGet("/{id:guid}/stats", async (Guid id, HttpContext ctx, ISender sender, CancellationToken ct) =>
-        {
-            var result = await sender.Send(new GetJobStatsQuery(GetUserId(ctx), id), ct);
-            return result.IsSuccess ? Results.Ok(new { data = result.Value }) : ToProblem(result.Error);
-        });
+        // GET /api/v1/jobs/{id}/stats é mapeado em PipelineEndpoints (JobStatsDetail completo).
 
         jobs.MapPut("/{id:guid}/location", async (Guid id, SetJobLocationRequest req, HttpContext ctx, ISender sender, CancellationToken ct) =>
         {

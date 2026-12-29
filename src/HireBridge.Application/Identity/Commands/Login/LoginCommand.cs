@@ -16,7 +16,8 @@ public sealed record LoginResponse(
     int ExpiresIn,
     UserInfo User,
     bool RequiresMfa,
-    string? ChallengeId);
+    string? ChallengeId,
+    string? RefreshToken = null);
 
 public sealed record UserInfo(Guid Id, string FullName, string Email, bool IsSuperAdmin);
 
@@ -89,6 +90,7 @@ public sealed class LoginHandler(
             ExpiresIn: 900,
             User: new UserInfo(user.Id, user.FullName, user.Email, user.IsSuperAdmin),
             RequiresMfa: false,
-            ChallengeId: null));
+            ChallengeId: null,
+            RefreshToken: refreshToken));
     }
 }

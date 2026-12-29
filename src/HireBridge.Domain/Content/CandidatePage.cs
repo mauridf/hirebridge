@@ -54,4 +54,15 @@ public sealed class CandidatePage : AggregateRoot
         Status = CompanyPageStatus.Draft;
         UpdatedAt = DateTime.UtcNow;
     }
+
+    public void ChangeSlug(string slug)
+    {
+        Slug = slug.Trim().ToLowerInvariant();
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void IncrementViews()
+    {
+        ViewsCount++;
+    }
 }

@@ -94,6 +94,18 @@ public sealed class HireBridgeDbContext(
     public DbSet<LgpdRequest> LgpdRequests => Set<LgpdRequest>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
+    // Integrations
+    public DbSet<HireBridge.Domain.Integrations.IntegrationConnection> IntegrationConnections => Set<HireBridge.Domain.Integrations.IntegrationConnection>();
+    public DbSet<HireBridge.Domain.Integrations.CompanyApiKey> CompanyApiKeys => Set<HireBridge.Domain.Integrations.CompanyApiKey>();
+    public DbSet<HireBridge.Domain.Integrations.Webhook> Webhooks => Set<HireBridge.Domain.Integrations.Webhook>();
+    public DbSet<HireBridge.Domain.Integrations.WebhookDelivery> WebhookDeliveries => Set<HireBridge.Domain.Integrations.WebhookDelivery>();
+
+    // Billing extras
+    public DbSet<CompanyFiscalData> CompanyFiscalData => Set<CompanyFiscalData>();
+
+    // Analytics extras
+    public DbSet<AnalyticsExport> AnalyticsExports => Set<AnalyticsExport>();
+
     // Notify
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();

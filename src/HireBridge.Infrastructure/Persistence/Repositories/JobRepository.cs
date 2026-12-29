@@ -12,7 +12,13 @@ public sealed class JobRepository(HireBridgeDbContext db) : IJobRepository
         => db.Jobs.FirstOrDefaultAsync(j => j.Id == id && j.DeletedAt == null, ct);
 
     public Task<Job?> GetByIdWithDetailsAsync(Guid id, CancellationToken ct = default)
-        => db.Jobs.FirstOrDefaultAsync(j => j.Id == id && j.DeletedAt == null, ct);
+        => db.Jobs
+            .Include(j => j.Locations)
+            .Include(j => j.Skills)
+            .Include(j => j.Benefits)
+            .Include(j => j.ScreeningQuestions)
+            .Include(j => j.Stages)
+            .FirstOrDefaultAsync(j => j.Id == id && j.DeletedAt == null, ct);
 
     public Task<bool> SlugExistsAsync(Guid companyId, string slug, CancellationToken ct = default)
         => db.Jobs.AnyAsync(j => j.CompanyId == companyId && j.Slug == slug.ToLowerInvariant(), ct);

@@ -41,6 +41,6 @@ public sealed class VerifyMfaHandler(
         return Result.Success(new LoginResponse(
             accessToken, 900,
             new UserInfo(user.Id, user.FullName, user.Email, user.IsSuperAdmin),
-            false, null));
+            false, null, refreshToken));
     }
 }

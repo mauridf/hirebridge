@@ -12,16 +12,7 @@ public static class MatchingEndpoints
     {
         var search = app.MapGroup("/api/v1/search").WithTags("Search");
 
-        search.MapGet("/jobs", async (string? q, string? city, string? workModel, string? contractType,
-            int? salaryMin, bool? isPcd, int? page, int? pageSize, string? sort,
-            ISender sender, CancellationToken ct) =>
-        {
-            var filters = new JobSearchFilters(q, city, workModel, contractType, salaryMin, isPcd,
-                page ?? 1, Math.Clamp(pageSize ?? 20, 1, 100), sort ?? "recent");
-            var result = await sender.Send(new SearchJobsQuery(filters), ct);
-            return result.IsSuccess ? Results.Ok(new { data = result.Value.Items, meta = new { page = result.Value.Page, pageSize = result.Value.PageSize, total = result.Value.Total } }) : ToProblem(result.Error);
-        });
-
+        // GET /api/v1/search/jobs é mapeado apenas em SearchEndpoints (evita rota duplicada).
         search.MapGet("/candidates", async (string? q, string[]? skills, string? city, int? minYears, string? availability,
             int? page, int? pageSize, ISender sender, CancellationToken ct) =>
         {
