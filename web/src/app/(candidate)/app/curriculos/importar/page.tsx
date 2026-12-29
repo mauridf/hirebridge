@@ -4,42 +4,150 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ArrowLeft, UploadCloud, FileCheck2 } from "lucide-react";
+import { ArrowLeft, FileText, Info, UploadCloud, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ApiException } from "@/lib/api";
+import {
+  getProfile,
+  getMe,
+  createResume,
+  type CandidateProfile,
+} from "@/lib/candidate-api";
 
-const BLOCKS = [
-  { id: "contact", title: "Resumo profissional e contato", badge: "100% reconhecido", badgeClass: "bg-light-primary-container text-light-on-primary-container", detail: "Ana Paula Souza · São Paulo, SP · github.com/anasouza-dev" },
-  { id: "experience", title: "Experiências profissionais (3 cargos)", badge: "NuvemPay, Studio Vértice, FinTech Brasil", badgeClass: "bg-success-bg text-light-on-surface", detail: "Datas, empresas e descrições de entregas preservadas." },
-  { id: "education", title: "Formação e certificações (4 itens)", badge: "USP, FIAP, AZ-204, AWS", badgeClass: "bg-success-bg text-light-on-surface", detail: "Inclui anos de conclusão e códigos de credencial." },
-  { id: "skills", title: "Skills e idiomas (9 itens)", badge: "2 novas skills detectadas", badgeClass: "bg-info-bg text-light-on-surface", detail: "C#, .NET 8, SQL Server, RabbitMQ, Docker, Redis, OpenTelemetry, Inglês C1." },
-];
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+const ACCEPTED_EXTENSIONS = [".pdf", ".docx"];
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function buildContentFromProfile(
+  profile: CandidateProfile,
+  header: { fullName: string; email?: string; phone?: string }
+): string {
+  return JSON.stringify({
+    header: {
+      fullName: header.fullName,
+      headline: profile.headline ?? "",
+      email: header.email ?? "",
+      phone: header.phone ?? "",
+      city: profile.city ?? "",
+      state: profile.state ?? "",
+      linkedinUrl: profile.linkedinUrl ?? "",
+      githubUrl: profile.githubUrl ?? "",
+      portfolioUrl: profile.portfolioUrl ?? "",
+    },
+    summary: profile.summary ?? "",
+    experiences: profile.experiences,
+    education: profile.education,
+    skills: profile.skills,
+    languages: profile.languages,
+    certifications: profile.certifications,
+    projects: profile.projects,
+  });
+}
 
 export default function ImportarCurriculoPage() {
   const router = useRouter();
-  const [fileName, setFileName] = React.useState("Ana_Souza_Backend_DotNet_2026.pdf");
-  const [selected, setSelected] = React.useState<string[]>(BLOCKS.map((b) => b.id));
+  const inputRef = React.useRef<HTMLInputElement | null>(null);
+
+  const [profile, setProfile] = React.useState<CandidateProfile | null>(null);
+  const [fullName, setFullName] = React.useState("");
+  const [accountEmail, setAccountEmail] = React.useState("");
+  const [accountPhone, setAccountPhone] = React.useState("");
+  const [loadingProfile, setLoadingProfile] = React.useState(true);
+  const [profileError, setProfileError] = React.useState<string | null>(null);
+
+  const [file, setFile] = React.useState<File | null>(null);
+  const [fileError, setFileError] = React.useState<string | null>(null);
   const [saving, setSaving] = React.useState(false);
 
-  function toggle(id: string) {
-    setSelected((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
-  }
-
-  function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (file) {
-      setFileName(file.name);
-      toast.success("Arquivo carregado. Extração simulada concluída.");
+  async function loadProfile() {
+    setLoadingProfile(true);
+    setProfileError(null);
+    const [profileResult, meResult] = await Promise.allSettled([getProfile(), getMe()]);
+    if (meResult.status === "fulfilled") {
+      setFullName(meResult.value.fullName);
+      setAccountEmail(meResult.value.email ?? "");
+      setAccountPhone(meResult.value.phoneE164 ?? "");
     }
+    if (profileResult.status === "fulfilled") {
+      setProfile(profileResult.value);
+    } else {
+      setProfile(null);
+      setProfileError(
+        "Não foi possível carregar seu perfil. Complete seus dados em Meu perfil antes de criar um currículo a partir dele."
+      );
+    }
+    setLoadingProfile(false);
   }
 
-  async function handleConfirm() {
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void loadProfile();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setFileError(null);
+    const selected = e.target.files?.[0] ?? null;
+    if (!selected) {
+      setFile(null);
+      return;
+    }
+    const lower = selected.name.toLowerCase();
+    if (!ACCEPTED_EXTENSIONS.some((ext) => lower.endsWith(ext))) {
+      setFile(null);
+      setFileError("Formato não aceito. Envie um arquivo PDF ou DOCX.");
+      return;
+    }
+    if (selected.size > MAX_FILE_SIZE) {
+      setFile(null);
+      setFileError(`Arquivo muito grande (${formatBytes(selected.size)}). O limite é de 5 MB.`);
+      return;
+    }
+    if (selected.size === 0) {
+      setFile(null);
+      setFileError("O arquivo selecionado está vazio.");
+      return;
+    }
+    setFile(selected);
+  }
+
+  function clearFile() {
+    setFile(null);
+    setFileError(null);
+    if (inputRef.current) inputRef.current.value = "";
+  }
+
+  async function handleCreateFromProfile() {
+    if (!profile) {
+      setProfileError(
+        "Não foi possível carregar seu perfil. Complete seus dados em Meu perfil antes de criar um currículo a partir dele."
+      );
+      toast.error("Perfil indisponível para gerar o currículo.");
+      return;
+    }
     setSaving(true);
     try {
-      // O backend de importação (parse PDF/DOCX) será implementado na E12/E17.
-      toast.success("Importação confirmada. Os dados serão mesclados ao seu perfil.");
-      router.push("/app/curriculos");
-    } catch {
-      toast.error("Não foi possível confirmar a importação.");
+      const baseName = file ? file.name.replace(/\.(pdf|docx)$/i, "") : "Currículo do meu perfil";
+      const id = await createResume({
+        name: baseName,
+        template: "classic",
+        contentJson: buildContentFromProfile(profile, {
+          fullName,
+          email: accountEmail,
+          phone: accountPhone,
+        }),
+      });
+      toast.success("Currículo criado a partir do seu perfil.");
+      router.push(`/app/curriculos/${id}/editor`);
+    } catch (err) {
+      const detail = err instanceof ApiException ? err.error.detail ?? err.error.title : null;
+      toast.error(detail ?? "Não foi possível criar o currículo.");
     } finally {
       setSaving(false);
     }
@@ -48,73 +156,149 @@ export default function ImportarCurriculoPage() {
   return (
     <div className="flex flex-col gap-gutter-lg">
       <div className="flex items-center gap-3">
-        <Link href="/app/curriculos" className="inline-flex h-9 w-9 items-center justify-center rounded border border-light-outline text-light-on-surface hover:bg-light-surface-container" aria-label="Voltar">
+        <Link
+          href="/app/curriculos"
+          className="inline-flex h-9 w-9 items-center justify-center rounded border border-light-outline text-light-on-surface hover:bg-light-surface-container"
+          aria-label="Voltar"
+        >
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <h2 className="font-headline text-headline-sm text-navy-900">Importar currículo (PDF ou DOCX)</h2>
       </div>
 
-      <section className="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface p-gutter-lg">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 className="font-headline text-headline-sm text-navy-900">1. Envio do arquivo</h3>
-            <p className="font-body text-body-md text-light-on-surface-variant">Aceitamos PDF ou DOCX com até 5 MB. Os dados extraídos ficam disponíveis para revisão antes de salvar.</p>
-          </div>
-          <span className="rounded-full bg-success-bg px-3 py-1 font-label text-label-sm text-light-on-surface">Leitura concluída</span>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-md border-2 border-dashed border-bridge-500 bg-light-surface-container-low p-6">
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded bg-light-primary-container text-light-on-primary-container">
-              <FileCheck2 className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="font-mono text-mono-md text-navy-900">{fileName}</p>
-              <p className="font-body text-body-sm tabular-nums text-light-on-surface-variant">412 KB · 2 páginas · Extraído em 2,1s</p>
-            </div>
-          </div>
-          <label className="cursor-pointer rounded border border-light-outline bg-light-surface px-4 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container">
-            <UploadCloud className="mr-1 inline h-4 w-4" /> Trocar arquivo
-            <input type="file" accept=".pdf,.docx" className="hidden" onChange={handleFile} />
-          </label>
+      <section className="flex items-start gap-3 rounded-md border border-info bg-info-bg/40 p-gutter-lg">
+        <Info className="mt-0.5 h-5 w-5 shrink-0 text-light-on-surface" />
+        <div className="flex flex-col gap-1">
+          <h3 className="font-title text-title-md text-navy-900">Extração automática ainda não disponível</h3>
+          <p className="font-body text-body-md text-light-on-surface">
+            Nesta versão não conseguimos ler automaticamente o conteúdo de arquivos PDF ou DOCX. Você pode
+            selecionar seu arquivo para conferir o formato e o tamanho, mas o currículo será criado a partir dos
+            dados do seu perfil HireBridge — depois você pode ajustar título e resumo no editor.
+          </p>
         </div>
       </section>
 
-      <form onSubmit={(e) => { e.preventDefault(); handleConfirm(); }} className="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface p-gutter-lg">
+      <section className="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface p-gutter-lg">
         <div>
-          <h3 className="font-headline text-headline-sm text-navy-900">2. Revise os blocos extraídos</h3>
-          <p className="font-body text-body-md text-light-on-surface-variant">Marque quais seções deseja importar para o seu perfil e criar uma nova versão de currículo.</p>
+          <h3 className="font-headline text-headline-sm text-navy-900">1. Envio do arquivo (opcional)</h3>
+          <p className="font-body text-body-md text-light-on-surface-variant">
+            Aceitamos PDF ou DOCX com até 5 MB. O arquivo fica apenas como referência do nome do currículo.
+          </p>
         </div>
 
-        <div className="flex flex-col gap-3">
-          {BLOCKS.map((b) => (
-            <label key={b.id} className="flex cursor-pointer items-start gap-3 rounded border border-light-outline-variant p-4 hover:bg-light-surface-container-low">
-              <input
-                type="checkbox"
-                checked={selected.includes(b.id)}
-                onChange={() => toggle(b.id)}
-                className="mt-0.5 rounded border-light-outline text-bridge-700"
-              />
-              <div className="flex flex-1 flex-col gap-1">
-                <div className="flex items-center justify-between">
-                  <span className="font-title text-title-md text-navy-900">{b.title}</span>
-                  <span className={`rounded-full px-2.5 py-0.5 font-label text-label-sm ${b.badgeClass}`}>{b.badge}</span>
-                </div>
-                <p className="font-body text-body-sm text-light-on-surface-variant">{b.detail}</p>
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-md border-2 border-dashed border-bridge-500 bg-light-surface-container-low p-6">
+          {file ? (
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded bg-light-primary-container text-light-on-primary-container">
+                <FileText className="h-5 w-5" />
               </div>
+              <div>
+                <p className="font-mono text-mono-md text-navy-900">{file.name}</p>
+                <p className="font-body text-body-sm tabular-nums text-light-on-surface-variant">
+                  {formatBytes(file.size)} · arquivo validado localmente (não enviado)
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded bg-light-surface-container text-light-on-surface-variant">
+                <UploadCloud className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="font-body text-body-md text-light-on-surface">Nenhum arquivo selecionado</p>
+                <p className="font-body text-body-sm text-light-on-surface-variant">PDF ou DOCX, até 5 MB</p>
+              </div>
+            </div>
+          )}
+          <div className="flex items-center gap-2">
+            {file && (
+              <Button type="button" variant="ghost" size="sm" onClick={clearFile} aria-label="Remover arquivo selecionado">
+                <X className="h-4 w-4" /> Remover
+              </Button>
+            )}
+            <label className="cursor-pointer rounded border border-light-outline bg-light-surface px-4 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container">
+              <UploadCloud className="mr-1 inline h-4 w-4" />
+              {file ? "Trocar arquivo" : "Selecionar arquivo"}
+              <input
+                ref={inputRef}
+                type="file"
+                accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                className="sr-only"
+                onChange={handleFileChange}
+              />
             </label>
-          ))}
+          </div>
+        </div>
+        {fileError && (
+          <p role="alert" className="font-body text-body-sm text-danger">
+            {fileError}
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            disabled
+            title="Extração automática de PDF/DOCX disponível em breve"
+          >
+            Extrair dados do arquivo (em breve)
+          </Button>
+          <p className="font-body text-body-sm text-light-on-surface-variant">
+            {file
+              ? "A extração automática deste arquivo ainda não está disponível nesta versão."
+              : "Selecione um arquivo para validar o formato."}
+          </p>
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface p-gutter-lg">
+        <div>
+          <h3 className="font-headline text-headline-sm text-navy-900">2. Criar currículo a partir do meu perfil</h3>
+          <p className="font-body text-body-md text-light-on-surface-variant">
+            Geramos um currículo com os dados do seu perfil HireBridge (título, resumo, experiências, formação,
+            skills, idiomas e certificações). Você poderá revisar e editar tudo no editor antes de baixar.
+          </p>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-2">
-          <Link href="/app/curriculos" className="rounded border border-light-outline bg-light-surface px-4 py-2.5 font-label text-label-lg text-light-on-surface hover:bg-light-surface-container">
+        {loadingProfile && (
+          <p className="font-body text-body-sm text-light-on-surface-variant">Carregando seu perfil...</p>
+        )}
+
+        {!loadingProfile && profileError && (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded border border-danger bg-danger-bg/20 p-3">
+            <p className="font-body text-body-sm text-light-on-surface">{profileError}</p>
+            <div className="flex items-center gap-2">
+              <Button type="button" variant="outline" size="sm" onClick={() => void loadProfile()}>
+                Tentar novamente
+              </Button>
+              <Link href="/app/perfil" className="font-label text-label-md text-bridge-700 hover:underline">
+                Ir para Meu perfil
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {!loadingProfile && profile && (
+          <p className="rounded border border-light-outline-variant bg-light-surface-container-low p-3 font-body text-body-sm text-light-on-surface-variant">
+            Perfil <strong className="text-light-on-surface">{profile.completeness}% completo</strong> ·{" "}
+            {profile.experiences.length} experiência{profile.experiences.length === 1 ? "" : "s"} ·{" "}
+            {profile.education.length} formação{profile.education.length === 1 ? "" : "ões"} ·{" "}
+            {profile.skills.length} skill{profile.skills.length === 1 ? "" : "s"}
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
+          <Link
+            href="/app/curriculos"
+            className="rounded border border-light-outline bg-light-surface px-4 py-2.5 font-label text-label-lg text-light-on-surface hover:bg-light-surface-container"
+          >
             Cancelar
           </Link>
-          <Button type="submit" disabled={saving || selected.length === 0}>
-            {saving ? "Importando..." : "Confirmar importação"}
+          <Button type="button" onClick={handleCreateFromProfile} disabled={saving || loadingProfile || !profile}>
+            {saving ? "Criando currículo..." : "Criar currículo a partir do meu perfil"}
           </Button>
         </div>
-      </form>
+      </section>
     </div>
   );
 }

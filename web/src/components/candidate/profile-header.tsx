@@ -16,6 +16,7 @@ const TABS = [
   { href: "/app/perfil/formacao", label: "Formação" },
   { href: "/app/perfil/skills", label: "Skills e idiomas" },
   { href: "/app/perfil/preferencias", label: "Preferências de vaga" },
+  { href: "/app/perfil/privacidade", label: "Privacidade" },
 ];
 
 function initials(name: string) {

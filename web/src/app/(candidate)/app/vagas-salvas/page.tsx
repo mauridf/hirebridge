@@ -28,6 +28,7 @@ function daysUntil(date?: string): number | null {
 export default function VagasSalvasPage() {
   const [items, setItems] = React.useState<SavedJobItem[]>([]);
   const [loading, setLoading] = React.useState(true);
+  const [loadError, setLoadError] = React.useState<string | null>(null);
   const [sort, setSort] = React.useState("match");
 
   const sorted = React.useMemo(() => {
@@ -40,11 +41,12 @@ export default function VagasSalvasPage() {
 
   async function load() {
     setLoading(true);
+    setLoadError(null);
     try {
       const list = await listSavedJobs();
       setItems(list);
     } catch {
-      setItems([]);
+      setLoadError("Não foi possível carregar as vagas salvas.");
     } finally {
       setLoading(false);
     }
@@ -55,9 +57,12 @@ export default function VagasSalvasPage() {
     (async () => {
       try {
         const list = await listSavedJobs();
-        if (!cancelled) setItems(list);
+        if (!cancelled) {
+          setItems(list);
+          setLoadError(null);
+        }
       } catch {
-        if (!cancelled) setItems([]);
+        if (!cancelled) setLoadError("Não foi possível carregar as vagas salvas.");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -115,7 +120,20 @@ export default function VagasSalvasPage() {
 
       {loading && <p className="font-body text-body-sm text-light-on-surface-variant">Carregando vagas salvas...</p>}
 
-      {!loading && items.length === 0 && (
+      {!loading && loadError && (
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-danger bg-light-surface p-gutter-lg">
+          <p className="font-body text-body-md text-light-on-surface">{loadError}</p>
+          <button
+            type="button"
+            onClick={() => void load()}
+            className="rounded border border-light-outline bg-light-surface px-4 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container"
+          >
+            Tentar novamente
+          </button>
+        </section>
+      )}
+
+      {!loading && !loadError && items.length === 0 && (
         <section className="rounded-md border border-light-outline-variant bg-light-surface p-gutter-lg">
           <p className="font-body text-body-md text-light-on-surface-variant">
             Nenhuma vaga salva ainda. Explore as vagas recomendadas e salve as que te interessarem.
@@ -123,7 +141,7 @@ export default function VagasSalvasPage() {
         </section>
       )}
 
-      {!loading && items.length > 0 && (
+      {!loading && !loadError && items.length > 0 && (
         <section className="flex flex-col gap-gutter-md">
           {sorted.map((job) => {
             const days = daysUntil(job.expiresAt);
@@ -161,7 +179,7 @@ export default function VagasSalvasPage() {
                     <BookmarkX className="h-4 w-4" />
                   </button>
                   <Link
-                    href={`/vagas/${job.companySlug}`}
+                    href={`/vagas/${job.jobSlug ?? job.jobId ?? job.id}`}
                     className="rounded bg-bridge-700 px-4 py-2.5 font-label text-label-md text-dark-on-surface transition-colors hover:bg-navy-900"
                   >
                     Candidatar-se

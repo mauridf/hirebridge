@@ -77,9 +77,17 @@ export default function PropostasPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-gutter-sm border-t border-light-outline-variant pt-3">
-            <button type="button" className="inline-flex items-center gap-1.5 rounded border border-light-outline bg-light-surface px-4 py-2 font-label text-label-md text-navy-900 hover:bg-light-surface-container">
-              <Download className="h-4 w-4" /> Baixar PDF
-            </button>
+            <span className="inline-flex">
+              <button
+                type="button"
+                disabled
+                title="Disponível após a contratação"
+                aria-label="Baixar PDF da proposta (disponível após a contratação)"
+                className="inline-flex cursor-not-allowed items-center gap-1.5 rounded border border-light-outline bg-light-surface px-4 py-2 font-label text-label-md text-light-on-surface-variant opacity-60"
+              >
+                <Download className="h-4 w-4" /> Baixar PDF
+              </button>
+            </span>
             <Link href={`/app/propostas/${o.id}`} className="rounded bg-light-primary px-5 py-2 font-label text-label-md text-light-on-primary hover:bg-bridge-600">
               Revisar e responder
             </Link>
