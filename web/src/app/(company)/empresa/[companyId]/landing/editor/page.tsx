@@ -21,8 +21,9 @@ import {
   unpublishCompanyPage,
   getCompany,
   getPublicCompanyPage,
-  loadLandingBlockConfig,
-  saveLandingBlockConfig,
+  isLandingSectionEnabled,
+  withLandingSection,
+  LANDING_TALENT_POOL_SECTION,
   type CompanyPageDetail,
   type CompanyDetail,
   type PublicCompanyPage,
@@ -45,6 +46,8 @@ export default function EditorLandingPage() {
   const [benefits, setBenefits] = React.useState<string[]>([]);
   const [seoTitle, setSeoTitle] = React.useState("");
   const [seoDescription, setSeoDescription] = React.useState("");
+  const [themeColor, setThemeColor] = React.useState("");
+  const [themeJsonRaw, setThemeJsonRaw] = React.useState("{}");
   const [showTalentPoolAndMap, setShowTalentPoolAndMap] = React.useState(true);
 
   React.useEffect(() => {
@@ -73,8 +76,16 @@ export default function EditorLandingPage() {
         } catch {
           // ignore
         }
-        const cfg = loadLandingBlockConfig(params.companyId);
-        setShowTalentPoolAndMap(cfg.showTalentPoolAndMap);
+        try {
+          const theme = JSON.parse(p.themeJson || "{}");
+          setThemeJsonRaw(p.themeJson || "{}");
+          setThemeColor(typeof theme.primaryColor === "string" ? theme.primaryColor : "");
+        } catch {
+          setThemeJsonRaw(p.themeJson || "{}");
+        }
+        setShowTalentPoolAndMap(
+          isLandingSectionEnabled(p.sectionsJson, LANDING_TALENT_POOL_SECTION, true)
+        );
 
         // Preview ao vivo: busca dados públicos (se a página já foi publicada)
         if (p.slug && p.status === "published") {
@@ -97,15 +108,34 @@ export default function EditorLandingPage() {
     e?.preventDefault();
     setSaving(true);
     try {
-      await upsertCompanyPage(params.companyId, {
+      let baseTheme: Record<string, unknown> = {};
+      try {
+        const parsed = JSON.parse(themeJsonRaw || "{}");
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          baseTheme = parsed as Record<string, unknown>;
+        }
+      } catch {
+        baseTheme = {};
+      }
+      const nextTheme = themeColor.trim()
+        ? { ...baseTheme, primaryColor: themeColor.trim() }
+        : baseTheme;
+      const saved = await upsertCompanyPage(params.companyId, {
         headline,
         subheadline,
         about,
         culture,
         benefitsJson: JSON.stringify(benefits),
+        sectionsJson: withLandingSection(
+          page?.sectionsJson,
+          LANDING_TALENT_POOL_SECTION,
+          showTalentPoolAndMap
+        ),
         seoJson: JSON.stringify({ title: seoTitle, description: seoDescription }),
+        themeJson: JSON.stringify(nextTheme),
       });
-      saveLandingBlockConfig(params.companyId, { showTalentPoolAndMap });
+      setPage(saved);
+      setThemeJsonRaw(saved.themeJson ?? JSON.stringify(nextTheme));
       toast.success("Landing page salva.");
     } catch {
       toast.error("Não foi possível salvar.");
@@ -119,6 +149,7 @@ export default function EditorLandingPage() {
     try {
       await publishCompanyPage(params.companyId);
       toast.success("Landing page publicada!");
+      setPage((prev) => (prev ? { ...prev, status: "published" } : prev));
       // Atualiza o preview ao vivo
       if (page?.slug) {
         try {
@@ -140,6 +171,7 @@ export default function EditorLandingPage() {
     try {
       await unpublishCompanyPage(params.companyId);
       toast.success("Landing page despublicada.");
+      setPage((prev) => (prev ? { ...prev, status: "draft" } : prev));
     } catch {
       toast.error("Não foi possível despublicar.");
     } finally {
@@ -188,6 +220,7 @@ export default function EditorLandingPage() {
 
         {/* Barra de status + URL + publicar */}
         <LandingStatusBar
+          companyId={params.companyId}
           slug={page?.slug}
           status={page?.status ?? "draft"}
           publicUrl={publicUrl}
@@ -278,7 +311,31 @@ export default function EditorLandingPage() {
             </LandingBlockSection>
 
             {/* SEO */}
-            <LandingBlockSection number={5} title="SEO" badge="Opcional">
+            <LandingBlockSection number={5} title="Tema" badge="Opcional">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="themeColor">Cor primária da página</Label>
+                <div className="flex items-center gap-2">
+                  <input
+                    id="themeColor"
+                    type="color"
+                    value={/^#[0-9a-fA-F]{6}$/.test(themeColor) ? themeColor : "#00A6A6"}
+                    onChange={(e) => setThemeColor(e.target.value)}
+                    disabled={saving}
+                    className="h-8 w-12 cursor-pointer rounded border border-light-outline bg-light-surface"
+                  />
+                  <Input
+                    aria-label="Valor hexadecimal da cor primária da página"
+                    value={themeColor}
+                    onChange={(e) => setThemeColor(e.target.value)}
+                    placeholder="#00A6A6"
+                    disabled={saving}
+                    className="max-w-40 font-mono"
+                  />
+                </div>
+              </div>
+            </LandingBlockSection>
+
+            <LandingBlockSection number={6} title="SEO" badge="Opcional">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="seoTitle">Título (SEO)</Label>
                 <Input

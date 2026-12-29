@@ -8,6 +8,7 @@ import { CompanyLayout } from "@/components/company/company-layout";
 import {
   getCompanyDashboard,
   listCompanyJobs,
+  applicationStatusLabel,
   type CompanyDashboard,
   type JobListItem,
 } from "@/lib/company-api";
@@ -41,12 +42,26 @@ export default function EmpresaInicioPage() {
         <p className="font-body text-body-sm text-light-on-surface-variant">Carregando dashboard...</p>
       ) : (
         <div className="flex flex-col gap-gutter-lg">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="font-body text-body-md text-light-on-surface-variant">
+              Visão geral do recrutamento dos últimos 30 dias.
+            </p>
+            <Link
+              href={`/empresa/${params.companyId}/vagas/nova`}
+              className="inline-flex items-center gap-1.5 rounded bg-light-primary px-4 py-2 font-label text-label-md text-light-on-primary hover:bg-bridge-600"
+            >
+              + Nova vaga
+            </Link>
+          </div>
+
           {/* 4 KPIs */}
           <section className="grid grid-cols-1 items-stretch gap-gutter-md sm:grid-cols-2 lg:grid-cols-4">
             <article className="flex flex-col gap-2 rounded-md border border-light-outline-variant bg-light-surface p-5">
               <span className="font-label text-label-md text-light-on-surface-variant">Vagas ativas</span>
               <p className="font-headline text-headline-lg tabular-nums text-navy-900">{dashboard.jobs.active}</p>
-              <span className="font-body text-body-sm text-bridge-700">Landing page publicada</span>
+              <Link href={`/empresa/${params.companyId}/vagas`} className="font-body text-body-sm text-bridge-700 hover:underline">
+                Gerenciar vagas
+              </Link>
             </article>
             <article className="flex flex-col gap-2 rounded-md border border-light-outline-variant bg-light-surface p-5">
               <span className="font-label text-label-md text-light-on-surface-variant">Novas candidaturas</span>
@@ -83,7 +98,7 @@ export default function EmpresaInicioPage() {
                 {dashboard.funnel.map((f) => (
                   <div key={f.stage} className="flex flex-col gap-1">
                     <div className="flex justify-between font-body text-body-sm">
-                      <span className="text-light-on-surface">{f.stage}</span>
+                      <span className="text-light-on-surface">{applicationStatusLabel(f.stage)}</span>
                       <span className="font-label text-label-sm tabular-nums text-navy-900">{f.count} ({f.conversion}%)</span>
                     </div>
                     <div className="h-2.5 w-full rounded-full bg-light-surface-container">

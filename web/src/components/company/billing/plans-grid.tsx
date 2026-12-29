@@ -59,15 +59,29 @@ export function PlansGrid({
     );
   }
 
+  const currentPlan = plans.find((p) => p.code === currentSubscription?.planCode) ?? null;
+
+  function actionLabel(plan: PlanItem, isCurrent: boolean): string {
+    if (isCurrent) return "Assinatura ativa";
+    if (!currentPlan) return `Trocar para ${plan.name}`;
+    if (plan.priceMonthlyCents > currentPlan.priceMonthlyCents) {
+      return `Fazer upgrade para ${plan.name}`;
+    }
+    if (plan.priceMonthlyCents < currentPlan.priceMonthlyCents) {
+      return `Fazer downgrade para ${plan.name}`;
+    }
+    return `Trocar para ${plan.name}`;
+  }
+
   return (
     <section className="grid grid-cols-1 items-stretch gap-gutter-md md:grid-cols-4">
       {plans.map((plan) => {
         const isCurrent = plan.code === currentSubscription?.planCode;
         const isRecommended = plan.recommended && !isCurrent;
-        const priceCents =
-          billingCycle === "annual" && plan.priceAnnualCents
-            ? plan.priceAnnualCents
-            : plan.priceMonthlyCents;
+        const isAnnual = billingCycle === "annual" && Boolean(plan.priceAnnualCents);
+        const priceCents = isAnnual
+          ? (plan.priceAnnualCents as number)
+          : plan.priceMonthlyCents;
         const busy = busyCode === plan.code;
 
         return (
@@ -121,10 +135,20 @@ export function PlansGrid({
                       isRecommended ? "text-dark-on-surface-variant" : "text-light-on-surface-variant"
                     )}
                   >
-                    /mês
+                    /{isAnnual ? "ano" : "mês"}
                   </span>
                 )}
               </div>
+              {isAnnual && plan.priceMonthlyCents > 0 && (
+                <p
+                  className={cn(
+                    "font-body text-body-sm tabular-nums",
+                    isRecommended ? "text-dark-on-surface-variant" : "text-light-on-surface-variant"
+                  )}
+                >
+                  Equivale a {planPriceLabel(Math.round(priceCents / 12))}/mês
+                </p>
+              )}
 
               <p
                 className={cn(
@@ -156,11 +180,7 @@ export function PlansGrid({
               onClick={() => handleSelect(plan)}
               className="w-full"
             >
-              {isCurrent
-                ? "Assinatura ativa"
-                : busy
-                  ? "Processando..."
-                  : `Fazer upgrade para ${plan.name}`}
+              {busy ? "Processando..." : actionLabel(plan, isCurrent)}
             </Button>
           </article>
         );

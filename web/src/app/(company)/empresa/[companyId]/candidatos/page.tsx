@@ -1,9 +1,8 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Download, Search, UserPlus } from "lucide-react";
+import { Download, Search } from "lucide-react";
 import { CompanyLayout } from "@/components/company/company-layout";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -14,6 +13,29 @@ export default function BancoTalentosPage() {
   const [items, setItems] = React.useState<TalentPoolItem[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [q, setQ] = React.useState("");
+
+  function exportCsv() {
+    if (items.length === 0) return;
+    const header = ["Nome", "Headline", "Tags", "Expira em", "Notas"];
+    const escape = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    const rows = items.map((t) => [
+      t.candidateName,
+      t.headline ?? "",
+      t.tags.join("; "),
+      new Date(t.expiresAt).toLocaleDateString("pt-BR"),
+      t.notes ?? "",
+    ].map(escape).join(","));
+    const csv = [header.map(escape).join(","), ...rows].join("\r\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "banco-de-talentos.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
 
   React.useEffect(() => {
     let active = true;
@@ -45,8 +67,9 @@ export default function BancoTalentosPage() {
             </p>
           </div>
           <div className="flex items-center gap-gutter-sm">
-            <Button type="button" variant="outline"><Download className="h-4 w-4" /> Exportar CSV</Button>
-            <Button type="button"><UserPlus className="h-4 w-4" /> Adicionar talento</Button>
+            <Button type="button" variant="outline" onClick={exportCsv} disabled={items.length === 0}>
+              <Download className="h-4 w-4" /> Exportar CSV
+            </Button>
           </div>
         </section>
 
@@ -77,7 +100,7 @@ export default function BancoTalentosPage() {
                     <th className="px-4 py-3 font-label text-label-sm text-light-on-surface-variant">Cargo e localização</th>
                     <th className="px-4 py-3 font-label text-label-sm text-light-on-surface-variant">Tags</th>
                     <th className="px-4 py-3 font-label text-label-sm text-light-on-surface-variant">Expira em</th>
-                    <th className="px-4 py-3 text-right font-label text-label-sm text-light-on-surface-variant">Ações</th>
+                    <th className="px-4 py-3 text-right font-label text-label-sm text-light-on-surface-variant">Notas</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-light-outline-variant">
@@ -108,13 +131,8 @@ export default function BancoTalentosPage() {
                       <td className="px-4 py-4 font-body text-body-sm tabular-nums text-light-on-surface-variant">
                         {new Date(t.expiresAt).toLocaleDateString("pt-BR")}
                       </td>
-                      <td className="px-4 py-4 text-right">
-                        <div className="inline-flex items-center gap-2">
-                          <Button type="button" variant="outline" size="sm">Convidar p/ vaga</Button>
-                          <Link href={`/empresa/${params.companyId}/candidatos/${t.candidateId}`} className="rounded bg-light-primary px-3 py-1.5 font-label text-label-sm text-light-on-primary hover:bg-bridge-600">
-                            Ver perfil
-                          </Link>
-                        </div>
+                      <td className="max-w-xs px-4 py-4 text-right font-body text-body-sm text-light-on-surface-variant">
+                        {t.notes?.trim() ? t.notes : "—"}
                       </td>
                     </tr>
                   ))}

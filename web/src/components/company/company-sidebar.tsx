@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard, Briefcase, Users, Calendar, FileText, Globe, BarChart3, UserCog, CreditCard, Settings, ChevronDown, HelpCircle,
+  LayoutDashboard, Briefcase, Users, Calendar, FileText, Globe, BarChart3, UserCog, CreditCard, Settings, ChevronDown, HelpCircle, Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { CompanyDetail } from "@/lib/company-api";
@@ -21,6 +21,7 @@ const NAV = [
   { path: "candidatos", label: "Banco de talentos", icon: Users },
   { path: "entrevistas", label: "Entrevistas", icon: Calendar },
   { path: "propostas", label: "Propostas", icon: FileText },
+  { path: "ia", label: "IA", icon: Sparkles },
   { path: "landing", label: "Landing page", icon: Globe },
   { path: "analytics", label: "Analytics", icon: BarChart3 },
   { path: "equipe", label: "Equipe", icon: UserCog },

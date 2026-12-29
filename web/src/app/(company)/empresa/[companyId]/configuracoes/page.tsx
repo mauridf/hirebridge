@@ -1,13 +1,13 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import { CompanyLayout } from "@/components/company/company-layout";
 import { CompanyDataForm } from "@/components/company/settings/company-data-form";
 import { LgpdPolicyForm } from "@/components/company/settings/lgpd-policy-form";
 import { NotificationPreferences } from "@/components/company/settings/notification-preferences";
-import { Button } from "@/components/ui/button";
 import { getCompany, type CompanyDetail } from "@/lib/company-api";
 
 export default function ConfiguracoesPage() {
@@ -48,22 +48,19 @@ export default function ConfiguracoesPage() {
                   Transfira o papel de Owner para outro administrador ou solicite a exportação completa e encerramento da conta.
                 </p>
               </div>
-              <div className="flex items-center gap-gutter-sm">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => toast.info("Transferência de Owner — disponível na Fase 3.")}
+              <div className="flex flex-wrap items-center gap-gutter-sm">
+                <Link
+                  href={`/empresa/${params.companyId}/equipe`}
+                  className="inline-flex items-center justify-center rounded border border-light-outline bg-light-surface px-3.5 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container"
                 >
-                  Transferir Owner
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="bg-danger-bg text-light-on-surface hover:bg-light-outline-variant"
-                  onClick={() => toast.info("Encerramento de conta — disponível na Fase 3.")}
+                  Gerenciar papéis na equipe
+                </Link>
+                <a
+                  href="mailto:suporte@hirebridge.com.br?subject=Encerramento%20de%20conta%20-%20HireBridge"
+                  className="inline-flex items-center justify-center rounded border border-light-outline bg-danger-bg px-3.5 py-2 font-label text-label-md text-light-on-surface hover:bg-light-outline-variant"
                 >
-                  Encerrar conta
-                </Button>
+                  Solicitar encerramento
+                </a>
               </div>
             </section>
           </>

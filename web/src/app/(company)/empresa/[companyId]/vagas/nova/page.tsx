@@ -11,7 +11,15 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { createJob } from "@/lib/company-api";
+import { useAuth } from "@/components/providers/auth-provider";
+import {
+  createJob,
+  seniorityLabel,
+  educationLevelLabel,
+  workModelLabel,
+  workPeriodLabel,
+  contractTypeLabel,
+} from "@/lib/company-api";
 
 const STEPS = [
   { label: "Dados" },
@@ -24,35 +32,58 @@ const SENIORITIES = ["estagio", "junior", "pleno", "senior", "especialista", "li
 const EDUCATION_LEVELS = ["fundamental", "medio", "tecnico", "superior_incompleto", "superior", "pos", "mestrado", "doutorado"];
 const WORK_MODELS = ["onsite", "hybrid", "remote"];
 const WORK_PERIODS = ["full_time", "part_time", "night", "shift", "flexible", "rota"];
-const CONTRACT_TYPES = ["clt", "pj", "internship", "apprentice", "temporary", "freelance"];
+const CONTRACT_TYPES = ["clt", "pj", "internship", "apprentice", "temporary", "freelance", "cooperative"];
+const BENEFIT_OPTIONS = ["Vale-refeição", "Plano de saúde", "Home office", "Auxílio creche"];
+
+const selectClass =
+  "rounded border border-light-outline bg-light-surface px-3.5 py-2.5 font-body text-body-md focus:border-bridge-500 focus:outline-none";
+
+function parseMoneyToCents(value: string): number | undefined {
+  const clean = value.trim().replace(/\./g, "").replace(",", ".");
+  if (!clean) return undefined;
+  const n = Number(clean);
+  if (!Number.isFinite(n) || n < 0) return undefined;
+  return Math.round(n * 100);
+}
 
 export default function NovaVagaPage() {
   const params = useParams<{ companyId: string }>();
   const router = useRouter();
+  const { user } = useAuth();
   const [step, setStep] = React.useState(0);
   const [saving, setSaving] = React.useState(false);
 
-  const [title, setTitle] = React.useState("Desenvolvedor Backend .NET");
-  const [area, setArea] = React.useState("Engenharia");
+  const [title, setTitle] = React.useState("");
+  const [area, setArea] = React.useState("");
   const [seniority, setSeniority] = React.useState("pleno");
   const [educationLevel, setEducationLevel] = React.useState("superior");
   const [workModel, setWorkModel] = React.useState("hybrid");
   const [workPeriod, setWorkPeriod] = React.useState("full_time");
   const [contractType, setContractType] = React.useState("clt");
-  const [salaryMin, setSalaryMin] = React.useState("8000");
-  const [salaryMax, setSalaryMax] = React.useState("12000");
+  const [salaryMin, setSalaryMin] = React.useState("");
+  const [salaryMax, setSalaryMax] = React.useState("");
   const [salaryVisible, setSalaryVisible] = React.useState(true);
   const [vacancies, setVacancies] = React.useState("1");
   const [isPcd, setIsPcd] = React.useState(false);
-  const [description, setDescription] = React.useState("Buscamos uma pessoa desenvolvedora Backend .NET para atuar na evolução da nossa plataforma SaaS de pagamentos e conciliação financeira, trabalhando junto ao time de Produto e Engenharia.");
-  const [responsibilities, setResponsibilities] = React.useState("• Projetar e manter APIs REST em C# / .NET com foco em performance e segurança.\n• Modelar consultas e migrações em SQL Server e PostgreSQL.\n• Participar de revisões de código, testes automatizados e observabilidade.");
-  const [requirements, setRequirements] = React.useState("• Experiência sólida com C# e .NET (3+ anos).\n• Domínio de SQL Server e bancos relacionais.\n• Inglês intermediário para leitura técnica.");
-  const [skills, setSkills] = React.useState<string[]>(["C# / .NET", "SQL Server"]);
+  const [description, setDescription] = React.useState("");
+  const [responsibilities, setResponsibilities] = React.useState("");
+  const [requirements, setRequirements] = React.useState("");
+  const [skills, setSkills] = React.useState<string[]>([]);
   const [newSkill, setNewSkill] = React.useState("");
-  const [benefits, setBenefits] = React.useState<string[]>(["Vale-refeição", "Plano de saúde", "Home office"]);
-  const [contactName, setContactName] = React.useState("Carlos Pereira");
-  const [contactEmail, setContactEmail] = React.useState("carlos@acme.com.br");
+  const [benefits, setBenefits] = React.useState<string[]>([]);
+  const [contactName, setContactName] = React.useState("");
+  const [contactEmail, setContactEmail] = React.useState("");
   const [contactPhone, setContactPhone] = React.useState("");
+  const [stepError, setStepError] = React.useState<string | null>(null);
+
+  // Pré-preenche o contato com os dados do usuário logado (editável).
+  React.useEffect(() => {
+    if (!user) return;
+    queueMicrotask(() => {
+      setContactName((prev) => prev || user.fullName || "");
+      setContactEmail((prev) => prev || user.email || "");
+    });
+  }, [user]);
 
   function addSkill() {
     if (newSkill.trim() && !skills.includes(newSkill.trim())) {
@@ -62,36 +93,68 @@ export default function NovaVagaPage() {
   }
 
   function toggleBenefit(b: string) {
-    setBenefits((prev) => prev.includes(b) ? prev.filter((x) => x !== b) : [...prev, b]);
+    setBenefits((prev) => (prev.includes(b) ? prev.filter((x) => x !== b) : [...prev, b]));
+  }
+
+  function validateStep(current: number): string | null {
+    if (current === 0 && !title.trim()) return "Informe o título da vaga.";
+    return null;
+  }
+
+  function goNext() {
+    const err = validateStep(step);
+    if (err) {
+      setStepError(err);
+      return;
+    }
+    setStepError(null);
+    setStep((s) => Math.min(STEPS.length - 1, s + 1));
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (step < STEPS.length - 1) {
-      setStep(step + 1);
+    if (!title.trim()) {
+      setStep(0);
+      setStepError("Informe o título da vaga.");
+      toast.error("Informe o título da vaga.");
       return;
     }
+    if (!contactEmail.trim()) {
+      setStep(STEPS.length - 1);
+      setStepError("Informe o e-mail de contato.");
+      toast.error("Informe o e-mail de contato.");
+      return;
+    }
+    const minCents = parseMoneyToCents(salaryMin);
+    const maxCents = parseMoneyToCents(salaryMax);
+    if (minCents !== undefined && maxCents !== undefined && maxCents < minCents) {
+      setStep(1);
+      toast.error("O salário máximo deve ser maior ou igual ao mínimo.");
+      return;
+    }
+    setStepError(null);
     setSaving(true);
     try {
       const job = await createJob(params.companyId, {
-        title,
-        area,
+        title: title.trim(),
+        area: area.trim() || undefined,
         seniority,
         educationLevel,
         workModel,
         workPeriod,
         contractType,
-        description,
-        responsibilities,
-        requirements,
-        salaryMinCents: salaryMin ? Number(salaryMin) * 100 : undefined,
-        salaryMaxCents: salaryMax ? Number(salaryMax) * 100 : undefined,
+        // Rascunho: se a descrição ainda não foi preenchida, usa o título como texto inicial.
+        description: description.trim() || title.trim(),
+        responsibilities: responsibilities.trim() || undefined,
+        requirements: requirements.trim() || undefined,
+        salaryMinCents: minCents,
+        salaryMaxCents: maxCents,
         salaryVisible,
         vacanciesCount: Number(vacancies) || 1,
         isPcd,
-        contactName,
-        contactEmail,
-        contactPhone: contactPhone || undefined,
+        contactName: contactName.trim() || user?.fullName || "Responsável",
+        contactEmail: contactEmail.trim(),
+        contactPhone: contactPhone.trim() || undefined,
       });
       toast.success("Vaga criada como rascunho.");
       router.push(`/empresa/${params.companyId}/vagas/${job.id}/preview`);
@@ -115,23 +178,33 @@ export default function NovaVagaPage() {
 
         {/* Stepper */}
         <nav aria-label="Etapas de criação da vaga" className="rounded-md border border-light-outline-variant bg-light-surface p-4">
-          <ol className="grid grid-cols-4 gap-gutter-md">
+          <ol className="grid grid-cols-2 gap-gutter-md sm:grid-cols-4">
             {STEPS.map((s, i) => {
               const done = i < step;
               const current = i === step;
               return (
                 <li key={s.label} className="flex items-center gap-2.5">
-                  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-label text-label-sm ${
-                    done ? "bg-success-bg text-light-on-surface" :
-                    current ? "bg-light-primary text-light-on-primary" :
-                    "bg-light-surface-container-high text-light-on-surface"
-                  }`}>
-                    {done ? <Check className="h-4 w-4" /> : i + 1}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-label text-label-sm text-light-on-surface-variant">Passo {i + 1}</p>
-                    <p className={`font-label text-label-md ${current ? "text-navy-900" : "text-light-on-surface"}`}>{s.label}</p>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStepError(null);
+                      setStep(i);
+                    }}
+                    className="flex items-center gap-2.5 text-left"
+                    aria-current={current ? "step" : undefined}
+                  >
+                    <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-label text-label-sm ${
+                      done ? "bg-success-bg text-light-on-surface" :
+                      current ? "bg-light-primary text-light-on-primary" :
+                      "bg-light-surface-container-high text-light-on-surface"
+                    }`}>
+                      {done ? <Check className="h-4 w-4" /> : i + 1}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-label text-label-sm text-light-on-surface-variant">Passo {i + 1}</span>
+                      <span className={`block font-label text-label-md ${current ? "text-navy-900" : "text-light-on-surface"}`}>{s.label}</span>
+                    </span>
+                  </button>
                 </li>
               );
             })}
@@ -139,29 +212,35 @@ export default function NovaVagaPage() {
         </nav>
 
         {/* Formulário */}
-        <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-lg rounded-md border border-light-outline-variant bg-light-surface p-gutter-xl">
+        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-gutter-lg rounded-md border border-light-outline-variant bg-light-surface p-gutter-xl">
+          {stepError && (
+            <p role="alert" className="rounded border border-danger bg-danger-bg px-3 py-2 font-body text-body-sm text-light-on-surface">
+              {stepError}
+            </p>
+          )}
+
           {step === 0 && (
             <>
               <h3 className="border-b border-light-outline-variant pb-4 font-headline text-headline-md text-navy-900">Dados da vaga</h3>
               <div className="grid grid-cols-1 gap-gutter-md md:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="title">Título *</Label>
-                  <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} required />
+                  <Label htmlFor="title">Título da vaga *</Label>
+                  <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Desenvolvedor(a) Backend .NET" required />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="area">Área</Label>
-                  <Input id="area" value={area} onChange={(e) => setArea(e.target.value)} />
+                  <Input id="area" value={area} onChange={(e) => setArea(e.target.value)} placeholder="Ex.: Engenharia" />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="seniority">Senioridade *</Label>
-                  <select id="seniority" value={seniority} onChange={(e) => setSeniority(e.target.value)} className="rounded border border-light-outline bg-light-surface px-3.5 py-2.5 font-body text-body-md focus:border-bridge-500 focus:outline-none">
-                    {SENIORITIES.map((s) => <option key={s} value={s}>{s}</option>)}
+                  <select id="seniority" value={seniority} onChange={(e) => setSeniority(e.target.value)} className={selectClass}>
+                    {SENIORITIES.map((s) => <option key={s} value={s}>{seniorityLabel(s)}</option>)}
                   </select>
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="education">Escolaridade *</Label>
-                  <select id="education" value={educationLevel} onChange={(e) => setEducationLevel(e.target.value)} className="rounded border border-light-outline bg-light-surface px-3.5 py-2.5 font-body text-body-md focus:border-bridge-500 focus:outline-none">
-                    {EDUCATION_LEVELS.map((e) => <option key={e} value={e}>{e}</option>)}
+                  <select id="education" value={educationLevel} onChange={(e) => setEducationLevel(e.target.value)} className={selectClass}>
+                    {EDUCATION_LEVELS.map((e) => <option key={e} value={e}>{educationLevelLabel(e)}</option>)}
                   </select>
                 </div>
               </div>
@@ -174,20 +253,20 @@ export default function NovaVagaPage() {
               <div className="grid grid-cols-1 gap-gutter-md md:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="workModel">Modelo *</Label>
-                  <select id="workModel" value={workModel} onChange={(e) => setWorkModel(e.target.value)} className="rounded border border-light-outline bg-light-surface px-3.5 py-2.5 font-body text-body-md focus:border-bridge-500 focus:outline-none">
-                    {WORK_MODELS.map((m) => <option key={m} value={m}>{m}</option>)}
+                  <select id="workModel" value={workModel} onChange={(e) => setWorkModel(e.target.value)} className={selectClass}>
+                    {WORK_MODELS.map((m) => <option key={m} value={m}>{workModelLabel(m)}</option>)}
                   </select>
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="workPeriod">Período *</Label>
-                  <select id="workPeriod" value={workPeriod} onChange={(e) => setWorkPeriod(e.target.value)} className="rounded border border-light-outline bg-light-surface px-3.5 py-2.5 font-body text-body-md focus:border-bridge-500 focus:outline-none">
-                    {WORK_PERIODS.map((p) => <option key={p} value={p}>{p}</option>)}
+                  <select id="workPeriod" value={workPeriod} onChange={(e) => setWorkPeriod(e.target.value)} className={selectClass}>
+                    {WORK_PERIODS.map((p) => <option key={p} value={p}>{workPeriodLabel(p)}</option>)}
                   </select>
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="contractType">Contrato *</Label>
-                  <select id="contractType" value={contractType} onChange={(e) => setContractType(e.target.value)} className="rounded border border-light-outline bg-light-surface px-3.5 py-2.5 font-body text-body-md focus:border-bridge-500 focus:outline-none">
-                    {CONTRACT_TYPES.map((c) => <option key={c} value={c}>{c}</option>)}
+                  <select id="contractType" value={contractType} onChange={(e) => setContractType(e.target.value)} className={selectClass}>
+                    {CONTRACT_TYPES.map((c) => <option key={c} value={c}>{contractTypeLabel(c)}</option>)}
                   </select>
                 </div>
                 <div className="flex flex-col gap-1.5">
@@ -196,11 +275,11 @@ export default function NovaVagaPage() {
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="salaryMin">Salário mínimo (R$)</Label>
-                  <Input id="salaryMin" value={salaryMin} onChange={(e) => setSalaryMin(e.target.value)} />
+                  <Input id="salaryMin" inputMode="decimal" value={salaryMin} onChange={(e) => setSalaryMin(e.target.value)} placeholder="Ex.: 5000" />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="salaryMax">Salário máximo (R$)</Label>
-                  <Input id="salaryMax" value={salaryMax} onChange={(e) => setSalaryMax(e.target.value)} />
+                  <Input id="salaryMax" inputMode="decimal" value={salaryMax} onChange={(e) => setSalaryMax(e.target.value)} placeholder="Ex.: 9000" />
                 </div>
                 <div className="flex items-center gap-2.5">
                   <Checkbox id="salaryVisible" checked={salaryVisible} onCheckedChange={(v) => setSalaryVisible(v === true)} />
@@ -219,15 +298,15 @@ export default function NovaVagaPage() {
               <h3 className="border-b border-light-outline-variant pb-4 font-headline text-headline-md text-navy-900">Conteúdo e requisitos da vaga</h3>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="description">Sobre a vaga *</Label>
-                <Textarea id="description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} required />
+                <Textarea id="description" rows={4} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Descreva o contexto da vaga, o time e os desafios..." />
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="responsibilities">Responsabilidades</Label>
-                <Textarea id="responsibilities" rows={4} value={responsibilities} onChange={(e) => setResponsibilities(e.target.value)} />
+                <Textarea id="responsibilities" rows={4} value={responsibilities} onChange={(e) => setResponsibilities(e.target.value)} placeholder="Principais atividades e entregas esperadas..." />
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="requirements">Requisitos</Label>
-                <Textarea id="requirements" rows={4} value={requirements} onChange={(e) => setRequirements(e.target.value)} />
+                <Textarea id="requirements" rows={4} value={requirements} onChange={(e) => setRequirements(e.target.value)} placeholder="Requisitos obrigatórios e desejáveis..." />
               </div>
               <div className="flex flex-col gap-2">
                 <Label>Skills obrigatórias</Label>
@@ -240,14 +319,14 @@ export default function NovaVagaPage() {
                   ))}
                 </div>
                 <div className="flex gap-2">
-                  <Input value={newSkill} onChange={(e) => setNewSkill(e.target.value)} placeholder="Adicionar skill..." onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSkill(); } }} />
+                  <Input aria-label="Nova skill" value={newSkill} onChange={(e) => setNewSkill(e.target.value)} placeholder="Adicionar skill..." onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSkill(); } }} />
                   <Button type="button" variant="outline" onClick={addSkill}><Plus className="h-4 w-4" /> Adicionar</Button>
                 </div>
               </div>
               <div className="flex flex-col gap-2">
                 <Label>Benefícios</Label>
                 <div className="grid grid-cols-2 gap-gutter-sm sm:grid-cols-4">
-                  {["Vale-refeição", "Plano de saúde", "Home office", "Auxílio creche"].map((b) => (
+                  {BENEFIT_OPTIONS.map((b) => (
                     <label key={b} className={`flex cursor-pointer items-center gap-2 rounded border p-2.5 ${benefits.includes(b) ? "border-bridge-500 bg-light-primary-container/40" : "border-light-outline bg-light-surface"}`}>
                       <Checkbox checked={benefits.includes(b)} onCheckedChange={() => toggleBenefit(b)} />
                       <span className="font-label text-label-sm text-light-on-surface">{b}</span>
@@ -278,17 +357,18 @@ export default function NovaVagaPage() {
             </>
           )}
 
-          <footer className="flex items-center justify-between gap-gutter-md border-t border-light-outline-variant pt-4">
+          <footer className="flex flex-wrap items-center justify-between gap-gutter-md border-t border-light-outline-variant pt-4">
             <Button type="button" variant="ghost" onClick={() => step > 0 ? setStep(step - 1) : router.push(`/empresa/${params.companyId}/vagas`)}>
               Voltar
             </Button>
             <div className="flex items-center gap-gutter-sm">
-              <Button type="button" variant="outline" onClick={() => toast.info("Rascunho salvo automaticamente.")}>
-                Salvar rascunho
-              </Button>
+              {step < STEPS.length - 1 && (
+                <Button type="button" variant="outline" onClick={goNext}>
+                  Continuar <ArrowRight className="h-4 w-4" />
+                </Button>
+              )}
               <Button type="submit" disabled={saving}>
-                {step < STEPS.length - 1 ? "Continuar" : (saving ? "Criando..." : "Criar vaga")}
-                <ArrowRight className="h-4 w-4" />
+                {saving ? "Salvando..." : "Salvar vaga"}
               </Button>
             </div>
           </footer>

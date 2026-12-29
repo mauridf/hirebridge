@@ -37,7 +37,7 @@ export function PlanUsageCard({ subscription, usage, onUpgrade }: PlanUsageCardP
             Plano {subscription.planName}
           </h2>
           <p className="font-body text-body-md tabular-nums text-light-on-surface-variant">
-            {planPriceLabel(subscription.priceCents)} / mês
+            {planPriceLabel(subscription.priceCents)} / {subscription.billingCycle === "annual" ? "ano" : "mês"}
             {subscription.nextChargeAt && ` · Próxima cobrança em ${new Date(subscription.nextChargeAt).toLocaleDateString("pt-BR")}`}
           </p>
         </div>

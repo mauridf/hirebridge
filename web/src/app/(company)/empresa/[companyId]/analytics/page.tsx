@@ -1,9 +1,12 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
+import { Download } from "lucide-react";
 import { CompanyLayout } from "@/components/company/company-layout";
+import { buttonVariants } from "@/components/ui/button";
 import { AnalyticsFilters, type AnalyticsPeriod } from "@/components/company/analytics/analytics-filters";
 import { FunnelBars } from "@/components/company/analytics/funnel-bars";
 import { TimeToHireList } from "@/components/company/analytics/time-to-hire-list";
@@ -70,13 +73,23 @@ export default function AnalyticsFunilPage() {
   return (
     <CompanyLayout title="Analytics de funil">
       <div className="flex flex-col gap-gutter-lg">
-        <AnalyticsFilters
-          period={period}
-          onPeriodChange={(p) => { setPeriod(p); setLoading(true); }}
-          jobs={jobs}
-          jobId={jobId}
-          onJobChange={(id) => { setJobId(id); setLoading(true); }}
-        />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex-1">
+            <AnalyticsFilters
+              period={period}
+              onPeriodChange={(p) => { setPeriod(p); setLoading(true); }}
+              jobs={jobs}
+              jobId={jobId}
+              onJobChange={(id) => { setJobId(id); setLoading(true); }}
+            />
+          </div>
+          <Link
+            href={`/empresa/${params.companyId}/analytics/relatorios`}
+            className={buttonVariants({ className: "shrink-0" })}
+          >
+            <Download className="h-4 w-4" /> Exportar relatório
+          </Link>
+        </div>
 
         {loading ? (
           <p className="font-body text-body-sm text-light-on-surface-variant">Carregando...</p>

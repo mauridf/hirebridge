@@ -20,9 +20,19 @@ import {
 const STATUS_FILTERS = [
   { key: "", label: "Todas" },
   { key: "published", label: "Publicadas" },
+  { key: "paused", label: "Pausadas" },
   { key: "draft", label: "Rascunhos" },
   { key: "closed", label: "Encerradas" },
 ];
+
+function jobLocationLabel(job: { workModel: string; location?: { city?: string; state?: string } | null }): string {
+  const city = job.location?.city?.trim();
+  const state = job.location?.state?.trim();
+  if (city && state) return `${city}, ${state}`;
+  if (city) return city;
+  if (state) return state;
+  return job.workModel === "remote" ? "Remoto" : "Local não informado";
+}
 
 export default function EmpresaVagasPage() {
   const params = useParams<{ companyId: string }>();
@@ -110,7 +120,7 @@ export default function EmpresaVagasPage() {
                       </p>
                     </td>
                     <td className="px-5 py-4 font-body text-body-md text-light-on-surface-variant">
-                      {workModelLabel(j.workModel)} · Brasil
+                      {workModelLabel(j.workModel)} · {jobLocationLabel(j)}
                     </td>
                     <td className="px-5 py-4 font-body text-body-md tabular-nums text-light-on-surface">{j.applicationsCount}</td>
                     <td className="px-5 py-4">
@@ -119,12 +129,26 @@ export default function EmpresaVagasPage() {
                       </span>
                     </td>
                     <td className="px-5 py-4 text-right">
-                      <Link
-                        href={`/empresa/${params.companyId}/vagas/${j.id}/pipeline`}
-                        className="rounded bg-light-primary px-3 py-1.5 font-label text-label-sm text-light-on-primary hover:bg-bridge-600"
-                      >
-                        Abrir pipeline
-                      </Link>
+                      <div className="inline-flex items-center gap-2">
+                        <Link
+                          href={`/empresa/${params.companyId}/vagas/${j.id}/editar`}
+                          className="rounded border border-light-outline bg-light-surface px-3 py-1.5 font-label text-label-sm text-light-on-surface hover:bg-light-surface-container"
+                        >
+                          Editar
+                        </Link>
+                        <Link
+                          href={`/empresa/${params.companyId}/vagas/${j.id}/candidatos`}
+                          className="rounded border border-light-outline bg-light-surface px-3 py-1.5 font-label text-label-sm text-light-on-surface hover:bg-light-surface-container"
+                        >
+                          Candidatos
+                        </Link>
+                        <Link
+                          href={`/empresa/${params.companyId}/vagas/${j.id}/pipeline`}
+                          className="rounded bg-light-primary px-3 py-1.5 font-label text-label-sm text-light-on-primary hover:bg-bridge-600"
+                        >
+                          Abrir pipeline
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 ))}

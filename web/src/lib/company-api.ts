@@ -1,4 +1,25 @@
-import { apiFetch } from "./api";
+import { apiFetch, ApiException, API_URL, getApiToken } from "./api";
+
+/** Baixa o currículo anexado a uma candidatura (autenticado, via blob). */
+export async function downloadApplicationResume(
+  applicationId: string,
+  format: "pdf" | "docx" = "pdf"
+): Promise<Blob> {
+  const url = `${API_URL}/api/v1/applications/${applicationId}/resume?format=${format}`;
+  const doFetch = (token: string | null) =>
+    fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+
+  let res = await doFetch(getApiToken());
+  if (res.status === 401) {
+    const refresh = await fetch("/api/auth/refresh", { method: "POST" });
+    if (refresh.ok) {
+      const data = (await refresh.json()) as { accessToken?: string };
+      if (data.accessToken) res = await doFetch(data.accessToken);
+    }
+  }
+  if (!res.ok) throw new Error("Não foi possível baixar o currículo.");
+  return res.blob();
+}
 
 // =============================================================================
 // Company
@@ -29,6 +50,20 @@ export interface CompanyDetail {
 export async function getCompany(id: string): Promise<CompanyDetail> {
   const res = await apiFetch<{ data: CompanyDetail }>(`/api/v1/companies/${id}`);
   return res.data;
+}
+
+export interface MyCompanySummary {
+  id: string;
+  name: string;
+  slug: string;
+  role: CompanyRole | string;
+  activeJobs?: number;
+}
+
+/** Lista as empresas às quais o usuário autenticado tem acesso. */
+export async function listMyCompanies(): Promise<MyCompanySummary[]> {
+  const res = await apiFetch<{ data: MyCompanySummary[] }>("/api/v1/companies");
+  return res.data ?? [];
 }
 
 // =============================================================================
@@ -70,6 +105,7 @@ export interface JobListItem {
   salaryMaxCents?: number;
   salaryVisible: boolean;
   applicationsCount: number;
+  location?: { city?: string; state?: string } | null;
 }
 
 export interface PagedJobs {
@@ -157,11 +193,66 @@ export interface JobDetail {
   requireCoverLetter: boolean;
   viewsCount: number;
   applicationsCount: number;
+  /** Presente quando o backend inclui a configuração completa da vaga no detalhe. */
+  stages?: JobStageDto[];
+  screeningQuestions?: ScreeningQuestionDto[];
+}
+
+export interface JobStageDto {
+  id?: string;
+  name: string;
+  kind: string;
+  sortOrder: number;
+  slaDays?: number | null;
+}
+
+export interface ScreeningQuestionDto {
+  id: string;
+  question: string;
+  kind: string;
+  options?: string | null;
+  isRequired: boolean;
+  isKnockout: boolean;
+  expectedAnswer?: string | null;
+  sortOrder: number;
 }
 
 export async function getJob(id: string): Promise<JobDetail> {
   const res = await apiFetch<{ data: JobDetail }>(`/api/v1/jobs/${id}`);
   return res.data;
+}
+
+export interface UpdateJobData {
+  title: string;
+  area?: string;
+  department?: string;
+  seniority: string;
+  educationLevel: string;
+  workModel: string;
+  workPeriod: string;
+  contractType: string;
+  description: string;
+  responsibilities?: string;
+  requirements?: string;
+  niceToHave?: string;
+  salaryMinCents?: number;
+  salaryMaxCents?: number;
+  salaryVisible?: boolean;
+  vacanciesCount?: number;
+  isPcd?: boolean;
+  isConfidential?: boolean;
+  contactName: string;
+  contactEmail: string;
+  contactPhone?: string;
+  requireResume?: boolean;
+  requireCoverLetter?: boolean;
+}
+
+export async function updateJob(id: string, data: UpdateJobData): Promise<void> {
+  await apiFetch(`/api/v1/jobs/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
 }
 
 export async function publishJob(id: string): Promise<{ id: string; status: string; publishedAt?: string; publicUrl: string }> {
@@ -291,6 +382,57 @@ export function contractTypeLabel(c: string): string {
     temporary: "Temporário", freelance: "Freelancer", cooperative: "Cooperativa",
   };
   return map[c] ?? c;
+}
+
+export function educationLevelLabel(level: string): string {
+  const map: Record<string, string> = {
+    fundamental: "Ensino fundamental",
+    medio: "Ensino médio",
+    tecnico: "Ensino técnico",
+    superior_incompleto: "Superior incompleto",
+    superior: "Ensino superior",
+    pos: "Pós-graduação",
+    mestrado: "Mestrado",
+    doutorado: "Doutorado",
+    livre: "Livre",
+  };
+  return map[level] ?? level;
+}
+
+export function workPeriodLabel(period: string): string {
+  const map: Record<string, string> = {
+    full_time: "Tempo integral",
+    part_time: "Meio período",
+    night: "Noturno",
+    shift: "Turnos",
+    flexible: "Flexível",
+    rota: "Escala",
+  };
+  return map[period] ?? period;
+}
+
+export function stageKindLabel(kind: string): string {
+  const map: Record<string, string> = {
+    screening: "Triagem",
+    interview: "Entrevista",
+    assessment: "Avaliação técnica",
+    offer: "Proposta",
+    hired: "Contratação",
+    rejected: "Reprovação",
+    talent_pool: "Banco de talentos",
+  };
+  return map[kind] ?? kind;
+}
+
+export function screeningQuestionKindLabel(kind: string): string {
+  const map: Record<string, string> = {
+    text: "Texto livre",
+    single_choice: "Escolha única",
+    multi_choice: "Múltipla escolha",
+    boolean: "Sim/Não",
+    number: "Número",
+  };
+  return map[kind] ?? kind;
 }
 
 // =============================================================================
@@ -447,6 +589,42 @@ export interface ApplicationDetail {
   lastStageAt: string;
   events: ApplicationEventDto[];
   notes: ApplicationNoteDto[];
+  // Campos opcionais que o backend pode expor no detalhe da candidatura.
+  candidateName?: string;
+  candidateHeadline?: string;
+  candidateCity?: string;
+  candidateState?: string;
+  candidateEmail?: string;
+  candidatePhone?: string;
+  jobTitle?: string;
+  resumeId?: string;
+  resumeUrl?: string;
+}
+
+export interface JobApplicationItem {
+  id: string;
+  jobId: string;
+  candidateId: string;
+  stageId?: string;
+  status: string;
+  matchScore?: number;
+  appliedAt: string;
+  candidateName?: string;
+  candidateHeadline?: string;
+}
+
+export async function listJobApplications(
+  jobId: string,
+  params: { status?: string; stageId?: string } = {}
+): Promise<JobApplicationItem[]> {
+  const qs = new URLSearchParams();
+  if (params.status) qs.set("status", params.status);
+  if (params.stageId) qs.set("stageId", params.stageId);
+  const query = qs.toString() ? `?${qs.toString()}` : "";
+  const res = await apiFetch<{ data: JobApplicationItem[] }>(
+    `/api/v1/jobs/${jobId}/applications${query}`
+  );
+  return res.data ?? [];
 }
 
 export interface ApplicationEventDto {
@@ -571,8 +749,18 @@ export interface OfferItem {
   sentAt?: string;
 }
 
+export interface OfferDetail extends OfferItem {
+  benefitsJson?: string;
+  respondedAt?: string;
+}
+
 export async function listCompanyOffers(companyId: string): Promise<OfferItem[]> {
   const res = await apiFetch<{ data: OfferItem[] }>(`/api/v1/companies/${companyId}/offers`);
+  return res.data;
+}
+
+export async function getOffer(id: string): Promise<OfferDetail> {
+  const res = await apiFetch<{ data: OfferDetail }>(`/api/v1/offers/${id}`);
   return res.data;
 }
 
@@ -994,6 +1182,15 @@ export async function getAnalyticsExportStatus(
   return res.data;
 }
 
+export async function listAnalyticsExports(
+  companyId: string
+): Promise<AnalyticsExportJob[]> {
+  const res = await apiFetch<{ data: AnalyticsExportJob[] }>(
+    `/api/v1/companies/${companyId}/analytics/exports`
+  );
+  return res.data ?? [];
+}
+
 // =============================================================================
 // Helpers de Analytics
 // =============================================================================
@@ -1079,6 +1276,8 @@ export interface UpdateCompanyData {
   segment?: string;
   size?: string;
   description?: string;
+  culture?: string;
+  foundedYear?: number;
   website?: string;
   email?: string;
   phoneE164?: string;
@@ -1101,7 +1300,175 @@ export async function updateCompany(
 }
 
 // =============================================================================
-// Integrações (E25) — TODO: substituir mocks por endpoints reais
+// Uso, dados fiscais, notificações e LGPD (E27/E28)
+// =============================================================================
+
+export interface NotificationPreferencesData {
+  newApplications: boolean;
+  stageChanges: boolean;
+  interviewReminders: boolean;
+  weeklyDigest: boolean;
+}
+
+export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferencesData = {
+  newApplications: true,
+  stageChanges: true,
+  interviewReminders: true,
+  weeklyDigest: false,
+};
+
+export async function getNotificationPreferences(
+  companyId: string
+): Promise<NotificationPreferencesData> {
+  const res = await apiFetch<{ data: NotificationPreferencesData }>(
+    `/api/v1/companies/${companyId}/notification-preferences`
+  );
+  return { ...DEFAULT_NOTIFICATION_PREFERENCES, ...(res.data ?? {}) };
+}
+
+export async function updateNotificationPreferences(
+  companyId: string,
+  data: NotificationPreferencesData
+): Promise<void> {
+  await apiFetch(`/api/v1/companies/${companyId}/notification-preferences`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+
+export interface LgpdPolicyData {
+  retentionMonths: number;
+  anonymizeRejected: boolean;
+  consentRequired: boolean;
+}
+
+export const DEFAULT_LGPD_POLICY: LgpdPolicyData = {
+  retentionMonths: 24,
+  anonymizeRejected: true,
+  consentRequired: true,
+};
+
+export async function getLgpdPolicy(companyId: string): Promise<LgpdPolicyData> {
+  const res = await apiFetch<{ data: LgpdPolicyData }>(
+    `/api/v1/companies/${companyId}/lgpd-policy`
+  );
+  return { ...DEFAULT_LGPD_POLICY, ...(res.data ?? {}) };
+}
+
+export async function updateLgpdPolicy(
+  companyId: string,
+  data: LgpdPolicyData
+): Promise<void> {
+  await apiFetch(`/api/v1/companies/${companyId}/lgpd-policy`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+// =============================================================================
+// Domínio próprio da landing page (E20)
+// =============================================================================
+
+export async function setCompanyPageDomain(
+  companyId: string,
+  domain: string
+): Promise<void> {
+  await apiFetch(`/api/v1/companies/${companyId}/page/domain`, {
+    method: "POST",
+    body: JSON.stringify({ domain }),
+  });
+}
+
+export async function removeCompanyPageDomain(companyId: string): Promise<void> {
+  await apiFetch(`/api/v1/companies/${companyId}/page/domain`, {
+    method: "DELETE",
+  });
+}
+
+// =============================================================================
+// Endereços / locais (E22)
+// =============================================================================
+
+export interface CompanyAddress {
+  id: string;
+  label?: string;
+  zipcode: string;
+  street: string;
+  number?: string;
+  complement?: string;
+  district?: string;
+  city: string;
+  state: string;
+  country?: string;
+  isPrimary: boolean;
+}
+
+export interface AddCompanyAddressData {
+  label?: string;
+  zipcode: string;
+  street: string;
+  number?: string;
+  complement?: string;
+  district?: string;
+  city: string;
+  state: string;
+  country?: string;
+  isPrimary: boolean;
+}
+
+/**
+ * Lista os endereços da empresa. O backend pode ainda não expor a listagem
+ * (404) — nesse caso retornamos lista vazia de forma defensiva.
+ */
+export async function listCompanyAddresses(
+  companyId: string
+): Promise<CompanyAddress[]> {
+  try {
+    const res = await apiFetch<{ data: CompanyAddress[] }>(
+      `/api/v1/companies/${companyId}/addresses`
+    );
+    return res.data ?? [];
+  } catch (err) {
+    if (err instanceof ApiException && err.error.status === 404) return [];
+    throw err;
+  }
+}
+
+export async function addCompanyAddress(
+  companyId: string,
+  data: AddCompanyAddressData
+): Promise<CompanyAddress> {
+  const res = await apiFetch<{ data: CompanyAddress }>(
+    `/api/v1/companies/${companyId}/addresses`,
+    { method: "POST", body: JSON.stringify(data) }
+  );
+  return res.data;
+}
+
+export interface CepLookupResult {
+  zipcode: string;
+  street: string;
+  complement?: string;
+  district?: string;
+  city: string;
+  state: string;
+}
+
+export async function lookupCep(cep: string): Promise<CepLookupResult | null> {
+  const clean = cep.replace(/\D/g, "");
+  if (clean.length !== 8) return null;
+  try {
+    const res = await apiFetch<{ data: CepLookupResult }>(
+      `/api/v1/public/cep/${clean}`
+    );
+    return res.data ?? null;
+  } catch {
+    return null;
+  }
+}
+
+// =============================================================================
+// Integrações (E25)
 // =============================================================================
 
 export interface IntegrationItem {
@@ -1115,74 +1482,37 @@ export interface IntegrationItem {
   lastSyncAt?: string;
 }
 
-// TODO: substituir por GET /api/v1/companies/{id}/integrations quando o backend expor
 export async function listCompanyIntegrations(companyId: string): Promise<IntegrationItem[]> {
-  void companyId;
-  // Mock temporário - reflete o protótipo E25
-  return [
-    {
-      id: "google_calendar",
-      kind: "google_calendar",
-      name: "Google Calendar & Meet",
-      description:
-        "Leitura bidirecional de disponibilidade para 14 entrevistadores e criação automática de sala do Google Meet ao confirmar horário.",
-      account: "agenda@acmetecnologia.com.br",
-      status: "connected",
-      metadata: { linkedCalendars: "14 agendas vinculadas" },
-      lastSyncAt: new Date(Date.now() - 3 * 60 * 1000).toISOString(),
-    },
-    {
-      id: "outlook",
-      kind: "outlook",
-      name: "Microsoft Outlook & Teams",
-      description:
-        "Permita que gestores com conta Microsoft sincronizem horários livres e gerem links do Teams automaticamente.",
-      account: "Microsoft 365 corporativo",
-      status: "disconnected",
-      metadata: { auth: "OAuth 2.0 seguro" },
-    },
-    {
-      id: "smtp",
-      kind: "smtp",
-      name: "Domínio de E-mail Próprio (SMTP)",
-      description:
-        "Convites de entrevista, feedbacks e cartas-proposta são enviados com o domínio oficial da empresa (SPF e DKIM válidos).",
-      account: "recrutamento@acmetecnologia.com.br",
-      status: "connected",
-      metadata: { deliveryRate: "Taxa de entrega: 99,4%" },
-    },
-    {
-      id: "slack",
-      kind: "slack",
-      name: "Slack Workspace",
-      description:
-        "Notifica recrutadores e líderes sobre novos candidatos com score acima de 85%, scorecards pendentes e alertas de SLA.",
-      account: "Canal #recrutamento-tech",
-      status: "connected",
-      metadata: { channels: "3 canais configurados" },
-    },
-  ];
+  const res = await apiFetch<{ data: IntegrationItem[] }>(
+    `/api/v1/companies/${companyId}/integrations`
+  );
+  return res.data ?? [];
 }
 
-// TODO: substituir por POST /api/v1/companies/{id}/integrations/{kind}/connect
 export async function connectIntegration(
-  _companyId: string,
-  _kind: string
+  companyId: string,
+  kind: string,
+  data: { account?: string; metadata?: Record<string, string> } = {}
 ): Promise<void> {
-  void _companyId;
-  void _kind;
-  // Mock - apenas simula sucesso
-  await new Promise((r) => setTimeout(r, 300));
+  await apiFetch(`/api/v1/companies/${companyId}/integrations/${kind}/connect`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
 }
 
-// TODO: substituir por POST /api/v1/companies/{id}/integrations/{kind}/disconnect
 export async function disconnectIntegration(
-  _companyId: string,
-  _kind: string
+  companyId: string,
+  kind: string
 ): Promise<void> {
-  void _companyId;
-  void _kind;
-  await new Promise((r) => setTimeout(r, 300));
+  await apiFetch(`/api/v1/companies/${companyId}/integrations/${kind}/disconnect`, {
+    method: "POST",
+  });
+}
+
+export async function syncCompanyIntegrations(companyId: string): Promise<void> {
+  await apiFetch(`/api/v1/companies/${companyId}/integrations/sync`, {
+    method: "POST",
+  });
 }
 
 // =============================================================================
@@ -1480,9 +1810,77 @@ export interface CheckoutResult {
   nextRenewalAt?: string;
 }
 
+interface RawPlanDto {
+  id: string;
+  code: string;
+  audience?: string;
+  name: string;
+  description?: string | null;
+  priceMonthCents: number;
+  priceYearCents?: number | null;
+  currency?: string;
+  limitsJson?: string | null;
+  featuresJson?: string | null;
+}
+
+function parseJsonValue<T>(raw: string | null | undefined, fallback: T): T {
+  if (!raw) return fallback;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+const PLAN_FEATURE_LABELS: Record<string, string> = {
+  landing_page: "Landing page de carreiras",
+  ats: "ATS completo (vagas e candidaturas)",
+  pipeline: "Pipeline Kanban e etapas",
+  matching: "Match score e análise de compatibilidade",
+  analytics: "Analytics e relatórios exportáveis",
+  ai: "Assistente de IA",
+  custom_domain: "Domínio próprio",
+  api: "API pública",
+  webhooks: "Webhooks",
+};
+
+export function planFeatureLabel(feature: string): string {
+  return PLAN_FEATURE_LABELS[feature] ?? feature;
+}
+
 export async function listPlans(): Promise<PlanItem[]> {
-  const res = await apiFetch<{ data: PlanItem[] }>("/api/v1/plans");
-  return res.data;
+  const res = await apiFetch<{ data: RawPlanDto[] }>("/api/v1/plans");
+  return (res.data ?? []).map((p) => {
+    const limits = parseJsonValue<Record<string, unknown>>(p.limitsJson, {});
+    const rawJobs = limits.maxActiveJobs;
+    const maxActiveJobs =
+      typeof rawJobs === "number" ? (rawJobs < 0 ? null : rawJobs) : null;
+    const rawMembers = limits.maxMembers ?? limits.maxSeats;
+    const maxSeats = typeof rawMembers === "number" ? rawMembers : 0;
+    const rawCredits = limits.aiCredits;
+    const maxAiCredits = typeof rawCredits === "number" ? rawCredits : 0;
+
+    const rawFeatures = parseJsonValue<unknown[]>(p.featuresJson, []);
+    const features = Array.isArray(rawFeatures)
+      ? rawFeatures
+          .filter((f): f is string => typeof f === "string")
+          .map(planFeatureLabel)
+      : [];
+
+    return {
+      code: p.code,
+      name: p.name,
+      description: p.description ?? "",
+      priceMonthlyCents: p.priceMonthCents ?? 0,
+      priceAnnualCents:
+        typeof p.priceYearCents === "number" ? p.priceYearCents : undefined,
+      maxActiveJobs,
+      maxSeats,
+      maxAiCredits,
+      features,
+      recommended: p.code === "growth",
+    };
+  });
 }
 
 export async function getSubscription(companyId: string): Promise<SubscriptionDetail> {
@@ -1493,26 +1891,10 @@ export async function getSubscription(companyId: string): Promise<SubscriptionDe
 }
 
 export async function getUsageSummary(companyId: string): Promise<UsageSummary> {
-  // TODO: substituir por GET /companies/{id}/usage quando o backend expor.
-  // Fallback: derive do dashboard + members + credits.
-  const [dashboard, members] = await Promise.all([
-    getCompanyDashboard(companyId).catch(() => null),
-    listCompanyMembers(companyId).catch(() => []),
-  ]);
-  return {
-    activeJobs: {
-      used: dashboard?.jobs.active ?? 0,
-      limit: null,
-    },
-    seats: {
-      used: members.length,
-      limit: 10,
-    },
-    aiCredits: {
-      used: dashboard?.aiCredits.used ?? 0,
-      limit: dashboard?.aiCredits.limit ?? 3000,
-    },
-  };
+  const res = await apiFetch<{ data: UsageSummary }>(
+    `/api/v1/companies/${companyId}/usage`
+  );
+  return res.data;
 }
 
 export async function checkoutSubscription(
@@ -1551,21 +1933,15 @@ export async function getInvoice(invoiceId: string): Promise<InvoiceItem> {
 }
 
 export async function getFiscalData(companyId: string): Promise<FiscalData> {
-  // TODO: substituir por GET /companies/{id}/fiscal-data quando o backend expor.
-  // Fallback: usa dados da empresa + localStorage.
-  const company = await getCompany(companyId).catch(() => null);
-  let stored: Partial<FiscalData> = {};
-  try {
-    const raw = localStorage.getItem(`hb_fiscal_${companyId}`);
-    if (raw) stored = JSON.parse(raw);
-  } catch {
-    // ignore
-  }
+  const res = await apiFetch<{ data: FiscalData }>(
+    `/api/v1/companies/${companyId}/fiscal-data`
+  );
+  const data = res.data ?? ({} as Partial<FiscalData>);
   return {
-    legalName: stored.legalName ?? company?.legalName ?? "",
-    cnpj: stored.cnpj ?? company?.cnpj ?? "",
-    financeEmail: stored.financeEmail ?? company?.email ?? "",
-    municipalRegistration: stored.municipalRegistration ?? "",
+    legalName: data.legalName ?? "",
+    cnpj: data.cnpj ?? "",
+    financeEmail: data.financeEmail ?? "",
+    municipalRegistration: data.municipalRegistration ?? "",
   };
 }
 
@@ -1573,8 +1949,10 @@ export async function updateFiscalData(
   companyId: string,
   data: FiscalData
 ): Promise<void> {
-  // TODO: substituir por PATCH /companies/{id}/fiscal-data quando o backend expor.
-  localStorage.setItem(`hb_fiscal_${companyId}`, JSON.stringify(data));
+  await apiFetch(`/api/v1/companies/${companyId}/fiscal-data`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
 }
 
 // =============================================================================
@@ -1829,4 +2207,310 @@ export function saveLandingBlockConfig(
   } catch {
     // ignore
   }
+}
+
+// =============================================================================
+// Helper: seções da landing page persistidas em sectionsJson (E19)
+// =============================================================================
+
+export interface LandingSectionConfig {
+  type: string;
+  enabled: boolean;
+}
+
+export const LANDING_TALENT_POOL_SECTION = "talent_pool_map";
+
+export function parseLandingSections(
+  sectionsJson?: string | null
+): LandingSectionConfig[] {
+  const parsed = parseJsonValue<unknown>(sectionsJson, []);
+  if (!Array.isArray(parsed)) return [];
+  return parsed
+    .filter(
+      (s): s is Record<string, unknown> => typeof s === "object" && s !== null
+    )
+    .map((s) => ({
+      type: typeof s.type === "string" ? s.type : "",
+      enabled: s.enabled !== false,
+    }))
+    .filter((s) => s.type !== "");
+}
+
+export function isLandingSectionEnabled(
+  sectionsJson: string | null | undefined,
+  type: string,
+  fallback = true
+): boolean {
+  const sections = parseLandingSections(sectionsJson);
+  const found = sections.find((s) => s.type === type);
+  return found ? found.enabled : fallback;
+}
+
+export function withLandingSection(
+  sectionsJson: string | null | undefined,
+  type: string,
+  enabled: boolean
+): string {
+  const sections = parseLandingSections(sectionsJson);
+  const idx = sections.findIndex((s) => s.type === type);
+  let next: LandingSectionConfig[];
+  if (idx >= 0) {
+    next = sections.map((s, i) => (i === idx ? { ...s, enabled } : s));
+  } else {
+    next = [...sections, { type, enabled }];
+  }
+  return JSON.stringify(next);
+}
+
+// =============================================================================
+// IA (E29)
+// =============================================================================
+
+export interface AiGenerationResult {
+  artifactId: string;
+  status: string;
+  content: string;
+  provider?: string;
+  inputTokens?: number;
+  outputTokens?: number;
+  costUsd?: number;
+}
+
+export interface AiUsageByFeature {
+  feature: string;
+  used: number;
+  remaining: number;
+}
+
+export interface AiUsage {
+  creditsUsedToday: number;
+  creditsRemaining: number;
+  byFeature: AiUsageByFeature[];
+}
+
+export async function generateJobDescription(data: {
+  title: string;
+  area?: string;
+  seniority: string;
+  workModel: string;
+  skills: string[];
+  tone?: string;
+  language?: string;
+}): Promise<AiGenerationResult> {
+  const res = await apiFetch<{ data: AiGenerationResult }>(
+    "/api/v1/ai/job-description",
+    { method: "POST", body: JSON.stringify(data) }
+  );
+  return res.data;
+}
+
+export async function generateScreeningQuestions(data: {
+  jobTitle: string;
+  skills: string[];
+}): Promise<AiGenerationResult> {
+  const res = await apiFetch<{ data: AiGenerationResult }>(
+    "/api/v1/ai/screening-questions",
+    { method: "POST", body: JSON.stringify(data) }
+  );
+  return res.data;
+}
+
+export async function generateCandidateSummary(data: {
+  candidateId: string;
+  jobDescription?: string;
+}): Promise<AiGenerationResult> {
+  const res = await apiFetch<{ data: AiGenerationResult }>(
+    "/api/v1/ai/candidate-summary",
+    { method: "POST", body: JSON.stringify(data) }
+  );
+  return res.data;
+}
+
+export async function generateInterviewKit(data: {
+  jobTitle: string;
+  candidateSummary?: string;
+}): Promise<AiGenerationResult> {
+  const res = await apiFetch<{ data: AiGenerationResult }>(
+    "/api/v1/ai/interview-kit",
+    { method: "POST", body: JSON.stringify(data) }
+  );
+  return res.data;
+}
+
+export async function getAiUsage(): Promise<AiUsage> {
+  const res = await apiFetch<{ data: AiUsage }>("/api/v1/ai/usage");
+  return {
+    creditsUsedToday: res.data?.creditsUsedToday ?? 0,
+    creditsRemaining: res.data?.creditsRemaining ?? 0,
+    byFeature: res.data?.byFeature ?? [],
+  };
+}
+
+export function aiFeatureLabel(feature: string): string {
+  const map: Record<string, string> = {
+    jobdescription: "Descrição de vaga",
+    job_description: "Descrição de vaga",
+    screeningquestions: "Perguntas de triagem",
+    screening_questions: "Perguntas de triagem",
+    resumeanalysis: "Análise de currículo",
+    resume_analysis: "Análise de currículo",
+    resumeanalysiswithai: "Análise de currículo",
+    matchexplanation: "Explicação de match",
+    match_explanation: "Explicação de match",
+    candidatesummary: "Resumo de candidato",
+    candidate_summary: "Resumo de candidato",
+    interviewkit: "Kit de entrevista",
+    interview_kit: "Kit de entrevista",
+    coverletter: "Carta de apresentação",
+    cover_letter: "Carta de apresentação",
+    biascheck: "Checagem de viés",
+    bias_check: "Checagem de viés",
+  };
+  return map[feature] ?? feature;
+}
+
+// =============================================================================
+// Helpers de candidatura (E13)
+// =============================================================================
+
+export function applicationEventLabel(type: string): string {
+  const map: Record<string, string> = {
+    created: "Candidatura recebida",
+    applied: "Candidatura recebida",
+    stage_changed: "Etapa alterada",
+    status_changed: "Status alterado",
+    moved: "Movida de etapa",
+    note_added: "Nota adicionada",
+    rejected: "Candidatura reprovada",
+    withdrawn: "Candidatura retirada",
+    hired: "Candidato contratado",
+    interview_scheduled: "Entrevista agendada",
+    interview_cancelled: "Entrevista cancelada",
+    interview_completed: "Entrevista concluída",
+    offer_created: "Proposta criada",
+    offer_sent: "Proposta enviada",
+    offer_accepted: "Proposta aceita",
+    offer_declined: "Proposta recusada",
+    talent_pool_added: "Adicionado ao banco de talentos",
+  };
+  return map[type] ?? type;
+}
+
+export interface MatchBreakdownItem {
+  label: string;
+  score?: number;
+  detail?: string;
+}
+
+/**
+ * Converte o JSON de breakdown de match (formato variável) em itens
+ * estruturados para exibição. Nunca lança exceção.
+ */
+export function parseMatchBreakdown(raw?: string | null): MatchBreakdownItem[] {
+  const parsed = parseJsonValue<unknown>(raw, null);
+  if (parsed === null) return [];
+  const items: MatchBreakdownItem[] = [];
+
+  const pushEntry = (key: string, value: unknown) => {
+    if (typeof value === "number") {
+      items.push({ label: prettyKey(key), score: value });
+    } else if (typeof value === "boolean") {
+      items.push({ label: prettyKey(key), detail: value ? "Sim" : "Não" });
+    } else if (typeof value === "string") {
+      items.push({ label: prettyKey(key), detail: value });
+    } else if (Array.isArray(value)) {
+      items.push({
+        label: prettyKey(key),
+        detail: value
+          .map((v) =>
+            typeof v === "string"
+              ? v
+              : typeof v === "object" && v !== null
+                ? formatBreakdownObject(v as Record<string, unknown>)
+                : String(v)
+          )
+          .join("; "),
+      });
+    } else if (typeof value === "object" && value !== null) {
+      const obj = value as Record<string, unknown>;
+      const score = pickNumber(obj, ["score", "value", "percentage", "percent", "points"]);
+      const detail = formatBreakdownObject(obj);
+      if (Object.keys(obj).some((k) => ["score", "value", "percentage", "percent", "points"].includes(k))) {
+        items.push({ label: prettyKey(key), score, detail: detail || undefined });
+      } else {
+        for (const [childKey, childValue] of Object.entries(obj)) {
+          pushEntry(childKey, childValue);
+        }
+      }
+    }
+  };
+
+  if (Array.isArray(parsed)) {
+    for (const entry of parsed) {
+      if (typeof entry === "object" && entry !== null) {
+        const obj = entry as Record<string, unknown>;
+        const label =
+          (typeof obj.label === "string" && obj.label) ||
+          (typeof obj.name === "string" && obj.name) ||
+          (typeof obj.category === "string" && obj.category) ||
+          (typeof obj.criterion === "string" && obj.criterion) ||
+          "Critério";
+        const score = pickNumber(obj, ["score", "value", "percentage", "percent", "points"]);
+        const detail =
+          (typeof obj.detail === "string" && obj.detail) ||
+          (typeof obj.reason === "string" && obj.reason) ||
+          (typeof obj.description === "string" && obj.description) ||
+          undefined;
+        items.push({ label, score, detail });
+      }
+    }
+    return items;
+  }
+
+  if (typeof parsed === "object" && parsed !== null) {
+    for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
+      pushEntry(key, value);
+    }
+  }
+  return items;
+}
+
+function pickNumber(obj: Record<string, unknown>, keys: string[]): number | undefined {
+  for (const k of keys) {
+    if (typeof obj[k] === "number") return obj[k] as number;
+  }
+  return undefined;
+}
+
+function formatBreakdownObject(obj: Record<string, unknown>): string {
+  const skip = new Set(["score", "value", "percentage", "percent", "points", "label", "name", "category", "criterion"]);
+  return Object.entries(obj)
+    .filter(([k, v]) => !skip.has(k) && (typeof v === "string" || typeof v === "number" || typeof v === "boolean"))
+    .map(([k, v]) => `${prettyKey(k)}: ${String(v)}`)
+    .join(", ");
+}
+
+function prettyKey(key: string): string {
+  const map: Record<string, string> = {
+    skills: "Competências técnicas",
+    skill: "Competência",
+    experience: "Experiência",
+    seniority: "Senioridade",
+    education: "Escolaridade",
+    location: "Localização",
+    salary: "Pretensão salarial",
+    languages: "Idiomas",
+    matched: "Itens atendidos",
+    missing: "Itens faltantes",
+    required: "Requisitos obrigatórios",
+    desirable: "Requisitos desejáveis",
+    weights: "Pesos",
+    overall: "Pontuação geral",
+    total: "Total",
+  };
+  if (map[key]) return map[key];
+  return key
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .replace(/^\w/, (c) => c.toUpperCase());
 }

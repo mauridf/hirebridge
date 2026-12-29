@@ -5,7 +5,6 @@ import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import { CompanyLayout } from "@/components/company/company-layout";
 import { PlansGrid } from "@/components/company/billing/plans-grid";
-import { ProrationSimulation } from "@/components/company/billing/proration-simulation";
 import {
   listPlans,
   getSubscription,
@@ -37,26 +36,24 @@ export default function TrocarPlanoPage() {
 
   React.useEffect(() => {
     let active = true;
-
-    async function fetchPlans() {
+    (async () => {
       try {
         const [p, s] = await Promise.all([
           listPlans().catch(() => []),
           getSubscription(params.companyId).catch(() => null),
         ]);
-        if (active) {
-          setPlans(p);
-          setSubscription(s);
-        }
+        if (!active) return;
+        setPlans(p);
+        setSubscription(s);
       } catch {
         if (active) toast.error("Não foi possível carregar os planos.");
       } finally {
         if (active) setLoading(false);
       }
-    }
-
-    void fetchPlans();
-    return () => { active = false; };
+    })();
+    return () => {
+      active = false;
+    };
   }, [params.companyId]);
 
   return (
@@ -71,7 +68,8 @@ export default function TrocarPlanoPage() {
                 Escolha o plano ideal para a sua empresa
               </h2>
               <p className="font-body text-body-md text-light-on-surface-variant">
-                Upgrades são aplicados imediatamente com cobrança proporcional (pro-rata) via Asaas.
+                Ao confirmar, abrimos o checkout seguro da Asaas. O valor proporcional (pro-rata) do plano atual é
+                calculado pelo próprio checkout no momento da confirmação.
               </p>
             </div>
             <div className="inline-flex items-center rounded-md border border-light-outline-variant bg-light-surface p-1">
@@ -108,18 +106,10 @@ export default function TrocarPlanoPage() {
             onChanged={reload}
           />
 
-          {subscription && (
-            <ProrationSimulation
-              fromPlanName={subscription.planName}
-              toPlanName="Scale"
-              creditCents={32200}
-              immediateChargeCents={28000}
-              nextRenewalAt={subscription.nextChargeAt ?? subscription.currentPeriodEnd}
-              onConfirm={() => {
-                toast.info("Confirmação de upgrade — implementação completa na Fase 3.");
-              }}
-            />
-          )}
+          <p className="font-body text-body-sm text-light-on-surface-variant">
+            A troca de plano é processada via checkout da Asaas. Upgrades entram em vigor imediatamente após a
+            confirmação do pagamento; downgrades passam a valer na próxima renovação.
+          </p>
         </div>
       )}
     </CompanyLayout>

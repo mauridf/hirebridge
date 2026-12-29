@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import { CompanyLayout } from "@/components/company/company-layout";
-import { getJob, getJobStatsDetail, type JobDetail, type JobStatsDetail } from "@/lib/company-api";
+import { getJob, getJobStatsDetail, jobStatusLabel, jobStatusColor, type JobDetail, type JobStatsDetail } from "@/lib/company-api";
 
 export default function MetricasVagaPage() {
   const params = useParams<{ companyId: string; jobId: string }>();
@@ -41,11 +41,13 @@ export default function MetricasVagaPage() {
           <Link href={`/empresa/${params.companyId}/vagas`} className="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">Vagas</Link>
           <span className="text-light-on-surface-variant">/</span>
           <h2 className="truncate font-headline text-headline-sm text-navy-900">{job.title}</h2>
-          <span className="rounded-full bg-success-bg px-2.5 py-0.5 font-label text-label-sm text-light-on-surface">{job.status}</span>
+          <span className={`rounded-full px-2.5 py-0.5 font-label text-label-sm ${jobStatusColor(job.status)}`}>{jobStatusLabel(job.status)}</span>
+          <Link href={`/empresa/${params.companyId}/vagas/${params.jobId}/editar`} className="ml-auto font-label text-label-md text-bridge-700 hover:underline">Editar vaga</Link>
         </div>
 
         <nav aria-label="Seções da vaga" className="flex flex-wrap items-center gap-2 border-b border-light-outline-variant pb-3">
           <Link href={`/empresa/${params.companyId}/vagas/${params.jobId}/pipeline`} className="rounded px-3.5 py-1.5 font-label text-label-md text-light-on-surface-variant hover:bg-light-surface">Pipeline ({stats.totalApplications})</Link>
+          <Link href={`/empresa/${params.companyId}/vagas/${params.jobId}/candidatos`} className="rounded px-3.5 py-1.5 font-label text-label-md text-light-on-surface-variant hover:bg-light-surface">Candidatos</Link>
           <span className="rounded bg-light-primary-container px-3.5 py-1.5 font-label text-label-md text-light-on-primary-container">Métricas da vaga</span>
           <Link href={`/empresa/${params.companyId}/vagas/${params.jobId}/configuracoes`} className="rounded px-3.5 py-1.5 font-label text-label-md text-light-on-surface-variant hover:bg-light-surface">Configurações</Link>
           <Link href={`/empresa/${params.companyId}/vagas/${params.jobId}/preview`} className="rounded px-3.5 py-1.5 font-label text-label-md text-light-on-surface-variant hover:bg-light-surface">Preview público</Link>

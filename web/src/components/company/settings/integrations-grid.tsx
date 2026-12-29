@@ -3,9 +3,12 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   connectIntegration,
   disconnectIntegration,
+  syncCompanyIntegrations,
   integrationStatusColor,
   integrationStatusLabel,
   formatDateTimeBR,
@@ -19,21 +22,47 @@ interface IntegrationsGridProps {
   onChanged: () => void;
 }
 
+const ACCOUNT_PLACEHOLDER: Record<string, string> = {
+  google_calendar: "agenda@suaempresa.com.br",
+  outlook: "usuario@suaempresa.com",
+  smtp: "recrutamento@suaempresa.com.br",
+  slack: "#recrutamento",
+};
+
+const ACCOUNT_LABEL: Record<string, string> = {
+  google_calendar: "Conta Google / agenda",
+  outlook: "Conta Microsoft 365",
+  smtp: "E-mail remetente",
+  slack: "Canal ou workspace",
+};
+
 export function IntegrationsGrid({
   companyId,
   integrations,
   onChanged,
 }: IntegrationsGridProps) {
   const [busyKind, setBusyKind] = React.useState<string | null>(null);
+  const [syncing, setSyncing] = React.useState(false);
+  const [editingKind, setEditingKind] = React.useState<string | null>(null);
+  const [accountInput, setAccountInput] = React.useState("");
+
+  function openConfig(item: IntegrationItem) {
+    setEditingKind(item.kind);
+    setAccountInput(item.account ?? "");
+  }
 
   async function handleConnect(item: IntegrationItem) {
     setBusyKind(item.kind);
     try {
-      await connectIntegration(companyId, item.kind);
-      toast.success(`${item.name} conectado (mock).`);
+      await connectIntegration(companyId, item.kind, {
+        account: accountInput.trim() || undefined,
+      });
+      toast.success(`${item.name} conectado.`);
+      setEditingKind(null);
+      setAccountInput("");
       onChanged();
     } catch {
-      toast.error("Não foi possível conectar.");
+      toast.error(`Não foi possível conectar ${item.name}.`);
     } finally {
       setBusyKind(null);
     }
@@ -44,16 +73,45 @@ export function IntegrationsGrid({
     setBusyKind(item.kind);
     try {
       await disconnectIntegration(companyId, item.kind);
-      toast.success(`${item.name} desconectado (mock).`);
+      toast.success(`${item.name} desconectado.`);
+      if (editingKind === item.kind) setEditingKind(null);
       onChanged();
     } catch {
-      toast.error("Não foi possível desconectar.");
+      toast.error(`Não foi possível desconectar ${item.name}.`);
     } finally {
       setBusyKind(null);
     }
   }
 
+  async function handleSync() {
+    setSyncing(true);
+    try {
+      await syncCompanyIntegrations(companyId);
+      toast.success("Integrações sincronizadas.");
+      onChanged();
+    } catch {
+      toast.error("Não foi possível sincronizar as integrações.");
+    } finally {
+      setSyncing(false);
+    }
+  }
+
   const connectedCount = integrations.filter((i) => i.status === "connected").length;
+  const lastSync = integrations
+    .map((i) => i.lastSyncAt)
+    .filter((v): v is string => Boolean(v))
+    .sort()
+    .pop();
+
+  if (integrations.length === 0) {
+    return (
+      <section className="rounded-md border border-light-outline-variant bg-light-surface p-gutter-lg">
+        <p className="font-body text-body-md text-light-on-surface-variant">
+          Nenhuma integração disponível para esta empresa no momento.
+        </p>
+      </section>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-gutter-lg">
@@ -66,15 +124,17 @@ export function IntegrationsGrid({
           </div>
           <div>
             <p className="font-label text-label-md text-navy-900">
-              {connectedCount} integrações ativas e sincronizadas
+              {connectedCount} de {integrations.length} integrações conectadas
             </p>
             <p className="font-body text-body-sm text-light-on-surface-variant">
-              Última verificação de agenda e DNS realizada recentemente.
+              {lastSync
+                ? `Última sincronização em ${formatDateTimeBR(lastSync)}`
+                : "Nenhuma sincronização registrada ainda."}
             </p>
           </div>
         </div>
-        <Button type="button" variant="outline" onClick={onChanged}>
-          Sincronizar agora
+        <Button type="button" variant="outline" onClick={handleSync} disabled={syncing}>
+          {syncing ? "Sincronizando..." : "Sincronizar agora"}
         </Button>
       </section>
 
@@ -82,6 +142,8 @@ export function IntegrationsGrid({
         {integrations.map((item) => {
           const busy = busyKind === item.kind;
           const connected = item.status === "connected";
+          const editing = editingKind === item.kind;
+          const metadataEntries = Object.entries(item.metadata ?? {});
           return (
             <article
               key={item.id}
@@ -96,6 +158,7 @@ export function IntegrationsGrid({
                         {item.kind === "outlook" && "video_call"}
                         {item.kind === "smtp" && "mail"}
                         {item.kind === "slack" && "forum"}
+                        {!["google_calendar", "outlook", "smtp", "slack"].includes(item.kind) && "extension"}
                       </span>
                     </div>
                     <div>
@@ -121,20 +184,78 @@ export function IntegrationsGrid({
                 <p className="text-pretty font-body text-body-md text-light-on-surface-variant">
                   {item.description}
                 </p>
+
+                {(metadataEntries.length > 0 || item.lastSyncAt) && (
+                  <dl className="flex flex-col gap-1 rounded bg-light-surface-container-low p-2.5 font-body text-body-sm">
+                    {metadataEntries.map(([key, value]) => (
+                      <div key={key} className="flex flex-wrap justify-between gap-2">
+                        <dt className="text-light-on-surface-variant">{key}</dt>
+                        <dd className="text-light-on-surface">{String(value)}</dd>
+                      </div>
+                    ))}
+                    {item.lastSyncAt && (
+                      <div className="flex flex-wrap justify-between gap-2">
+                        <dt className="text-light-on-surface-variant">Última sincronização</dt>
+                        <dd className="text-light-on-surface">{formatDateTimeBR(item.lastSyncAt)}</dd>
+                      </div>
+                    )}
+                  </dl>
+                )}
+
+                {editing && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void handleConnect(item);
+                    }}
+                    className="flex flex-col gap-2 rounded border border-bridge-500 bg-light-surface-container-low p-3"
+                  >
+                    <Label htmlFor={`integration-account-${item.kind}`}>
+                      {ACCOUNT_LABEL[item.kind] ?? "Conta"}
+                    </Label>
+                    <Input
+                      id={`integration-account-${item.kind}`}
+                      value={accountInput}
+                      onChange={(e) => setAccountInput(e.target.value)}
+                      placeholder={ACCOUNT_PLACEHOLDER[item.kind] ?? "Conta ou identificador"}
+                      disabled={busy}
+                    />
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setEditingKind(null)}
+                        disabled={busy}
+                      >
+                        Cancelar
+                      </Button>
+                      <Button type="submit" size="sm" disabled={busy}>
+                        {busy ? "Salvando..." : connected ? "Reconectar" : "Conectar"}
+                      </Button>
+                    </div>
+                  </form>
+                )}
               </div>
 
               <div className="flex items-center justify-between border-t border-light-outline-variant pt-3">
                 <span className="font-body text-body-sm text-light-on-surface-variant">
-                  {item.metadata?.linkedCalendars ??
-                    item.metadata?.deliveryRate ??
-                    item.metadata?.channels ??
-                    item.metadata?.auth ??
-                    formatDateTimeBR(item.lastSyncAt)}
+                  {item.lastSyncAt
+                    ? `Sincronizado em ${formatDateTimeBR(item.lastSyncAt)}`
+                    : item.status === "connected"
+                      ? "Conectado"
+                      : "Não conectado"}
                 </span>
                 <div className="flex items-center gap-2">
                   {connected ? (
                     <>
-                      <Button type="button" variant="outline" size="sm" disabled={busy}>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={busy}
+                        onClick={() => openConfig(item)}
+                      >
                         Configurar
                       </Button>
                       <Button
@@ -152,9 +273,9 @@ export function IntegrationsGrid({
                       type="button"
                       size="sm"
                       disabled={busy}
-                      onClick={() => handleConnect(item)}
+                      onClick={() => openConfig(item)}
                     >
-                      {busy ? "Conectando..." : "Conectar"}
+                      Conectar
                     </Button>
                   )}
                 </div>

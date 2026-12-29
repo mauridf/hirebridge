@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import { CompanyLayout } from "@/components/company/company-layout";
@@ -90,13 +91,12 @@ export default function FaturamentoPage() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => toast.info("Alteração de pagamento — implementação completa na Fase 3.")}
-                className="w-full rounded border border-light-outline py-2.5 font-label text-label-md text-light-on-surface hover:bg-light-surface-container"
+              <Link
+                href={`/empresa/${params.companyId}/plano/trocar`}
+                className="inline-flex w-full items-center justify-center rounded border border-light-outline py-2.5 font-label text-label-md text-light-on-surface hover:bg-light-surface-container"
               >
-                Alterar forma de pagamento
-              </button>
+                Alterar forma de pagamento no checkout
+              </Link>
             </section>
 
             <FiscalDataForm companyId={params.companyId} />

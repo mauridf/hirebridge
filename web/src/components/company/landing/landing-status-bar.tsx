@@ -3,11 +3,12 @@
 import * as React from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { ExternalLink, Copy, Send } from "lucide-react";
+import { ExternalLink, Copy, Send, Settings } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface LandingStatusBarProps {
+  companyId?: string;
   slug?: string;
   status: "draft" | "published" | string;
   publicUrl: string;
@@ -17,6 +18,7 @@ interface LandingStatusBarProps {
 }
 
 export function LandingStatusBar({
+  companyId,
   slug,
   status,
   publicUrl,
@@ -59,7 +61,24 @@ export function LandingStatusBar({
         </button>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {companyId && (
+          <Link
+            href={`/empresa/${companyId}/landing`}
+            className={buttonVariants({ variant: "ghost" })}
+          >
+            Visão geral
+          </Link>
+        )}
+        {companyId && (
+          <Link
+            href={`/empresa/${companyId}/dominio`}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            <Settings className="h-4 w-4" />
+            Domínio próprio
+          </Link>
+        )}
         {slug && (
           <Link
             href={`/empresas/${slug}`}
