@@ -73,7 +73,15 @@ public static class CompanyEndpoints
             HireBridgeDbContext db, CancellationToken ct) =>
         {
             var userId = GetUserId(ctx);
-            var role = Enum.Parse<CompanyRole>(req.Role, ignoreCase: true);
+            if (req is null || string.IsNullOrWhiteSpace(req.Email) || string.IsNullOrWhiteSpace(req.Role) ||
+                !Enum.TryParse<CompanyRole>(req.Role.Trim(), ignoreCase: true, out var role) ||
+                !Enum.IsDefined(role) || int.TryParse(req.Role.Trim(), out _))
+            {
+                return Results.Problem(title: "VALIDATION_ERROR", detail: "Papel inválido. Use owner, admin, recruiter ou viewer.",
+                    statusCode: StatusCodes.Status422UnprocessableEntity,
+                    extensions: new Dictionary<string, object?> { ["code"] = "VALIDATION_ERROR" });
+            }
+
             var result = await sender.Send(new InviteMemberCommand(userId, id, req.Email, role), ct);
             if (!result.IsSuccess) return ToProblem(result.Error);
 

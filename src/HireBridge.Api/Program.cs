@@ -247,6 +247,7 @@ if (app.Environment.IsDevelopment())
 // (ex.: 422/400/403) em vez de 500 em exceções já tratadas pelo middleware.
 app.UseSerilogRequestLogging();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+app.UseMiddleware<NulSanitizationMiddleware>();
 app.UseCors("WebApp");
 app.UseAuthentication();
 app.UseMiddleware<TenantMiddleware>();
