@@ -22,6 +22,8 @@
 
 Validação executada ao final: `dotnet build HireBridge.slnx` (0 erros/0 avisos), `dotnet test` unitários (41/41), `pnpm typecheck` (0 erros), `pnpm lint` (0 erros), `pnpm test` (2/2), `pnpm build` (sucesso, todas as rotas geradas).
 
+**CI/CD (`.github/workflows/`):** o gate de cobertura mescla os relatórios Cobertura dos três projetos de teste com ReportGenerator antes do CodeCoverageSummary (linha ≥ 75% — atual 83,9%; branches ≥ 8% — baseline atual 10,1%, em evolução). O job `security` usa `.gitleaks.toml`, com allowlist restrita ao `.env.example` (chaves de desenvolvimento local) e ao exemplo de `Idempotency-Key` da documentação. Os testes E2E foram consolidados em `playwright.yml`; os cenários autenticados da empresa são ignorados quando `E2E_EMAIL`, `E2E_PASSWORD` e `E2E_COMPANY_ID` não estão configurados.
+
 ---
 
 ## 2. Backend

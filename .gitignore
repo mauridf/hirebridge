@@ -13,6 +13,7 @@ obj/
 # Test results
 TestResults/
 coverage/
+coverage-merged/
 *.coverage
 *.coveragexml
 coverage.cobertura.xml

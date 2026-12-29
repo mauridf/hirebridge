@@ -154,7 +154,7 @@ GET /jobs?page=1&pageSize=20&sort=-publishedAt&status=published&workModel=remote
 
 ```http
 POST /jobs/{jobId}/applications
-Idempotency-Key: 8f14e45f-ea4d-4c1b-9f2e-2d1a7b3c4e5f
+Idempotency-Key: <uuid-v4-gerado-pelo-cliente>
 ```
 
 - Mesma chave + mesmo corpo → retorna a resposta original.

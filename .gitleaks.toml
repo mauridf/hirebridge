@@ -1,0 +1,18 @@
+title = "HireBridge gitleaks config"
+
+[extend]
+useDefault = true
+
+# O arquivo .env.example contém apenas chaves de DESENVOLVIMENTO local
+# (geradas por scripts/generate-dev-keys.ps1) e placeholders vazios.
+# O exemplo de Idempotency-Key na documentação é um UUID ilustrativo.
+[[allowlists]]
+description = "Placeholders de desenvolvimento local e exemplos de documentacao"
+paths = [
+  '''^\.env\.example$''',
+  '''^\.gitleaks\.toml$''',
+]
+regexTarget = "line"
+regexes = [
+  '''(?i)idempotency-key\s*:\s*[0-9a-f-]{36}''',
+]
