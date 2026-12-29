@@ -78,7 +78,8 @@ jobs:
         run: |
           openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out jwt_private.pem
           {
-            echo "Jwt__PrivateKeyBase64=$(openssl pkey -in jwt_private.pem -outform DER | base64 -w0)"
+            # A API importa a chave privada no formato PKCS#8 (ImportPkcs8PrivateKey)
+            echo "Jwt__PrivateKeyBase64=$(openssl pkcs8 -topk8 -nocrypt -in jwt_private.pem -outform DER | base64 -w0)"
             echo "Jwt__PublicKeyBase64=$(openssl pkey -in jwt_private.pem -pubout -outform DER | base64 -w0)"
             echo "Security__MfaKey=$(openssl rand -base64 32)"
           } >> "$GITHUB_ENV"
