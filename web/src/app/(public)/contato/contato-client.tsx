@@ -345,7 +345,7 @@ export function ContatoClient() {
                 conforme a{" "}
                 <Link
                   href="/legal/privacidade"
-                  className="rounded font-label text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                  className="rounded font-label text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
                 >
                   Política de Privacidade
                 </Link>
@@ -522,7 +522,7 @@ export function ContatoClient() {
                     conforme a{" "}
                     <Link
                       href="/legal/privacidade"
-                      className="rounded font-label text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                      className="rounded font-label text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
                     >
                       Política de Privacidade (LGPD)
                     </Link>
@@ -558,7 +558,7 @@ export function ContatoClient() {
                   <p className="font-label text-label-lg text-navy-900">Suporte ao usuário</p>
                   <a
                     href={`mailto:${SUPPORT_EMAIL}`}
-                    className="w-fit break-all rounded font-mono text-mono-md text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                    className="w-fit break-all rounded font-mono text-mono-md text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
                   >
                     {SUPPORT_EMAIL}
                   </a>
@@ -574,7 +574,7 @@ export function ContatoClient() {
                   <p className="font-label text-label-lg text-navy-900">Vendas &amp; Enterprise</p>
                   <a
                     href="mailto:comercial@hirebridge.com.br"
-                    className="w-fit break-all rounded font-mono text-mono-md text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                    className="w-fit break-all rounded font-mono text-mono-md text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
                   >
                     comercial@hirebridge.com.br
                   </a>
@@ -592,7 +592,7 @@ export function ContatoClient() {
                   </p>
                   <a
                     href="mailto:dpo@hirebridge.com.br"
-                    className="w-fit break-all rounded font-mono text-mono-md text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                    className="w-fit break-all rounded font-mono text-mono-md text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
                   >
                     dpo@hirebridge.com.br
                   </a>
@@ -616,7 +616,7 @@ export function ContatoClient() {
               </p>
               <Link
                 href="/ajuda"
-                className="inline-flex w-fit items-center gap-1.5 rounded font-label text-label-lg text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                className="inline-flex w-fit items-center gap-1.5 rounded font-label text-label-lg text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
               >
                 Acessar a Central de Ajuda
                 <Send className="h-4 w-4 rotate-45" aria-hidden="true" />
@@ -632,13 +632,13 @@ export function ContatoClient() {
               <div className="flex flex-wrap gap-x-gutter-md gap-y-1.5">
                 <Link
                   href="/legal/privacidade"
-                  className="rounded font-label text-label-md text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                  className="rounded font-label text-label-md text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
                 >
                   Política de Privacidade
                 </Link>
                 <Link
                   href="/legal/termos"
-                  className="rounded font-label text-label-md text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                  className="rounded font-label text-label-md text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
                 >
                   Termos de Uso
                 </Link>

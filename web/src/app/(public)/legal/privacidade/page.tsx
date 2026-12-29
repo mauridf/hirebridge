@@ -111,7 +111,7 @@ export default function PrivacidadePage() {
                     </span>
                     <a
                       href={`#${section.id}`}
-                      className="rounded text-light-on-surface-variant underline-offset-2 hover:text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                      className="rounded text-light-on-surface-variant underline-offset-2 hover:text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
                     >
                       {section.title.replace(/^\d+\.\s*/, "")}
                     </a>
@@ -123,7 +123,7 @@ export default function PrivacidadePage() {
                   </span>
                   <a
                     href="#encarregado"
-                    className="rounded text-light-on-surface-variant underline-offset-2 hover:text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                    className="rounded text-light-on-surface-variant underline-offset-2 hover:text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
                   >
                     Encarregado de Dados (DPO)
                   </a>
@@ -133,13 +133,13 @@ export default function PrivacidadePage() {
                 <span>Leia também</span>
                 <Link
                   href="/legal/termos"
-                  className="rounded font-label text-label-md text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                  className="inline-flex min-h-6 w-fit items-center rounded font-label text-label-md text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
                 >
                   Termos de Uso
                 </Link>
                 <Link
                   href="/ajuda"
-                  className="rounded font-label text-label-md text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                  className="inline-flex min-h-6 w-fit items-center rounded font-label text-label-md text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
                 >
                   Central de Ajuda
                 </Link>
@@ -192,7 +192,7 @@ export default function PrivacidadePage() {
                   </h2>
                   <a
                     href="mailto:dpo@hirebridge.com.br"
-                    className="inline-flex w-fit items-center gap-2 rounded font-mono text-mono-md text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                    className="inline-flex w-fit items-center gap-2 rounded font-mono text-mono-md text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
                   >
                     <Mail className="h-4 w-4" aria-hidden="true" />
                     dpo@hirebridge.com.br
@@ -213,14 +213,14 @@ export default function PrivacidadePage() {
                 Dúvidas sobre esta política? Fale com o Encarregado de Dados pelo e-mail{" "}
                 <a
                   href="mailto:dpo@hirebridge.com.br"
-                  className="rounded font-label text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                  className="rounded font-label text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
                 >
                   dpo@hirebridge.com.br
                 </a>{" "}
                 ou acesse nossa página de{" "}
                 <Link
                   href="/contato"
-                  className="rounded font-label text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                  className="rounded font-label text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
                 >
                   Contato
                 </Link>

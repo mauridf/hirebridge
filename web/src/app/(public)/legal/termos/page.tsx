@@ -114,7 +114,7 @@ export default function TermosPage() {
                     </span>
                     <a
                       href={`#${section.id}`}
-                      className="rounded text-light-on-surface-variant underline-offset-2 hover:text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                      className="rounded text-light-on-surface-variant underline-offset-2 hover:text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
                     >
                       {section.title.replace(/^\d+\.\s*/, "")}
                     </a>
@@ -125,13 +125,13 @@ export default function TermosPage() {
                 <span>Leia também</span>
                 <Link
                   href="/legal/privacidade"
-                  className="rounded font-label text-label-md text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                  className="inline-flex min-h-6 w-fit items-center rounded font-label text-label-md text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
                 >
                   Política de Privacidade
                 </Link>
                 <Link
                   href="/planos"
-                  className="rounded font-label text-label-md text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                  className="inline-flex min-h-6 w-fit items-center rounded font-label text-label-md text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
                 >
                   Planos e Preços
                 </Link>
@@ -183,7 +183,7 @@ export default function TermosPage() {
                   </h2>
                   <a
                     href="mailto:suporte@hirebridge.com.br"
-                    className="inline-flex w-fit items-center gap-2 rounded font-mono text-mono-md text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                    className="inline-flex w-fit items-center gap-2 rounded font-mono text-mono-md text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
                   >
                     <Mail className="h-4 w-4" aria-hidden="true" />
                     suporte@hirebridge.com.br
@@ -198,14 +198,14 @@ export default function TermosPage() {
                 Este documento deve ser lido em conjunto com a{" "}
                 <Link
                   href="/legal/privacidade"
-                  className="rounded font-label text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                  className="rounded font-label text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
                 >
                   Política de Privacidade
                 </Link>{" "}
                 e com a{" "}
                 <Link
                   href="/ajuda"
-                  className="rounded font-label text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                  className="rounded font-label text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
                 >
                   Central de Ajuda
                 </Link>

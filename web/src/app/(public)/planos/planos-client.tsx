@@ -497,7 +497,7 @@ export function PlanosClient() {
           <div>
             <Link
               href="/cadastro/candidato"
-              className="inline-flex items-center gap-1.5 rounded font-label text-label-lg text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+              className="inline-flex items-center gap-1.5 rounded font-label text-label-lg text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
             >
               Criar perfil gratuito agora
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -615,14 +615,14 @@ export function PlanosClient() {
               Não encontrou sua dúvida? Consulte a{" "}
               <Link
                 href="/ajuda"
-                className="rounded font-label text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                className="rounded font-label text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
               >
                 Central de Ajuda
               </Link>{" "}
               ou{" "}
               <Link
                 href="/contato"
-                className="rounded font-label text-bridge-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
+                className="rounded font-label text-bridge-700 underline underline-offset-2 hover:text-bridge-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bridge-500"
               >
                 fale com nosso time
               </Link>

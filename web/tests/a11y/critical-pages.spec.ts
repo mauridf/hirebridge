@@ -1,7 +1,7 @@
-import { test } from "../fixtures/auth";
+import { companyDescribe, test } from "../fixtures/auth";
 import { assertNoA11yViolations } from "../helpers/a11y";
 
-test.describe("Acessibilidade — telas críticas da empresa", () => {
+companyDescribe("Acessibilidade - telas críticas da empresa", () => {
   test("página inicial", async ({ authenticatedPage: page, companyId }) => {
     await page.goto(`/empresa/${companyId}/inicio`);
     await assertNoA11yViolations(page, "inicio");

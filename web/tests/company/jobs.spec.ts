@@ -1,6 +1,6 @@
-import { test, expect } from "../fixtures/auth";
+import { companyDescribe, test, expect } from "../fixtures/auth";
 
-test.describe("Vagas", () => {
+companyDescribe("Vagas", () => {
   test("cria e publica uma vaga", async ({ authenticatedPage: page, companyId }) => {
     await page.goto(`/empresa/${companyId}/vagas/nova`);
     await page.getByLabel("Título da vaga").fill("Desenvolvedor Backend .NET E2E");
