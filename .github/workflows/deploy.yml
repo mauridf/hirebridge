@@ -34,6 +34,7 @@ jobs:
             --project src/HireBridge.Infrastructure \
             --startup-project src/HireBridge.Api \
             --context HireBridgeDbContext \
+            --configuration Release \
             --no-build
 
   deploy-api:
