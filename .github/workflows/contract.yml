@@ -34,7 +34,10 @@ jobs:
           --health-retries 12
     env:
       ASPNETCORE_ENVIRONMENT: Development
+      # Connection string ADO.NET (Npgsql/EF Core) para a API e o dotnet ef
       ConnectionStrings__Default: "Host=localhost;Port=5432;Database=hirebridge;Username=hirebridge;Password=hirebridge_dev_password"
+      # URI libpq para o cliente psql
+      PG_URI: "postgresql://hirebridge:hirebridge_dev_password@localhost:5432/hirebridge"
       Jwt__Issuer: "http://localhost:5295"
       Jwt__Audience: "http://localhost:3000"
     steps:
@@ -50,8 +53,8 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq postgresql-client
-          psql "$ConnectionStrings__Default" -v ON_ERROR_STOP=1 -q -f infra/initdb/01-extensions.sql
-          psql "$ConnectionStrings__Default" -v ON_ERROR_STOP=1 -q -f infra/initdb/02-schemas.sql
+          psql "$PG_URI" -v ON_ERROR_STOP=1 -q -f infra/initdb/01-extensions.sql
+          psql "$PG_URI" -v ON_ERROR_STOP=1 -q -f infra/initdb/02-schemas.sql
 
       - name: Build and apply migrations
         run: |
@@ -67,9 +70,9 @@ jobs:
 
       - name: Apply RLS, search e performance scripts
         run: |
-          psql "$ConnectionStrings__Default" -v ON_ERROR_STOP=1 -q -f infra/initdb/03-rls.sql
-          psql "$ConnectionStrings__Default" -v ON_ERROR_STOP=1 -q -f infra/initdb/04-search.sql
-          psql "$ConnectionStrings__Default" -v ON_ERROR_STOP=1 -q -f infra/initdb/05-performance.sql
+          psql "$PG_URI" -v ON_ERROR_STOP=1 -q -f infra/initdb/03-rls.sql
+          psql "$PG_URI" -v ON_ERROR_STOP=1 -q -f infra/initdb/04-search.sql
+          psql "$PG_URI" -v ON_ERROR_STOP=1 -q -f infra/initdb/05-performance.sql
 
       - name: Generate ephemeral keys (JWT RS256 + MFA)
         run: |
