@@ -3,13 +3,40 @@
 import * as React from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, MailOpen, Info } from "lucide-react";
+import { ArrowLeft, Check, MailOpen, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ApiException, apiFetch } from "@/lib/api";
 
 function VerificarEmailContent() {
   const searchParams = useSearchParams();
-  const email = searchParams.get("email") ?? "seu e-mail";
+  const email = searchParams.get("email") ?? "";
   const [resent, setResent] = React.useState(false);
+  const [isSending, setIsSending] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  async function handleResend() {
+    setError(null);
+    if (!email) {
+      setError("Informe o e-mail utilizado no cadastro para reenviar a confirmação.");
+      return;
+    }
+    setIsSending(true);
+    try {
+      await apiFetch("/api/v1/auth/resend-verification", {
+        method: "POST",
+        body: JSON.stringify({ email }),
+      });
+      setResent(true);
+    } catch (err) {
+      if (err instanceof ApiException) {
+        setError(err.error.detail ?? "Não foi possível reenviar o e-mail.");
+      } else {
+        setError("Não foi possível reenviar o e-mail. Tente novamente.");
+      }
+    } finally {
+      setIsSending(false);
+    }
+  }
 
   return (
     <div className="flex min-h-screen flex-col justify-between bg-light-surface-container-low p-gutter-lg">
@@ -50,30 +77,46 @@ function VerificarEmailContent() {
             </h1>
             <p className="text-pretty font-body text-body-md text-light-on-surface-variant">
               Enviamos um link de ativação para{" "}
-              <strong className="text-navy-900">{email}</strong>. Clique no link
-              da mensagem para liberar o acesso completo à sua conta.
+              <strong className="text-navy-900">
+                {email || "seu e-mail"}
+              </strong>
+              . Clique no link da mensagem para liberar o acesso completo à sua conta.
             </p>
           </header>
 
           <div className="flex items-start gap-2.5 rounded bg-light-surface-container p-3.5">
             <Info className="h-4 w-4 shrink-0 text-bridge-700" aria-hidden="true" />
             <p className="font-body text-body-sm text-light-on-surface-variant">
-              Não encontrou? Verifique a caixa de spam ou promoções. O link
-              expira em 24 horas.
+              Não encontrou? Verifique a caixa de spam ou promoções. O link expira em 24 horas.
             </p>
           </div>
+
+          {error && (
+            <p role="alert" className="font-body text-body-sm text-danger">
+              {error}
+            </p>
+          )}
 
           <div className="flex flex-col gap-gutter-sm">
             <Button
               type="button"
               className="w-full"
-              onClick={() => setResent(true)}
-              disabled={resent}
+              onClick={handleResend}
+              disabled={resent || isSending}
             >
-              {resent ? "E-mail reenviado ✓" : "Reenviar e-mail de confirmação"}
+              {resent ? (
+                <>
+                  <Check className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                  E-mail reenviado
+                </>
+              ) : isSending ? (
+                "Reenviando..."
+              ) : (
+                "Reenviar e-mail de confirmação"
+              )}
             </Button>
             <Link
-              href="/entrar"
+              href="/cadastro/candidato"
               className="w-full rounded border border-light-outline bg-light-surface px-4 py-2.5 text-center font-label text-label-md text-navy-900 transition-colors duration-state-change hover:bg-light-surface-container"
             >
               Alterar endereço de e-mail

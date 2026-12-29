@@ -72,7 +72,7 @@ export default function CadastroCandidatoPage() {
         isSuperAdmin: false,
       });
 
-      router.push("/verificar-email");
+      router.push(`/verificar-email?email=${encodeURIComponent(result.email)}`);
     } catch (err) {
       if (err instanceof ApiException) {
         if (err.error.code === "EMAIL_ALREADY_EXISTS") {

@@ -44,7 +44,7 @@ export default function AceitarConvitePage() {
         email: result.email,
         isSuperAdmin: false,
       });
-      router.push("/empresa/inicio");
+      router.push(`/empresa/${result.companyId}/inicio`);
     } catch (err) {
       if (err instanceof ApiException) {
         setError(err.error.detail ?? "Convite inválido ou expirado.");

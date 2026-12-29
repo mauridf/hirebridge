@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, setApiToken } from "@/lib/api";
 import type { LoginResponse, UserInfo } from "@/lib/auth-types";
 
 interface AuthContextValue {
@@ -33,6 +33,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (res.ok) {
           const data = (await res.json()) as { accessToken: string; user: UserInfo };
           if (!cancelled) {
+            setApiToken(data.accessToken);
             setAccessToken(data.accessToken);
             setUser(data.user);
           }
@@ -49,6 +50,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setSession = React.useCallback((token: string, u: UserInfo) => {
+    setApiToken(token);
     setAccessToken(token);
     setUser(u);
   }, []);
@@ -64,8 +66,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await fetch("/api/auth/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ accessToken: data.accessToken, user: data.user }),
+        body: JSON.stringify({
+          accessToken: data.accessToken,
+          refreshToken: data.refreshToken,
+          user: data.user,
+        }),
       });
+      setApiToken(data.accessToken);
       setAccessToken(data.accessToken);
       setUser(data.user);
     }
@@ -81,8 +88,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await fetch("/api/auth/session", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ accessToken: data.accessToken, user: data.user }),
+      body: JSON.stringify({
+        accessToken: data.accessToken,
+        refreshToken: data.refreshToken,
+        user: data.user,
+      }),
     });
+    setApiToken(data.accessToken);
     setAccessToken(data.accessToken);
     setUser(data.user);
     return data;
@@ -93,6 +105,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const res = await fetch("/api/auth/refresh", { method: "POST" });
       if (!res.ok) return false;
       const data = (await res.json()) as { accessToken: string; user: UserInfo };
+      setApiToken(data.accessToken);
       setAccessToken(data.accessToken);
       setUser(data.user);
       return true;
@@ -105,6 +118,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
     } finally {
+      setApiToken(null);
       setAccessToken(null);
       setUser(null);
       router.push("/entrar");

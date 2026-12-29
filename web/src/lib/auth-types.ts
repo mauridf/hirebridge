@@ -11,6 +11,7 @@ export interface LoginResponse {
   user: UserInfo;
   requiresMfa: boolean;
   challengeId: string | null;
+  refreshToken?: string | null;
 }
 
 export interface RegisterCandidateResponse {

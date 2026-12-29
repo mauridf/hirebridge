@@ -22,7 +22,16 @@ function MfaContent() {
   const [trustBrowser, setTrustBrowser] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [secondsLeft, setSecondsLeft] = React.useState(30);
   const inputsRef = React.useRef<Array<HTMLInputElement | null>>([]);
+
+  // Contador regressivo do código TOTP (janela de 30s)
+  React.useEffect(() => {
+    const timer = window.setInterval(() => {
+      setSecondsLeft((prev) => (prev <= 1 ? 30 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   function handleDigitChange(index: number, value: string) {
     const digit = value.replace(/\D/g, "").slice(-1);
@@ -181,8 +190,11 @@ function MfaContent() {
             >
               Usar código de recuperação
             </Link>
-            <span className="font-mono text-mono-md tabular-nums text-light-on-surface-variant">
-              Expira em 30s
+            <span
+              className="font-mono text-mono-md tabular-nums text-light-on-surface-variant"
+              aria-live="polite"
+            >
+              Expira em {secondsLeft}s
             </span>
           </div>
         </section>

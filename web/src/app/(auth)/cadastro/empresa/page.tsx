@@ -76,7 +76,7 @@ export default function CadastroEmpresaPage() {
         isSuperAdmin: false,
       });
 
-      router.push("/empresa/inicio");
+      router.push(`/empresa/${result.companyId}/inicio`);
     } catch (err) {
       if (err instanceof ApiException) {
         if (err.error.code === "COMPANY_SLUG_TAKEN") {

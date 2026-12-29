@@ -7,6 +7,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/providers/auth-provider";
 import { apiFetch, ApiException } from "@/lib/api";
+import { roleLabel } from "@/lib/company-api";
 
 interface CompanySummary {
   id: string;
@@ -70,7 +71,7 @@ export default function SelecionarEmpresaPage() {
         email: user?.email ?? "",
         isSuperAdmin: user?.isSuperAdmin ?? false,
       });
-      router.push("/empresa/inicio");
+      router.push(`/empresa/${company.id}/inicio`);
     } catch {
       setError("Não foi possível entrar na empresa.");
     }
@@ -133,7 +134,7 @@ export default function SelecionarEmpresaPage() {
                         {company.name}
                       </p>
                       <p className="font-body text-body-sm tabular-nums text-light-on-surface-variant">
-                        {company.role} · {company.activeJobs ?? 0} vagas ativas
+                        {roleLabel(company.role)} · {company.activeJobs ?? 0} vagas ativas
                       </p>
                     </div>
                   </div>
