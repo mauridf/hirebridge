@@ -14,6 +14,22 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
         {
             await next(context);
         }
+        catch (BadHttpRequestException ex)
+        {
+            // Parâmetros de rota/query/body inválidos (ex.: int inválido, JSON malformado)
+            var status = ex.StatusCode is >= 400 and < 500 ? ex.StatusCode : StatusCodes.Status400BadRequest;
+            logger.LogWarning("Requisição inválida ({Status}): {Message}", status, ex.Message);
+            context.Response.StatusCode = status;
+            context.Response.ContentType = "application/problem+json";
+            await context.Response.WriteAsJsonAsync(new
+            {
+                type = "https://docs.hirebridge.com.br/errors/bad-request",
+                title = "Requisição inválida",
+                status,
+                code = "BAD_REQUEST",
+                detail = "Parâmetros ou corpo da requisição inválidos."
+            });
+        }
         catch (ValidationException ex)
         {
             logger.LogWarning("Validação falhou: {Errors}", ex.Errors.Select(e => e.ErrorMessage));

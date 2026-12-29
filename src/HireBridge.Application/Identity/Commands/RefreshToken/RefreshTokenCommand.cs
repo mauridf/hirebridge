@@ -1,3 +1,4 @@
+using FluentValidation;
 using HireBridge.Application.Common;
 using HireBridge.Application.Identity.Abstractions;
 using HireBridge.Domain.Common;
@@ -7,6 +8,14 @@ using MediatR;
 namespace HireBridge.Application.Identity.Commands.RefreshToken;
 
 public sealed record RefreshTokenCommand(string RefreshToken) : IRequest<Result<RefreshTokenResponse>>;
+
+public sealed class RefreshTokenValidator : AbstractValidator<RefreshTokenCommand>
+{
+    public RefreshTokenValidator()
+    {
+        RuleFor(x => x.RefreshToken).NotEmpty().MaximumLength(512);
+    }
+}
 
 public sealed record RefreshTokenResponse(string AccessToken, int ExpiresIn, string NewRefreshToken);
 

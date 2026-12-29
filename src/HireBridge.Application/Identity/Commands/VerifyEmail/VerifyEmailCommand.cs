@@ -1,3 +1,4 @@
+using FluentValidation;
 using HireBridge.Application.Common;
 using HireBridge.Application.Identity.Abstractions;
 using HireBridge.Domain.Common;
@@ -7,6 +8,14 @@ using MediatR;
 namespace HireBridge.Application.Identity.Commands.VerifyEmail;
 
 public sealed record VerifyEmailCommand(string Token) : IRequest<Result>;
+
+public sealed class VerifyEmailValidator : AbstractValidator<VerifyEmailCommand>
+{
+    public VerifyEmailValidator()
+    {
+        RuleFor(x => x.Token).NotEmpty().MaximumLength(512);
+    }
+}
 
 public sealed class VerifyEmailHandler(
     IEmailTokenRepository emailTokens,

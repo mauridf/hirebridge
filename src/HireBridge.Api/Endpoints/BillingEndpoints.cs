@@ -27,6 +27,20 @@ public static class BillingEndpoints
         {
             using var reader = new StreamReader(ctx.Request.Body);
             var payload = await reader.ReadToEndAsync(ct);
+
+            // Valida o JSON antes de persistir (coluna jsonb): payload inválido
+            // deve retornar 400, não 500.
+            try
+            {
+                using var _ = System.Text.Json.JsonDocument.Parse(payload);
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                return Results.Problem(title: "BAD_REQUEST", detail: "Payload JSON inválido.",
+                    statusCode: StatusCodes.Status400BadRequest,
+                    extensions: new Dictionary<string, object?> { ["code"] = "BAD_REQUEST" });
+            }
+
             var eventId = ctx.Request.Headers["asaas-event-id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
             var eventType = ctx.Request.Headers["asaas-event-type"].FirstOrDefault() ?? "UNKNOWN";
             var result = await sender.Send(new ProcessAsaasWebhookCommand(eventId, eventType, payload), ct);

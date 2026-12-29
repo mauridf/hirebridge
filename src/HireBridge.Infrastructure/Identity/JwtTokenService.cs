@@ -62,7 +62,7 @@ public sealed class JwtTokenService(IOptions<JwtOptions> options)
 
     public string HashRefreshToken(string refreshToken)
     {
-        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(refreshToken));
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(refreshToken ?? string.Empty));
         return Convert.ToBase64String(bytes);
     }
 

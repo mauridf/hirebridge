@@ -39,7 +39,9 @@ public sealed class SearchRepository(HireBridgeDbContext db) : ISearchRepository
         sql.Add("ORDER BY (CASE WHEN @hasQ THEN ts_rank(j.search_vector, websearch_to_tsquery('portuguese', @q)) ELSE 0 END " +
                 (hasVector ? "+ 0.4 * (1 - (j.embedding <=> @embedding::vector))" : "") +
                 ") DESC, j.published_at DESC");
-        sql.Add($"LIMIT {filters.PageSize} OFFSET {(filters.Page - 1) * filters.PageSize}");
+        var safePage = Math.Max(1, filters.Page);
+        var safePageSize = Math.Clamp(filters.PageSize, 1, 100);
+        sql.Add($"LIMIT {safePageSize} OFFSET {(safePage - 1) * safePageSize}");
 
         var conn = db.Database.GetDbConnection();
         await conn.OpenAsync(ct);
@@ -97,7 +99,7 @@ public sealed class SearchRepository(HireBridgeDbContext db) : ISearchRepository
         if (queryEmbedding is not null) AddParam(cmd, "@embedding", "[" + string.Join(",", queryEmbedding) + "]");
         if (!string.IsNullOrWhiteSpace(filters.City)) AddParam(cmd, "@city", $"%{filters.City}%");
         if (filters.MinYears.HasValue) AddParam(cmd, "@minYears", filters.MinYears.Value);
-        AddParam(cmd, "@limit", filters.PageSize);
+        AddParam(cmd, "@limit", Math.Clamp(filters.PageSize, 1, 100));
 
         var hits = new List<CandidateSearchHit>();
         using var reader = await cmd.ExecuteReaderAsync(ct);

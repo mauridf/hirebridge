@@ -1,3 +1,4 @@
+using FluentValidation;
 using HireBridge.Application.Common;
 using HireBridge.Application.Identity.Abstractions;
 using HireBridge.Domain.Common;
@@ -8,6 +9,14 @@ using MediatR;
 namespace HireBridge.Application.Identity.Commands.ForgotPassword;
 
 public sealed record ForgotPasswordCommand(string Email) : IRequest<Result>;
+
+public sealed class ForgotPasswordValidator : AbstractValidator<ForgotPasswordCommand>
+{
+    public ForgotPasswordValidator()
+    {
+        RuleFor(x => x.Email).NotEmpty().EmailAddress().MaximumLength(320);
+    }
+}
 
 public sealed class ForgotPasswordHandler(
     IUserRepository users,

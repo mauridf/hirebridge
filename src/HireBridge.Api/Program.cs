@@ -243,8 +243,10 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.UseMiddleware<ExceptionHandlingMiddleware>();
+// Serilog por fora do tratamento de exceções para registrar o status final
+// (ex.: 422/400/403) em vez de 500 em exceções já tratadas pelo middleware.
 app.UseSerilogRequestLogging();
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseCors("WebApp");
 app.UseAuthentication();
 app.UseMiddleware<TenantMiddleware>();

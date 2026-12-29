@@ -15,7 +15,7 @@ public static class SearchEndpoints
             ISender sender, CancellationToken ct) =>
         {
             var filters = new PublicJobFilters(q, city, workModel, contractType, salaryMin, isPcd,
-                page ?? 1, Math.Clamp(pageSize ?? 20, 1, 100), sort ?? "recent");
+                Math.Max(1, page ?? 1), Math.Clamp(pageSize ?? 20, 1, 100), sort ?? "recent");
             var result = await sender.Send(new SearchPublicJobsQuery(filters), ct);
             return result.IsSuccess ? Results.Ok(new
             {

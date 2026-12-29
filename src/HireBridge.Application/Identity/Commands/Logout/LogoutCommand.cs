@@ -1,3 +1,4 @@
+using FluentValidation;
 using HireBridge.Application.Common;
 using HireBridge.Application.Identity.Abstractions;
 using HireBridge.Domain.Common;
@@ -6,6 +7,14 @@ using MediatR;
 namespace HireBridge.Application.Identity.Commands.Logout;
 
 public sealed record LogoutCommand(string RefreshToken) : IRequest<Result>;
+
+public sealed class LogoutValidator : AbstractValidator<LogoutCommand>
+{
+    public LogoutValidator()
+    {
+        RuleFor(x => x.RefreshToken).NotEmpty().MaximumLength(512);
+    }
+}
 
 public sealed class LogoutHandler(
     ISessionRepository sessions,

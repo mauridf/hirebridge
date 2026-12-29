@@ -16,7 +16,8 @@ public static class MatchingEndpoints
         search.MapGet("/candidates", async (string? q, string[]? skills, string? city, int? minYears, string? availability,
             int? page, int? pageSize, ISender sender, CancellationToken ct) =>
         {
-            var filters = new CandidateSearchFilters(q, skills, city, minYears, availability, page ?? 1, Math.Clamp(pageSize ?? 20, 1, 100));
+            var filters = new CandidateSearchFilters(q, skills, city, minYears, availability,
+                Math.Max(1, page ?? 1), Math.Clamp(pageSize ?? 20, 1, 100));
             var result = await sender.Send(new SearchCandidatesQuery(filters), ct);
             return result.IsSuccess ? Results.Ok(new { data = result.Value.Items, meta = new { page = result.Value.Page, pageSize = result.Value.PageSize } }) : ToProblem(result.Error);
         }).RequireAuthorization();
